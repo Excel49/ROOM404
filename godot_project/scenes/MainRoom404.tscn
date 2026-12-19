@@ -83,6 +83,98 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hotspot"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hover_glow"]
+bg_color = Color(1, 0.92, 0.35, 0.12)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.9, 0.28, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(1, 0.84, 0.18, 0.55)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_warn"]
+bg_color = Color(1, 0.82, 0.12, 0.34)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.86, 0.15, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(1, 0.8, 0.1, 0.8)
+shadow_size = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_danger"]
+bg_color = Color(0.95, 0.16, 0.16, 0.4)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.25, 0.25, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(1, 0.15, 0.15, 0.85)
+shadow_size = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_weapon_on"]
+bg_color = Color(0.11, 0.24, 0.17, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.3, 0.82, 0.48, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_weapon_off"]
+bg_color = Color(0.18, 0.16, 0.15, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.45, 0.4, 0.36, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_wood"]
+bg_color = Color(0.32, 0.2, 0.12, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.85, 0.62, 0.24, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_close_red"]
+bg_color = Color(0.55, 0.1, 0.1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.4, 0.4, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [node name="MainRoom404" type="Node2D" unique_id=294651502]
 script = ExtResource("1_script")
 
@@ -105,16 +197,76 @@ position = Vector2(348, 224)
 texture = ExtResource("4_soup")
 
 [node name="Water1" type="Sprite2D" parent="ShelfProps" unique_id=1505629391]
-position = Vector2(272, 312)
+position = Vector2(256, 312)
 texture = ExtResource("5_water")
 
 [node name="Water2" type="Sprite2D" parent="ShelfProps" unique_id=308888244]
-position = Vector2(326, 312)
+position = Vector2(302, 312)
+texture = ExtResource("5_water")
+
+[node name="Water3" type="Sprite2D" parent="ShelfProps" unique_id=308888245]
+position = Vector2(348, 312)
 texture = ExtResource("5_water")
 
 [node name="Medkit1" type="Sprite2D" parent="ShelfProps" unique_id=316508365]
-position = Vector2(302, 402)
+position = Vector2(272, 402)
 texture = ExtResource("6_medkit")
+
+[node name="Poison1" type="Sprite2D" parent="ShelfProps" unique_id=316508366]
+position = Vector2(342, 402)
+
+[node name="Pipe1" type="Sprite2D" parent="ShelfProps" unique_id=316508367]
+position = Vector2(204, 448)
+
+[node name="Radio1" type="Sprite2D" parent="ShelfProps" unique_id=316508368]
+visible = false
+position = Vector2(522, 355)
+
+[node name="Game1" type="Sprite2D" parent="ShelfProps" unique_id=316508369]
+position = Vector2(624, 376)
+
+[node name="Toolkit1" type="Sprite2D" parent="ShelfProps" unique_id=316508370]
+position = Vector2(545, 502)
+
+[node name="Keycard1" type="Sprite2D" parent="ShelfProps" unique_id=316508371]
+visible = false
+position = Vector2(576, 382)
+scale = Vector2(0.7, 0.7)
+
+[node name="Flare1" type="Sprite2D" parent="ShelfProps" unique_id=316508372]
+visible = false
+position = Vector2(468, 376)
+scale = Vector2(0.82, 0.82)
+
+[node name="Vaccine1" type="Sprite2D" parent="ShelfProps" unique_id=316508373]
+visible = false
+position = Vector2(622, 502)
+scale = Vector2(0.92, 0.92)
+
+[node name="Cutter1" type="Sprite2D" parent="ShelfProps" unique_id=316508374]
+visible = false
+position = Vector2(468, 502)
+scale = Vector2(0.92, 0.92)
+
+[node name="BarricadeStrong1" type="Sprite2D" parent="ShelfProps" unique_id=316508375]
+visible = false
+position = Vector2(120, 345)
+
+[node name="BarricadeBroken1" type="Sprite2D" parent="ShelfProps" unique_id=316508376]
+visible = false
+position = Vector2(120, 345)
+
+[node name="TinAlarm1" type="Sprite2D" parent="ShelfProps" unique_id=316508377]
+visible = false
+position = Vector2(162, 376)
+
+[node name="RainCatcher1" type="Sprite2D" parent="ShelfProps" unique_id=316508378]
+visible = false
+position = Vector2(656, 282)
+
+[node name="BgmAudioPlayer" type="AudioStreamPlayer" parent="." unique_id=316508379]
+
+[node name="SfxAudioPlayer" type="AudioStreamPlayer" parent="." unique_id=316508380]
 
 [node name="SurvivorCharacter" type="Node2D" parent="." unique_id=1057875625]
 position = Vector2(775, 455)
@@ -122,24 +274,15 @@ position = Vector2(775, 455)
 [node name="CharSprite" type="Sprite2D" parent="SurvivorCharacter" unique_id=728022066]
 texture = ExtResource("3_char")
 
-[node name="SpeechBubble" type="Panel" parent="SurvivorCharacter" unique_id=1831941919]
-offset_left = -95.0
-offset_top = -185.0
-offset_right = 105.0
-offset_bottom = -145.0
-
-[node name="SpeechLabel" type="Label" parent="SurvivorCharacter/SpeechBubble" unique_id=1495497238]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "RAKA: SIAP BERTAHAN"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="CanvasLayerUI" type="CanvasLayer" parent="." unique_id=221811218]
+
+[node name="CriticalVignette" type="TextureRect" parent="CanvasLayerUI" unique_id=1414586067]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="RoomInteractiveHotspots" type="Control" parent="CanvasLayerUI" unique_id=1414586068]
 visible = false
@@ -155,31 +298,27 @@ mouse_filter = 2
 layout_mode = 0
 offset_left = 45.0
 offset_top = 135.0
-offset_right = 198.0
+offset_right = 185.0
 offset_bottom = 525.0
-tooltip_text = "Klik Pintu Kamar 404 (Maksimal 1x Sehari: Looting / Kamar Tetangga / Barikade)"
-flat = true
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
 
-[node name="DoorTag" type="Panel" parent="CanvasLayerUI/RoomInteractiveHotspots/BtnClickDoor" unique_id=1747076542]
+[node name="BtnClickPipe" type="Button" parent="CanvasLayerUI/RoomInteractiveHotspots" unique_id=1841582128]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 345.0
-offset_right = 145.0
-offset_bottom = 382.0
-mouse_filter = 2
-
-[node name="DoorTagLabel" type="Label" parent="CanvasLayerUI/RoomInteractiveHotspots/BtnClickDoor/DoorTag" unique_id=1671818342]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.98, 0.85, 0.25, 1)
-theme_override_font_sizes/font_size = 12
-text = "🚪 PINTU (1x/Hari)"
-horizontal_alignment = 1
-vertical_alignment = 1
+offset_left = 186.0
+offset_top = 365.0
+offset_right = 224.0
+offset_bottom = 528.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
 
 [node name="BtnClickSoup" type="Button" parent="CanvasLayerUI/RoomInteractiveHotspots" unique_id=478893623]
 layout_mode = 0
@@ -187,8 +326,12 @@ offset_left = 228.0
 offset_top = 185.0
 offset_right = 376.0
 offset_bottom = 262.0
-tooltip_text = "Klik Kaleng Sup untuk Makan (Menghilangkan Simbol Lapar)"
-text = "🍲 Makan Sup"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
 
 [node name="BtnClickWater" type="Button" parent="CanvasLayerUI/RoomInteractiveHotspots" unique_id=1557374589]
 layout_mode = 0
@@ -196,35 +339,104 @@ offset_left = 228.0
 offset_top = 272.0
 offset_right = 376.0
 offset_bottom = 350.0
-tooltip_text = "Klik Botol Air untuk Minum (Menghilangkan Simbol Haus)"
-text = "💧 Minum Air"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
 
 [node name="BtnClickMedkit" type="Button" parent="CanvasLayerUI/RoomInteractiveHotspots" unique_id=723261996]
 layout_mode = 0
 offset_left = 228.0
 offset_top = 362.0
+offset_right = 308.0
+offset_bottom = 440.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
+
+[node name="BtnClickPoison" type="Button" parent="CanvasLayerUI/RoomInteractiveHotspots" unique_id=723261997]
+layout_mode = 0
+offset_left = 312.0
+offset_top = 362.0
 offset_right = 376.0
 offset_bottom = 440.0
-tooltip_text = "Klik Kotak P3K untuk Mengobati Luka"
-text = "➕ Pakai P3K"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
+
+[node name="BtnClickWindow" type="Button" parent="CanvasLayerUI/RoomInteractiveHotspots" unique_id=723261998]
+layout_mode = 0
+offset_left = 435.0
+offset_top = 125.0
+offset_right = 670.0
+offset_bottom = 312.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
 
 [node name="BtnClickRadio" type="Button" parent="CanvasLayerUI/RoomInteractiveHotspots" unique_id=15370854]
+visible = false
 layout_mode = 0
-offset_left = 465.0
-offset_top = 335.0
-offset_right = 605.0
-offset_bottom = 405.0
-tooltip_text = "Klik Radio Darurat untuk Cek Frekuensi & Menenangkan Diri"
-text = "📻 Cek Radio"
+offset_left = 472.0
+offset_top = 316.0
+offset_right = 572.0
+offset_bottom = 400.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
+
+[node name="BtnClickGame" type="Button" parent="CanvasLayerUI/RoomInteractiveHotspots" unique_id=15370855]
+layout_mode = 0
+offset_left = 586.0
+offset_top = 348.0
+offset_right = 662.0
+offset_bottom = 400.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
+
+[node name="BtnClickToolkit" type="Button" parent="CanvasLayerUI/RoomInteractiveHotspots" unique_id=15370856]
+layout_mode = 0
+offset_left = 495.0
+offset_top = 468.0
+offset_right = 595.0
+offset_bottom = 532.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
 
 [node name="BtnClickBed" type="Button" parent="CanvasLayerUI/RoomInteractiveHotspots" unique_id=550159568]
 layout_mode = 0
-offset_left = 925.0
-offset_top = 365.0
-offset_right = 1235.0
-offset_bottom = 515.0
-tooltip_text = "Klik Tempat Tidur untuk Tidur & Menghadapi Event Malam"
-text = "🛏️ TIDUR (AKHIRI HARI)"
+offset_left = 918.0
+offset_top = 350.0
+offset_right = 1242.0
+offset_bottom = 505.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
 
 [node name="TopHUD" type="Control" parent="CanvasLayerUI" unique_id=194300331]
 visible = false
@@ -239,168 +451,98 @@ mouse_filter = 2
 layout_mode = 0
 offset_left = 20.0
 offset_top = 14.0
-offset_right = 470.0
-offset_bottom = 58.0
-theme_override_constants/separation = 10
+offset_right = 320.0
+offset_bottom = 62.0
+theme_override_constants/separation = 12
 
 [node name="BadgeInjured" type="PanelContainer" parent="CanvasLayerUI/TopHUD/StatusSymbolsBox" unique_id=1948829010]
 visible = false
 layout_mode = 2
+tooltip_text = "Terluka"
 
 [node name="Lbl" type="Label" parent="CanvasLayerUI/TopHUD/StatusSymbolsBox/BadgeInjured" unique_id=2108261383]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
-theme_override_font_sizes/font_size = 16
-text = " ➕ TERLUKA "
+theme_override_font_sizes/font_size = 24
+text = " ➕ "
 
 [node name="BadgeHungry" type="PanelContainer" parent="CanvasLayerUI/TopHUD/StatusSymbolsBox" unique_id=819892643]
 layout_mode = 2
+tooltip_text = "Lapar"
 
 [node name="Lbl" type="Label" parent="CanvasLayerUI/TopHUD/StatusSymbolsBox/BadgeHungry" unique_id=1964110175]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.75, 0.3, 1)
-theme_override_font_sizes/font_size = 16
-text = " 🍲 LAPAR "
+theme_override_font_sizes/font_size = 24
+text = " 🍲 "
 
 [node name="BadgeThirsty" type="PanelContainer" parent="CanvasLayerUI/TopHUD/StatusSymbolsBox" unique_id=989398464]
 layout_mode = 2
+tooltip_text = "Haus"
 
 [node name="Lbl" type="Label" parent="CanvasLayerUI/TopHUD/StatusSymbolsBox/BadgeThirsty" unique_id=1261765032]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.85, 1, 1)
-theme_override_font_sizes/font_size = 16
-text = " 💧 HAUS "
+theme_override_font_sizes/font_size = 24
+text = " 💧 "
 
 [node name="BadgeStressed" type="PanelContainer" parent="CanvasLayerUI/TopHUD/StatusSymbolsBox" unique_id=1986475347]
 visible = false
 layout_mode = 2
+tooltip_text = "Cemas"
 
 [node name="Lbl" type="Label" parent="CanvasLayerUI/TopHUD/StatusSymbolsBox/BadgeStressed" unique_id=1606249267]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.85, 0.55, 1, 1)
-theme_override_font_sizes/font_size = 16
-text = " 👁️ CEMAS "
-
-[node name="BarsPanel" type="Panel" parent="CanvasLayerUI/TopHUD" unique_id=968269634]
-layout_mode = 0
-offset_left = 460.0
-offset_top = 10.0
-offset_right = 1030.0
-offset_bottom = 66.0
-
-[node name="LblHP" type="Label" parent="CanvasLayerUI/TopHUD/BarsPanel" unique_id=781399958]
-layout_mode = 0
-offset_left = 14.0
-offset_top = 8.0
-offset_right = 130.0
-offset_bottom = 28.0
-theme_override_font_sizes/font_size = 12
-text = "❤️ HP"
-
-[node name="BarHP" type="ProgressBar" parent="CanvasLayerUI/TopHUD/BarsPanel" unique_id=1994607264]
-layout_mode = 0
-offset_left = 14.0
-offset_top = 28.0
-offset_right = 134.0
-offset_bottom = 46.0
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
-value = 100.0
-show_percentage = false
-
-[node name="LblSanity" type="Label" parent="CanvasLayerUI/TopHUD/BarsPanel" unique_id=470380938]
-layout_mode = 0
-offset_left = 152.0
-offset_top = 8.0
-offset_right = 272.0
-offset_bottom = 28.0
-theme_override_font_sizes/font_size = 12
-text = "🧠 WARAS"
-
-[node name="BarSanity" type="ProgressBar" parent="CanvasLayerUI/TopHUD/BarsPanel" unique_id=1513412314]
-layout_mode = 0
-offset_left = 152.0
-offset_top = 28.0
-offset_right = 272.0
-offset_bottom = 46.0
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_sanity_fill")
-value = 100.0
-show_percentage = false
-
-[node name="LblHunger" type="Label" parent="CanvasLayerUI/TopHUD/BarsPanel" unique_id=662880149]
-layout_mode = 0
-offset_left = 290.0
-offset_top = 8.0
-offset_right = 410.0
-offset_bottom = 28.0
-theme_override_font_sizes/font_size = 12
-text = "🍲 LAPAR"
-
-[node name="BarHunger" type="ProgressBar" parent="CanvasLayerUI/TopHUD/BarsPanel" unique_id=1681379465]
-layout_mode = 0
-offset_left = 290.0
-offset_top = 28.0
-offset_right = 410.0
-offset_bottom = 46.0
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_hunger_fill")
-value = 70.0
-show_percentage = false
-
-[node name="LblThirst" type="Label" parent="CanvasLayerUI/TopHUD/BarsPanel" unique_id=660500306]
-layout_mode = 0
-offset_left = 428.0
-offset_top = 8.0
-offset_right = 550.0
-offset_bottom = 28.0
-theme_override_font_sizes/font_size = 12
-text = "💧 HAUS"
-
-[node name="BarThirst" type="ProgressBar" parent="CanvasLayerUI/TopHUD/BarsPanel" unique_id=1772581530]
-layout_mode = 0
-offset_left = 428.0
-offset_top = 28.0
-offset_right = 550.0
-offset_bottom = 46.0
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_thirst_fill")
-value = 70.0
-show_percentage = false
+theme_override_font_sizes/font_size = 24
+text = " 🧠 "
 
 [node name="DayBadge" type="Panel" parent="CanvasLayerUI/TopHUD" unique_id=1601802041]
 layout_mode = 0
-offset_left = 1145.0
+offset_left = 1090.0
 offset_top = 10.0
-offset_right = 1264.0
-offset_bottom = 72.0
+offset_right = 1266.0
+offset_bottom = 78.0
 
 [node name="DayBigLabel" type="Label" parent="CanvasLayerUI/TopHUD/DayBadge" unique_id=1869053591]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
+offset_left = 6.0
+offset_top = 4.0
+offset_right = 170.0
+offset_bottom = 40.0
 theme_override_colors/font_color = Color(0.98, 0.85, 0.25, 1)
-theme_override_font_sizes/font_size = 24
-text = "DAY 1"
+theme_override_font_sizes/font_size = 22
+text = "☀️ DAY 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LevelSubLabel" type="Label" parent="CanvasLayerUI/TopHUD/DayBadge" unique_id=1869053592]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 40.0
+offset_right = 170.0
+offset_bottom = 64.0
+theme_override_colors/font_color = Color(0.29, 0.87, 0.5, 1)
+theme_override_font_sizes/font_size = 12
+text = "☣ LVL 1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BtnBackToTitle" type="Button" parent="CanvasLayerUI/TopHUD" unique_id=644494414]
 layout_mode = 0
-offset_left = 1045.0
+offset_left = 1020.0
 offset_top = 16.0
-offset_right = 1135.0
-offset_bottom = 60.0
-text = "🏠 MENU"
+offset_right = 1078.0
+offset_bottom = 62.0
+tooltip_text = "Menu Utama"
+theme_override_font_sizes/font_size = 22
+text = "🏠"
 
 [node name="ToastBanner" type="Panel" parent="CanvasLayerUI" unique_id=488900228]
 visible = false
-offset_left = 340.0
+offset_left = 290.0
 offset_top = 645.0
-offset_right = 940.0
+offset_right = 990.0
 offset_bottom = 695.0
 
 [node name="ToastLabel" type="Label" parent="CanvasLayerUI/ToastBanner" unique_id=853961697]
@@ -417,121 +559,640 @@ vertical_alignment = 1
 
 [node name="BtnOpenJournal" type="Button" parent="CanvasLayerUI" unique_id=1328816091]
 visible = false
-offset_left = 1045.0
+offset_left = 1190.0
 offset_top = 635.0
-offset_right = 1260.0
-offset_bottom = 702.0
-theme_override_font_sizes/font_size = 16
-text = "📓 BUKU CATATAN"
+offset_right = 1262.0
+offset_bottom = 704.0
+pivot_offset = Vector2(36, 34)
+mouse_default_cursor_shape = 2
+tooltip_text = "Buku Catatan"
+theme_override_font_sizes/font_size = 30
+text = "📓"
+
+[node name="JournalAlertBadge" type="Label" parent="CanvasLayerUI/BtnOpenJournal" unique_id=1328816092]
+visible = false
+layout_mode = 0
+offset_left = 46.0
+offset_top = -12.0
+offset_right = 78.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(1, 0.25, 0.25, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ConfirmActionModal" type="ColorRect" parent="CanvasLayerUI" unique_id=1986377960]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0, 0, 0, 0.62)
+
+[node name="ConfirmCard" type="Panel" parent="CanvasLayerUI/ConfirmActionModal" unique_id=1986377961]
+layout_mode = 0
+offset_left = 430.0
+offset_top = 225.0
+offset_right = 850.0
+offset_bottom = 475.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_vn_box")
+
+[node name="ConfirmIconLabel" type="Label" parent="CanvasLayerUI/ConfirmActionModal/ConfirmCard" unique_id=1986377962]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 400.0
+offset_bottom = 80.0
+theme_override_colors/font_color = Color(0.98, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 44
+text = "🍲"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ConfirmDescLabel" type="Label" parent="CanvasLayerUI/ConfirmActionModal/ConfirmCard" unique_id=1986377964]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 86.0
+offset_right = 396.0
+offset_bottom = 165.0
+theme_override_colors/font_color = Color(0.95, 0.92, 0.85, 1)
+theme_override_font_sizes/font_size = 18
+text = "🍲 -1 ?"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="BtnConfirmYes" type="Button" parent="CanvasLayerUI/ConfirmActionModal/ConfirmCard" unique_id=1986377965]
+layout_mode = 0
+offset_left = 45.0
+offset_top = 178.0
+offset_right = 198.0
+offset_bottom = 228.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 18
+text = "✓ YA"
+
+[node name="BtnConfirmNo" type="Button" parent="CanvasLayerUI/ConfirmActionModal/ConfirmCard" unique_id=1986377966]
+layout_mode = 0
+offset_left = 222.0
+offset_top = 178.0
+offset_right = 375.0
+offset_bottom = 228.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 18
+text = "✖ TIDAK"
 
 [node name="DoorActionModal" type="ColorRect" parent="CanvasLayerUI" unique_id=1986377963]
 visible = false
 offset_right = 1280.0
 offset_bottom = 720.0
-color = Color(0, 0, 0, 0.72)
+color = Color(0, 0, 0, 0.82)
 
-[node name="DoorCard" type="Panel" parent="CanvasLayerUI/DoorActionModal" unique_id=476753826]
+[node name="DoorCard" type="TextureRect" parent="CanvasLayerUI/DoorActionModal" unique_id=476753826]
 layout_mode = 0
-offset_left = 290.0
-offset_top = 95.0
-offset_right = 990.0
-offset_bottom = 625.0
+offset_left = 130.0
+offset_top = 60.0
+offset_right = 1150.0
+offset_bottom = 660.0
+expand_mode = 1
+stretch_mode = 5
 
 [node name="DoorTitle" type="Label" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=1732099560]
 layout_mode = 0
-offset_left = 24.0
+offset_left = 290.0
 offset_top = 18.0
-offset_right = 676.0
-offset_bottom = 52.0
-theme_override_colors/font_color = Color(0.98, 0.82, 0.2, 1)
-theme_override_font_sizes/font_size = 22
-text = "🚪 PINTU KAMAR 404 — PILIH AKSI KELUAR (MAKS 1X SEHARI)"
+offset_right = 730.0
+offset_bottom = 54.0
+theme_override_colors/font_color = Color(0.98, 0.84, 0.28, 1)
+theme_override_font_sizes/font_size = 21
+text = "LORONG APARTEMEN — LANTAI 4"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="DoorSub" type="Label" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=736586711]
 layout_mode = 0
-offset_left = 32.0
-offset_top = 54.0
-offset_right = 668.0
-offset_bottom = 96.0
-text = "Setelah kamu menggunakan pintu hari ini, pintu akan dikunci rapat sampai esok pagi."
+offset_left = 170.0
+offset_top = 61.0
+offset_right = 850.0
+offset_bottom = 87.0
+theme_override_colors/font_color = Color(0.88, 0.84, 0.76, 1)
+theme_override_font_sizes/font_size = 15
+text = "Klik langsung pintu kamar tetangga atau troli logistik di tengah lorong."
 horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="BtnToggleWeapon" type="Button" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=61483137]
-layout_mode = 0
-offset_left = 45.0
-offset_top = 104.0
-offset_right = 655.0
-offset_bottom = 148.0
-text = "🔧 Opsi Senjata: [✓ BAWA SENJATA PIPA BESI SAAT KELUAR]"
-
-[node name="BtnDoorLoot" type="Button" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=86261481]
-layout_mode = 0
-offset_left = 45.0
-offset_top = 164.0
-offset_right = 655.0
-offset_bottom = 216.0
-theme_override_font_sizes/font_size = 16
-text = "🎒 1. LOOTING KORIDOR LANTAI 4 (Cari Makanan / Air / Radio)"
-
-[node name="RoomsLabel" type="Label" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=1608962052]
-layout_mode = 0
-offset_left = 45.0
-offset_top = 232.0
-offset_right = 655.0
-offset_bottom = 258.0
-text = "🚪 2. MENUJU RUANGAN TETANGGA DI LANTAI 4 (Pilih Kamar):"
-
-[node name="RoomGrid" type="GridContainer" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=1474416701]
-layout_mode = 0
-offset_left = 45.0
-offset_top = 264.0
-offset_right = 655.0
-offset_bottom = 384.0
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 12
-columns = 2
-
-[node name="BtnRoom401" type="Button" parent="CanvasLayerUI/DoorActionModal/DoorCard/RoomGrid" unique_id=1630760355]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-text = "🔑 Kamar 401 (Cek Ruangan)"
-
-[node name="BtnRoom402" type="Button" parent="CanvasLayerUI/DoorActionModal/DoorCard/RoomGrid" unique_id=173257607]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-text = "🔑 Kamar 402 (Kamar Siska)"
-
-[node name="BtnRoom403" type="Button" parent="CanvasLayerUI/DoorActionModal/DoorCard/RoomGrid" unique_id=527555197]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-text = "🔑 Kamar 403 (Koridor Gelap)"
-
-[node name="BtnRoom405" type="Button" parent="CanvasLayerUI/DoorActionModal/DoorCard/RoomGrid" unique_id=1968935555]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-text = "🔑 Kamar 405 (Zona Karantina)"
-
-[node name="BtnDoorReinforce" type="Button" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=1213341725]
-layout_mode = 0
-offset_left = 45.0
-offset_top = 400.0
-offset_right = 655.0
-offset_bottom = 448.0
-text = "🔨 3. TIDAK KELUAR — PERKUAT BARIKADE PINTU 404 (+25% Barikade)"
+vertical_alignment = 1
 
 [node name="BtnCloseDoorModal" type="Button" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=947098383]
 layout_mode = 0
-offset_left = 230.0
-offset_top = 466.0
-offset_right = 470.0
-offset_bottom = 508.0
-text = "✖ BATAL (JANGAN BUKA PINTU DULU)"
+offset_left = 954.0
+offset_top = 16.0
+offset_right = 998.0
+offset_bottom = 56.0
+mouse_default_cursor_shape = 2
+tooltip_text = "Tutup & Jangan Keluar Dulu"
+theme_override_colors/font_color = Color(1, 0.95, 0.95, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_close_red")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_close_red")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+text = "✖"
+
+[node name="BtnRoom401" type="Button" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=1630760355]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 130.0
+offset_right = 192.0
+offset_bottom = 474.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.55, 0.98, 0.65, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
+alignment = 1
+
+[node name="BtnRoom402" type="Button" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=173257607]
+layout_mode = 0
+offset_left = 226.0
+offset_top = 166.0
+offset_right = 336.0
+offset_bottom = 424.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.55, 0.98, 0.65, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
+alignment = 1
+
+[node name="BtnDoorLoot" type="Button" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=86261481]
+layout_mode = 0
+offset_left = 396.0
+offset_top = 220.0
+offset_right = 624.0
+offset_bottom = 398.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
+
+[node name="LootBadgeLbl" type="Label" parent="CanvasLayerUI/DoorActionModal/DoorCard/BtnDoorLoot" unique_id=86261482]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 138.0
+offset_right = 202.0
+offset_bottom = 170.0
+theme_override_colors/font_color = Color(1, 0.9, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 15
+text = "GELEDAH KORIDOR"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnRoom403" type="Button" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=527555197]
+layout_mode = 0
+offset_left = 684.0
+offset_top = 166.0
+offset_right = 794.0
+offset_bottom = 424.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.55, 0.98, 0.65, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
+alignment = 1
+
+[node name="BtnRoom405" type="Button" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=1968935555]
+layout_mode = 0
+offset_left = 828.0
+offset_top = 130.0
+offset_right = 968.0
+offset_bottom = 474.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.55, 0.98, 0.65, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
+alignment = 1
+
+[node name="BtnToggleWeapon" type="Button" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=61483137]
+layout_mode = 0
+offset_left = 38.0
+offset_top = 504.0
+offset_right = 496.0
+offset_bottom = 572.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 0.95, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_weapon_on")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_weapon_on")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_card_weapon_off")
+text = "      ✓ BAWA PIPA BESI (Ketahanan: 3/3)"
+
+[node name="WeaponCardIcon" type="TextureRect" parent="CanvasLayerUI/DoorActionModal/DoorCard/BtnToggleWeapon" unique_id=61483138]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 8.0
+offset_right = 52.0
+offset_bottom = 60.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BtnDoorReinforce" type="Button" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=1213341725]
+layout_mode = 0
+offset_left = 524.0
+offset_top = 504.0
+offset_right = 982.0
+offset_bottom = 572.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.9, 0.72, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+text = "PAKU BARIKADE PINTU 404 (+30% & Rakit Pipa)"
+
+[node name="RoomExploreModal" type="ColorRect" parent="CanvasLayerUI" unique_id=1550000100]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.01, 0.01, 0.02, 0.94)
+
+[node name="ExploreViewport" type="Control" parent="CanvasLayerUI/RoomExploreModal" unique_id=1550000101]
+clip_contents = true
+layout_mode = 0
+offset_left = 130.0
+offset_top = 60.0
+offset_right = 1150.0
+offset_bottom = 660.0
+
+[node name="ExploreRoomBg" type="TextureRect" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport" unique_id=1550000102]
+layout_mode = 0
+offset_right = 1020.0
+offset_bottom = 600.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BtnExploreSpot1" type="Button" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport" unique_id=1550000103]
+layout_mode = 0
+offset_left = 55.0
+offset_top = 165.0
+offset_right = 255.0
+offset_bottom = 450.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.5, 1)
+theme_override_colors/font_disabled_color = Color(0.65, 0.75, 0.65, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
+text = "🔍 Geledah"
+
+[node name="BtnExploreSpot2" type="Button" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport" unique_id=1550000104]
+layout_mode = 0
+offset_left = 285.0
+offset_top = 245.0
+offset_right = 500.0
+offset_bottom = 455.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.5, 1)
+theme_override_colors/font_disabled_color = Color(0.65, 0.75, 0.65, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
+text = "🔍 Geledah"
+
+[node name="BtnExploreSpot3" type="Button" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport" unique_id=1550000105]
+layout_mode = 0
+offset_left = 535.0
+offset_top = 160.0
+offset_right = 740.0
+offset_bottom = 455.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+theme_override_colors/font_disabled_color = Color(0.65, 0.75, 0.65, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
+text = "🔒 Terkunci"
+
+[node name="BtnExploreSpot4" type="Button" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport" unique_id=1550000106]
+layout_mode = 0
+offset_left = 770.0
+offset_top = 230.0
+offset_right = 965.0
+offset_bottom = 455.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.5, 1)
+theme_override_colors/font_disabled_color = Color(0.65, 0.75, 0.65, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
+text = "🔍 Geledah"
+
+[node name="FlashlightCone" type="TextureRect" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport" unique_id=1550000107]
+layout_mode = 0
+offset_left = -770.0
+offset_top = -420.0
+offset_right = 1790.0
+offset_bottom = 1020.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ExploreTopBar" type="Control" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport" unique_id=1550000108]
+layout_mode = 0
+offset_right = 1020.0
+offset_bottom = 82.0
+mouse_filter = 2
+
+[node name="ExploreTitleLbl" type="Label" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/ExploreTopBar" unique_id=1550000109]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 10.0
+offset_right = 640.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.98, 0.82, 0.25, 1)
+theme_override_font_sizes/font_size = 21
+text = "KAMAR 401 — APARTEMEN GELAP"
+
+[node name="ExploreHintLbl" type="Label" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/ExploreTopBar" unique_id=1550000110]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 44.0
+offset_right = 650.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.88, 0.88, 0.84, 1)
+theme_override_font_sizes/font_size = 14
+text = "Sorotkan senter ke objek di dalam ruangan untuk menggeledah."
+clip_text = true
+
+[node name="NoiseMeterBg" type="Panel" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/ExploreTopBar" unique_id=1550000111]
+layout_mode = 0
+offset_left = 665.0
+offset_top = 12.0
+offset_right = 895.0
+offset_bottom = 40.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_bar_bg")
+
+[node name="NoiseMeterFill" type="ColorRect" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/ExploreTopBar/NoiseMeterBg" unique_id=1550000112]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 45.0
+offset_bottom = 25.0
+color = Color(0.25, 0.82, 0.45, 0.85)
+
+[node name="NoiseMeterLbl" type="Label" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/ExploreTopBar/NoiseMeterBg" unique_id=1550000113]
+layout_mode = 0
+offset_right = 230.0
+offset_bottom = 28.0
+theme_override_colors/font_color = Color(1, 0.98, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+text = "🔊 BISING: 15%"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnFlashlightToggle" type="Button" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/ExploreTopBar" unique_id=1550000114]
+layout_mode = 0
+offset_left = 905.0
+offset_top = 10.0
+offset_right = 1004.0
+offset_bottom = 42.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 14
+text = "🔦 ON"
+
+[node name="ExploreBagLbl" type="Label" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/ExploreTopBar" unique_id=1550000115]
+layout_mode = 0
+offset_left = 665.0
+offset_top = 45.0
+offset_right = 1004.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.65, 0.95, 0.72, 1)
+theme_override_font_sizes/font_size = 13
+text = "🎒 Jarahan: Belum ada barang"
+horizontal_alignment = 2
+clip_text = true
+
+[node name="ExploreBottomBar" type="Control" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport" unique_id=1550000116]
+layout_mode = 0
+offset_top = 492.0
+offset_right = 1020.0
+offset_bottom = 600.0
+mouse_filter = 2
+
+[node name="ExploreEquipLbl" type="Label" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/ExploreBottomBar" unique_id=1550000117]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 500.0
+offset_bottom = 90.0
+theme_override_colors/font_color = Color(0.9, 0.88, 0.8, 1)
+theme_override_font_sizes/font_size = 15
+text = "🔧 Pipa Besi: Siap (3/3)   |   🧰 Perkakas: x1"
+vertical_alignment = 1
+
+[node name="BtnExploreLeave" type="Button" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/ExploreBottomBar" unique_id=1550000118]
+layout_mode = 0
+offset_left = 515.0
+offset_top = 18.0
+offset_right = 994.0
+offset_bottom = 86.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.96, 1, 0.96, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_weapon_on")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_weapon_on")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+text = "🏃 KEMBALI KE KAMAR 404 (BAWA JARAHAN)"
+
+[node name="LockChoicePopup" type="Panel" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport" unique_id=1550000119]
+visible = false
+layout_mode = 0
+offset_left = 250.0
+offset_top = 155.0
+offset_right = 770.0
+offset_bottom = 430.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_vn_box")
+
+[node name="LockTitleLbl" type="Label" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/LockChoicePopup" unique_id=1550000120]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 18.0
+offset_right = 496.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.98, 0.82, 0.25, 1)
+theme_override_font_sizes/font_size = 20
+text = "🔒 WADAH TERKUNCI!"
+horizontal_alignment = 1
+
+[node name="LockDescLbl" type="Label" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/LockChoicePopup" unique_id=1550000121]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 56.0
+offset_right = 492.0
+offset_bottom = 104.0
+theme_override_colors/font_color = Color(0.9, 0.88, 0.84, 1)
+theme_override_font_sizes/font_size = 15
+text = "Pilih cara membuka kunci. Membongkar paksa akan menimbulkan suara keras!"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BtnLockUseTool" type="Button" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/LockChoicePopup" unique_id=1550000122]
+layout_mode = 0
+offset_left = 38.0
+offset_top = 112.0
+offset_right = 482.0
+offset_bottom = 156.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 15
+text = "🧰 Buka Senyap Pakai 1 Perkakas (+10% Bising)"
+
+[node name="BtnLockForce" type="Button" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/LockChoicePopup" unique_id=1550000123]
+layout_mode = 0
+offset_left = 38.0
+offset_top = 164.0
+offset_right = 482.0
+offset_bottom = 208.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 15
+text = "💥 Bongkar Paksa Tanpa Alat (+42% Bising!)"
+
+[node name="BtnLockCancel" type="Button" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/LockChoicePopup" unique_id=1550000124]
+layout_mode = 0
+offset_left = 170.0
+offset_top = 218.0
+offset_right = 350.0
+offset_bottom = 256.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 14
+text = "✖ Batal"
+
+[node name="EncounterOverlay" type="ColorRect" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport" unique_id=1550000125]
+visible = false
+layout_mode = 0
+offset_right = 1020.0
+offset_bottom = 600.0
+color = Color(0.08, 0.01, 0.01, 0.9)
+
+[node name="EncounterSprite" type="TextureRect" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/EncounterOverlay" unique_id=1550000126]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 54.0
+offset_right = 364.0
+offset_bottom = 564.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EncounterBox" type="Panel" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/EncounterOverlay" unique_id=1550000127]
+layout_mode = 0
+offset_left = 374.0
+offset_top = 74.0
+offset_right = 992.0
+offset_bottom = 536.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_vn_box")
+
+[node name="EncounterTitle" type="Label" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/EncounterOverlay/EncounterBox" unique_id=1550000128]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 22.0
+offset_right = 592.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(1, 0.35, 0.3, 1)
+theme_override_font_sizes/font_size = 24
+text = "🧟 ZOMBIE MENEROBOS MASUK!"
+horizontal_alignment = 1
+
+[node name="EncounterDesc" type="RichTextLabel" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/EncounterOverlay/EncounterBox" unique_id=1550000129]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 72.0
+offset_right = 588.0
+offset_bottom = 196.0
+theme_override_colors/default_color = Color(0.95, 0.92, 0.88, 1)
+theme_override_font_sizes/normal_font_size = 17
+bbcode_enabled = true
+text = "Suara berisik memancing ancaman dari kegelapan!"
+
+[node name="BtnEncPipe" type="Button" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/EncounterOverlay/EncounterBox" unique_id=1550000130]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 212.0
+offset_right = 586.0
+offset_bottom = 268.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_weapon_on")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_weapon_on")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_card_weapon_off")
+text = "🔧 Hantam Pakai Pipa Besi (Lumpuhkan & Lanjut Geledah)"
+
+[node name="BtnEncDistract" type="Button" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/EncounterOverlay/EncounterBox" unique_id=1550000131]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 280.0
+offset_right = 586.0
+offset_bottom = 336.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+text = "🥫 Lempar Umpan Jarahan & Kabur Selamat ke Kamar 404"
+
+[node name="BtnEncForce" type="Button" parent="CanvasLayerUI/RoomExploreModal/ExploreViewport/EncounterOverlay/EncounterBox" unique_id=1550000132]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 348.0
+offset_right = 586.0
+offset_bottom = 404.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_close_red")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_close_red")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+text = "✊ Terobos Paksa Bawa Semua Jarahan (Terima Luka)"
 
 [node name="NotebookModal" type="ColorRect" parent="CanvasLayerUI" unique_id=2043742283]
 visible = false
@@ -562,24 +1223,46 @@ horizontal_alignment = 1
 [node name="PageBodyText" type="RichTextLabel" parent="CanvasLayerUI/NotebookModal/BookGraphic" unique_id=1333764477]
 layout_mode = 0
 offset_left = 235.0
-offset_top = 132.0
+offset_top = 126.0
 offset_right = 655.0
-offset_bottom = 435.0
+offset_bottom = 352.0
 theme_override_colors/default_color = Color(0.14, 0.1, 0.06, 1)
-theme_override_font_sizes/normal_font_size = 17
-theme_override_font_sizes/bold_font_size = 18
+theme_override_font_sizes/normal_font_size = 16
+theme_override_font_sizes/bold_font_size = 17
 bbcode_enabled = true
 text = "Catatan harian Kamar 404..."
 
+[node name="BtnBookAction1" type="Button" parent="CanvasLayerUI/NotebookModal/BookGraphic" unique_id=1333764478]
+visible = false
+layout_mode = 0
+offset_left = 240.0
+offset_top = 356.0
+offset_right = 650.0
+offset_bottom = 394.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 15
+text = "🧪 Gunakan Racun Tikus"
+
+[node name="BtnBookAction2" type="Button" parent="CanvasLayerUI/NotebookModal/BookGraphic" unique_id=1333764479]
+visible = false
+layout_mode = 0
+offset_left = 240.0
+offset_top = 400.0
+offset_right = 650.0
+offset_bottom = 438.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 15
+text = "🔧 Gebuk Pakai Pipa Besi"
+
 [node name="BottomIconsLabel" type="Label" parent="CanvasLayerUI/NotebookModal/BookGraphic" unique_id=2108927732]
 layout_mode = 0
-offset_left = 235.0
-offset_top = 445.0
-offset_right = 655.0
+offset_left = 230.0
+offset_top = 446.0
+offset_right = 660.0
 offset_bottom = 480.0
 theme_override_colors/font_color = Color(0.25, 0.18, 0.1, 1)
-theme_override_font_sizes/font_size = 15
-text = "🍲 Sup: 3   |   💧 Air: 3   |   ➕ P3K: 1   |   📻 Radio: 1/3"
+theme_override_font_sizes/font_size = 14
+text = "🍲 3  |  💧 3  |  ➕ 1  |  🧪 1  |  🧰 1  |  📻 1/3"
 horizontal_alignment = 1
 
 [node name="BtnPrevPage" type="Button" parent="CanvasLayerUI/NotebookModal/BookGraphic" unique_id=1981168414]
@@ -588,6 +1271,7 @@ offset_left = 240.0
 offset_top = 492.0
 offset_right = 365.0
 offset_bottom = 538.0
+mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.1, 0.07, 0.04, 1)
 theme_override_font_sizes/font_size = 22
 text = "◄——"
@@ -599,6 +1283,7 @@ offset_left = 535.0
 offset_top = 492.0
 offset_right = 660.0
 offset_bottom = 538.0
+mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.1, 0.07, 0.04, 1)
 theme_override_font_sizes/font_size = 22
 text = "——►|"
@@ -607,38 +1292,44 @@ flat = true
 [node name="BtnTab1" type="Button" parent="CanvasLayerUI/NotebookModal/BookGraphic" unique_id=1995249390]
 layout_mode = 0
 offset_left = 685.0
-offset_top = 56.0
-offset_right = 768.0
-offset_bottom = 148.0
-tooltip_text = "Halaman 1: Catatan Harian"
-flat = true
+offset_top = 62.0
+offset_right = 774.0
+offset_bottom = 172.0
+pivot_offset = Vector2(0, 55)
+mouse_default_cursor_shape = 2
+tooltip_text = "1. Catatan Harian"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
 
 [node name="BtnTab2" type="Button" parent="CanvasLayerUI/NotebookModal/BookGraphic" unique_id=39648290]
 layout_mode = 0
 offset_left = 685.0
-offset_top = 152.0
-offset_right = 768.0
-offset_bottom = 242.0
-tooltip_text = "Halaman 2: Stok Logistik & Kondisimu"
-flat = true
+offset_top = 184.0
+offset_right = 774.0
+offset_bottom = 294.0
+pivot_offset = Vector2(0, 55)
+mouse_default_cursor_shape = 2
+tooltip_text = "2. Logistik (Game, Radio, Senjata, Stok)"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
 
 [node name="BtnTab3" type="Button" parent="CanvasLayerUI/NotebookModal/BookGraphic" unique_id=321310066]
 layout_mode = 0
 offset_left = 685.0
-offset_top = 246.0
-offset_right = 768.0
-offset_bottom = 335.0
-tooltip_text = "Halaman 3: Catatan Kamar Tetangga Lantai 4"
-flat = true
-
-[node name="BtnTab4" type="Button" parent="CanvasLayerUI/NotebookModal/BookGraphic" unique_id=236260465]
-layout_mode = 0
-offset_left = 685.0
-offset_top = 338.0
+offset_top = 306.0
 offset_right = 774.0
-offset_bottom = 435.0
-tooltip_text = "Halaman 4: Petunjuk Evakuasi & Tutup Buku"
-flat = true
+offset_bottom = 416.0
+pivot_offset = Vector2(0, 55)
+mouse_default_cursor_shape = 2
+tooltip_text = "3. Event Kamar (Tikus, Racun Tikus, Pipa Bocor, dll.)"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hotspot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hotspot")
 
 [node name="BtnCloseJournal" type="Button" parent="CanvasLayerUI/NotebookModal" unique_id=1452934382]
 layout_mode = 0
@@ -660,6 +1351,7 @@ offset_left = 260.0
 offset_top = 115.0
 offset_right = 1020.0
 offset_bottom = 605.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_vn_box")
 
 [node name="SleepTitle" type="Label" parent="CanvasLayerUI/SleepEventModal/SleepBox" unique_id=1321887268]
 layout_mode = 0
@@ -672,12 +1364,25 @@ theme_override_font_sizes/font_size = 24
 text = "🌙 TENGAH MALAM DI KAMAR 404..."
 horizontal_alignment = 1
 
+[node name="KnockVisualIcon" type="Label" parent="CanvasLayerUI/SleepEventModal/SleepBox" unique_id=796687801]
+layout_mode = 0
+offset_left = 180.0
+offset_top = 66.0
+offset_right = 580.0
+offset_bottom = 122.0
+pivot_offset = Vector2(200, 28)
+theme_override_colors/font_color = Color(1, 0.82, 0.3, 1)
+theme_override_font_sizes/font_size = 28
+text = "🚪  (( TOK... TOK... ))"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="SleepDesc" type="RichTextLabel" parent="CanvasLayerUI/SleepEventModal/SleepBox" unique_id=796687800]
 layout_mode = 0
 offset_left = 36.0
-offset_top = 75.0
+offset_top = 132.0
 offset_right = 724.0
-offset_bottom = 275.0
+offset_bottom = 296.0
 theme_override_font_sizes/normal_font_size = 18
 bbcode_enabled = true
 text = "Deskripsi kejadian tengah malam..."
@@ -685,27 +1390,24 @@ text = "Deskripsi kejadian tengah malam..."
 [node name="BtnKnockOpen" type="Button" parent="CanvasLayerUI/SleepEventModal/SleepBox" unique_id=2054338525]
 layout_mode = 0
 offset_left = 80.0
-offset_top = 290.0
+offset_top = 308.0
 offset_right = 680.0
-offset_bottom = 340.0
-theme_override_font_sizes/font_size = 17
-text = "🚪 BUKA PINTU & HADAPI TAMU (INTERAKSI LANGSUNG)"
-
-[node name="BtnKnockPeek" type="Button" parent="CanvasLayerUI/SleepEventModal/SleepBox" unique_id=1317492483]
-layout_mode = 0
-offset_left = 80.0
-offset_top = 352.0
-offset_right = 680.0
-offset_bottom = 398.0
-text = "🔍 INTIP DARI LUBANG PINTU DULU"
+offset_bottom = 364.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 18
+text = "🚪 BUKA PINTU"
 
 [node name="BtnKnockKeepClosed" type="Button" parent="CanvasLayerUI/SleepEventModal/SleepBox" unique_id=244269265]
 layout_mode = 0
 offset_left = 80.0
-offset_top = 410.0
+offset_top = 382.0
 offset_right = 680.0
-offset_bottom = 460.0
-text = "🔒 TETAP TUTUP PINTU & LANJUT TIDUR SAMPAI PAGI"
+offset_bottom = 438.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 18
+text = "🔒 TETAP TUTUP PINTU"
+
+[node name="KnockAudioPlayer" type="AudioStreamPlayer" parent="CanvasLayerUI/SleepEventModal" unique_id=244269266]
 
 [node name="VNDialogueLayer" type="Control" parent="CanvasLayerUI" unique_id=931173689]
 visible = false
@@ -834,6 +1536,7 @@ offset_left = 8.0
 offset_top = 8.0
 offset_right = 262.0
 offset_bottom = 92.0
+mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.12, 0.11, 0.1, 1)
 theme_override_colors/font_hover_color = Color(0.7, 0.12, 0.12, 1)
 theme_override_font_sizes/font_size = 28
@@ -842,15 +1545,48 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_sign_top")
 theme_override_styles/hover = SubResource("StyleBoxFlat_sign_top")
 text = "NEW GAME"
 
+[node name="BtnTitleContinue" type="Button" parent="CanvasLayerUI/TitleScreenLayer/SignpostContainer" unique_id=2064447488]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 98.0
+offset_right = 246.0
+offset_bottom = 144.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.12, 0.11, 0.1, 1)
+theme_override_colors/font_disabled_color = Color(0.48, 0.46, 0.43, 0.8)
+theme_override_colors/font_hover_color = Color(0.12, 0.48, 0.2, 1)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_sign_plank")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_sign_plank")
+theme_override_styles/hover = SubResource("StyleBoxFlat_sign_plank")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_sign_plank")
+text = "Continue"
+
+[node name="BtnTitleEndings" type="Button" parent="CanvasLayerUI/TitleScreenLayer/SignpostContainer" unique_id=2064447489]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 150.0
+offset_right = 246.0
+offset_bottom = 196.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.12, 0.11, 0.1, 1)
+theme_override_colors/font_hover_color = Color(0.65, 0.35, 0.05, 1)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_sign_plank")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_sign_plank")
+theme_override_styles/hover = SubResource("StyleBoxFlat_sign_plank")
+text = "Endings (0/5)"
+
 [node name="BtnTitleOptions" type="Button" parent="CanvasLayerUI/TitleScreenLayer/SignpostContainer" unique_id=922329022]
 layout_mode = 0
 offset_left = 14.0
-offset_top = 102.0
-offset_right = 240.0
-offset_bottom = 152.0
+offset_top = 202.0
+offset_right = 246.0
+offset_bottom = 248.0
+mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.12, 0.11, 0.1, 1)
 theme_override_colors/font_hover_color = Color(0.7, 0.12, 0.12, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_sign_plank")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_sign_plank")
 theme_override_styles/hover = SubResource("StyleBoxFlat_sign_plank")
@@ -859,12 +1595,13 @@ text = "Options"
 [node name="BtnTitleCredits" type="Button" parent="CanvasLayerUI/TitleScreenLayer/SignpostContainer" unique_id=2028307382]
 layout_mode = 0
 offset_left = 14.0
-offset_top = 158.0
-offset_right = 240.0
-offset_bottom = 208.0
+offset_top = 254.0
+offset_right = 246.0
+offset_bottom = 300.0
+mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.12, 0.11, 0.1, 1)
 theme_override_colors/font_hover_color = Color(0.7, 0.12, 0.12, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_sign_plank")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_sign_plank")
 theme_override_styles/hover = SubResource("StyleBoxFlat_sign_plank")
@@ -873,12 +1610,13 @@ text = "Credits"
 [node name="BtnTitleQuit" type="Button" parent="CanvasLayerUI/TitleScreenLayer/SignpostContainer" unique_id=825468712]
 layout_mode = 0
 offset_left = 14.0
-offset_top = 214.0
-offset_right = 240.0
-offset_bottom = 264.0
+offset_top = 306.0
+offset_right = 246.0
+offset_bottom = 352.0
+mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.12, 0.11, 0.1, 1)
 theme_override_colors/font_hover_color = Color(0.7, 0.12, 0.12, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_sign_plank")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_sign_plank")
 theme_override_styles/hover = SubResource("StyleBoxFlat_sign_plank")
@@ -955,47 +1693,388 @@ text = "BATAL"
 
 [node name="OptionsModal" type="Panel" parent="CanvasLayerUI" unique_id=1973039589]
 visible = false
-offset_left = 420.0
-offset_top = 210.0
-offset_right = 860.0
-offset_bottom = 490.0
+offset_left = 360.0
+offset_top = 130.0
+offset_right = 920.0
+offset_bottom = 590.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_vn_box")
 
 [node name="OptionsTitle" type="Label" parent="CanvasLayerUI/OptionsModal" unique_id=167018034]
 layout_mode = 0
-offset_left = 20.0
-offset_top = 18.0
-offset_right = 420.0
-offset_bottom = 52.0
-theme_override_font_sizes/font_size = 22
-text = "OPTIONS & CREDITS"
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 536.0
+offset_bottom = 58.0
+theme_override_colors/font_color = Color(0.98, 0.82, 0.25, 1)
+theme_override_font_sizes/font_size = 24
+text = "⚙️ PENGATURAN (OPTIONS)"
 horizontal_alignment = 1
 
-[node name="OptionsInfo" type="Label" parent="CanvasLayerUI/OptionsModal" unique_id=1505286862]
+[node name="BgmVolLabel" type="Label" parent="CanvasLayerUI/OptionsModal" unique_id=1505286862]
 layout_mode = 0
-offset_left = 30.0
-offset_top = 60.0
-offset_right = 410.0
-offset_bottom = 125.0
-text = "ROOM 404: Apartment Lockdown Survival
-Terinspirasi dari 60 Seconds! & Quarantine VN"
-horizontal_alignment = 1
+offset_left = 50.0
+offset_top = 78.0
+offset_right = 510.0
+offset_bottom = 108.0
+theme_override_font_sizes/font_size = 17
+text = "🎵 Volume Musik & Ambience: 75%"
+
+[node name="BgmSlider" type="HSlider" parent="CanvasLayerUI/OptionsModal" unique_id=1505286863]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 112.0
+offset_right = 510.0
+offset_bottom = 142.0
+mouse_default_cursor_shape = 2
+max_value = 100.0
+value = 75.0
+
+[node name="SfxVolLabel" type="Label" parent="CanvasLayerUI/OptionsModal" unique_id=1505286864]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 160.0
+offset_right = 510.0
+offset_bottom = 190.0
+theme_override_font_sizes/font_size = 17
+text = "🔊 Volume Efek Suara (SFX): 85%"
+
+[node name="SfxSlider" type="HSlider" parent="CanvasLayerUI/OptionsModal" unique_id=1505286865]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 194.0
+offset_right = 510.0
+offset_bottom = 224.0
+mouse_default_cursor_shape = 2
+max_value = 100.0
+value = 85.0
+
+[node name="BtnTestAudio" type="Button" parent="CanvasLayerUI/OptionsModal" unique_id=1505286866]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 246.0
+offset_right = 510.0
+offset_bottom = 294.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+text = "🔔 Tes Efek Suara"
 
 [node name="BtnOptFullscreen" type="Button" parent="CanvasLayerUI/OptionsModal" unique_id=415334222]
 layout_mode = 0
 offset_left = 50.0
-offset_top = 135.0
-offset_right = 390.0
-offset_bottom = 182.0
-text = "Layar Penuh (Fullscreen): OFF"
+offset_top = 308.0
+offset_right = 510.0
+offset_bottom = 358.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+text = "🖥️ Layar Penuh (Fullscreen): OFF"
 
 [node name="BtnCloseOptions" type="Button" parent="CanvasLayerUI/OptionsModal" unique_id=789046760]
 layout_mode = 0
-offset_left = 110.0
-offset_top = 205.0
-offset_right = 330.0
-offset_bottom = 252.0
+offset_left = 150.0
+offset_top = 382.0
+offset_right = 410.0
+offset_bottom = 432.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_weapon_on")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_weapon_on")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+text = "✓ SIMPAN & TUTUP"
+
+[node name="CreditsModal" type="ColorRect" parent="CanvasLayerUI" unique_id=1973039600]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.01, 0.01, 0.02, 0.9)
+
+[node name="CreditsCard" type="Panel" parent="CanvasLayerUI/CreditsModal" unique_id=1973039601]
+layout_mode = 0
+offset_left = 250.0
+offset_top = 95.0
+offset_right = 1030.0
+offset_bottom = 625.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_vn_box")
+
+[node name="CreditsTitle" type="Label" parent="CanvasLayerUI/CreditsModal/CreditsCard" unique_id=1973039602]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 22.0
+offset_right = 750.0
+offset_bottom = 64.0
+theme_override_colors/font_color = Color(0.98, 0.82, 0.25, 1)
+theme_override_font_sizes/font_size = 26
+text = "🎬 CREDITS — ROOM 404"
+horizontal_alignment = 1
+
+[node name="CreditsBody" type="RichTextLabel" parent="CanvasLayerUI/CreditsModal/CreditsCard" unique_id=1973039603]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 78.0
+offset_right = 732.0
+offset_bottom = 436.0
+theme_override_colors/default_color = Color(0.94, 0.91, 0.85, 1)
+theme_override_font_sizes/normal_font_size = 17
+bbcode_enabled = true
+text = "[center][b][color=#fde047]ROOM 404: APARTMENT LOCKDOWN SURVIVAL[/color][/b]
+2D Point-and-Click Survival Decision & Interactive Exploration Game
+
+[b][color=#4ade80]Game Design, Storyline & Programming[/color][/b]
+Tim Pengembang ROOM 404
+
+[b][color=#38bdf8]Sistem Utama & Fitur Interaktif[/color][/b]
+• Siklus Siang & Malam dengan Manajemen Logistik Tanpa Bar
+• Eksplorasi Ruangan Gelap Interaktif dengan Sorot Senter & Noise Meter
+• Sistem Rakit (Crafting) Instalasi Kamar & Percakapan Bercabang
+• 5 Cabang Akhir Cerita (Multi-Ending) Tervisualisasi Penuh
+
+[b][color=#fb923c]Engine & Teknologi[/color][/b]
+Godot Engine 4 • Vector SVG Artworks • Procedural Survival Audio[/center]"
+
+[node name="BtnCloseCredits" type="Button" parent="CanvasLayerUI/CreditsModal/CreditsCard" unique_id=1973039604]
+layout_mode = 0
+offset_left = 260.0
+offset_top = 450.0
+offset_right = 520.0
+offset_bottom = 502.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+text = "✖ TUTUP CREDITS"
+
+[node name="EndingsGalleryModal" type="ColorRect" parent="CanvasLayerUI" unique_id=1973039610]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.01, 0.01, 0.02, 0.95)
+
+[node name="GalleryCard" type="Panel" parent="CanvasLayerUI/EndingsGalleryModal" unique_id=1973039611]
+layout_mode = 0
+offset_left = 130.0
+offset_top = 34.0
+offset_right = 1150.0
+offset_bottom = 686.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_vn_box")
+
+[node name="GalleryHeader" type="Label" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039612]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 14.0
+offset_right = 996.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.98, 0.82, 0.25, 1)
+theme_override_font_sizes/font_size = 23
+text = "🏆 GALERI KOLEKSI ENDING ROOM 404 (0/5 TERBUKA)"
+horizontal_alignment = 1
+
+[node name="BtnGalTab1" type="Button" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039613]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 56.0
+offset_right = 224.0
+offset_bottom = 98.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 15
+text = "1. Helikopter"
+
+[node name="BtnGalTab2" type="Button" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039614]
+layout_mode = 0
+offset_left = 236.0
+offset_top = 56.0
+offset_right = 412.0
+offset_bottom = 98.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 15
+text = "2. Vaksin Hazmat"
+
+[node name="BtnGalTab3" type="Button" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039615]
+layout_mode = 0
+offset_left = 424.0
+offset_top = 56.0
+offset_right = 600.0
+offset_bottom = 98.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 15
+text = "3. Terowongan"
+
+[node name="BtnGalTab4" type="Button" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039616]
+layout_mode = 0
+offset_left = 612.0
+offset_top = 56.0
+offset_right = 788.0
+offset_bottom = 98.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 15
+text = "4. Day 30"
+
+[node name="BtnGalTab5" type="Button" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039617]
+layout_mode = 0
+offset_left = 800.0
+offset_top = 56.0
+offset_right = 972.0
+offset_bottom = 98.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 15
+text = "5. Bad Ending"
+
+[node name="GalleryArtFrame" type="Panel" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039618]
+layout_mode = 0
+offset_left = 56.0
+offset_top = 110.0
+offset_right = 964.0
+offset_bottom = 446.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_bar_bg")
+
+[node name="GalleryArtRect" type="TextureRect" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard/GalleryArtFrame" unique_id=1973039619]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 904.0
+offset_bottom = 332.0
+expand_mode = 1
+stretch_mode = 6
+
+[node name="GalleryLockStamp" type="Label" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard/GalleryArtFrame" unique_id=1973039620]
+layout_mode = 0
+offset_right = 908.0
+offset_bottom = 336.0
+theme_override_colors/font_color = Color(0.98, 0.82, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 28
+text = "🔒 ENDING BELUM TERBUKA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GalleryEndingTitle" type="Label" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039621]
+layout_mode = 0
+offset_left = 56.0
+offset_top = 456.0
+offset_right = 964.0
+offset_bottom = 490.0
+theme_override_colors/font_color = Color(0.45, 0.96, 0.62, 1)
+theme_override_font_sizes/font_size = 21
+text = "ENDING 1/5"
+horizontal_alignment = 1
+
+[node name="GalleryEndingDesc" type="RichTextLabel" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039622]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 496.0
+offset_right = 956.0
+offset_bottom = 576.0
+theme_override_colors/default_color = Color(0.92, 0.9, 0.85, 1)
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = true
+text = "Deskripsi ending..."
+
+[node name="BtnCloseGallery" type="Button" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039623]
+layout_mode = 0
+offset_left = 370.0
+offset_top = 584.0
+offset_right = 650.0
+offset_bottom = 634.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+text = "✖ TUTUP GALERI"
+
+[node name="CraftingModal" type="ColorRect" parent="CanvasLayerUI" unique_id=1973039630]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.01, 0.01, 0.02, 0.9)
+
+[node name="CraftCard" type="Panel" parent="CanvasLayerUI/CraftingModal" unique_id=1973039631]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 85.0
+offset_right = 1070.0
+offset_bottom = 635.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_vn_box")
+
+[node name="CraftTitle" type="Label" parent="CanvasLayerUI/CraftingModal/CraftCard" unique_id=1973039632]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 18.0
+offset_right = 830.0
+offset_bottom = 56.0
+theme_override_colors/font_color = Color(0.98, 0.82, 0.25, 1)
+theme_override_font_sizes/font_size = 24
+text = "🧰 MEJA RAKIT & INSTALASI KAMAR 404"
+horizontal_alignment = 1
+
+[node name="CraftToolkitCount" type="Label" parent="CanvasLayerUI/CraftingModal/CraftCard" unique_id=1973039633]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 58.0
+offset_right = 830.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(0.75, 0.95, 0.78, 1)
+theme_override_font_sizes/font_size = 17
+text = "Kotak Perkakas Tersedia: x1 (Setiap instalasi membutuhkan 1 Perkakas)"
+horizontal_alignment = 1
+
+[node name="BtnCraftRain" type="Button" parent="CanvasLayerUI/CraftingModal/CraftCard" unique_id=1973039634]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 104.0
+offset_right = 816.0
+offset_bottom = 198.0
+mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 16
-text = "TUTUP"
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_card_weapon_on")
+text = "🌧️ RAKIT PENAMPUNG AIR HUJAN JENDELA (1 Perkakas)
+Efek: +1 Botol Air langsung & otomatis menghasilkan +1 Air Bersih gratis tiap 2 hari!"
+
+[node name="BtnCraftAlarm" type="Button" parent="CanvasLayerUI/CraftingModal/CraftCard" unique_id=1973039635]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 214.0
+offset_right = 816.0
+offset_bottom = 308.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_card_weapon_on")
+text = "🔔 RAKIT ALARM KALENG PINTU 404 (1 Perkakas)
+Efek: +15% Barikade, keropos malam turun 50%, & deteksi dini apakah pengetuk malam manusia/zombie!"
+
+[node name="BtnCraftPipe" type="Button" parent="CanvasLayerUI/CraftingModal/CraftCard" unique_id=1973039636]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 324.0
+offset_right = 816.0
+offset_bottom = 418.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_card_weapon_on")
+text = "🔩 RAKIT PENGUAT PIPA BESI BAJA (1 Perkakas)
+Efek: Meningkatkan kapasitas ketahanan Pipa Besi menjadi 5/5 & langsung terisi penuh!"
+
+[node name="BtnCloseCrafting" type="Button" parent="CanvasLayerUI/CraftingModal/CraftCard" unique_id=1973039637]
+layout_mode = 0
+offset_left = 290.0
+offset_top = 446.0
+offset_right = 570.0
+offset_bottom = 502.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_close_red")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_close_red")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+text = "✖ TUTUP MEJA RAKIT"
 
 [node name="OpeningVideoLayer" type="ColorRect" parent="CanvasLayerUI" unique_id=525902851]
 visible = false
@@ -1027,43 +2106,223 @@ offset_right = 1256.0
 offset_bottom = 58.0
 text = "SKIP ⏭"
 
+[node name="EndGameModal" type="ColorRect" parent="CanvasLayerUI" unique_id=1367594490]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.02, 0.02, 0.03, 0.96)
+
+[node name="EndCard" type="Panel" parent="CanvasLayerUI/EndGameModal" unique_id=1367594491]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 36.0
+offset_right = 1140.0
+offset_bottom = 684.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_vn_box")
+
+[node name="EndIconLabel" type="Label" parent="CanvasLayerUI/EndGameModal/EndCard" unique_id=1367594492]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+text = "🚁"
+
+[node name="EndBadgeLabel" type="Label" parent="CanvasLayerUI/EndGameModal/EndCard" unique_id=1367594497]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 12.0
+offset_right = 970.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.98, 0.82, 0.25, 1)
+theme_override_font_sizes/font_size = 16
+text = "ENDING • ROOM 404"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EndTitleLabel" type="Label" parent="CanvasLayerUI/EndGameModal/EndCard" unique_id=1367594493]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 38.0
+offset_right = 970.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0.35, 0.95, 0.55, 1)
+theme_override_font_sizes/font_size = 26
+text = "EVAKUASI BERHASIL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EndSceneArt" type="TextureRect" parent="CanvasLayerUI/EndGameModal/EndCard" unique_id=1367594498]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 84.0
+offset_right = 950.0
+offset_bottom = 414.0
+expand_mode = 1
+stretch_mode = 6
+
+[node name="EndStepsPanel" type="RichTextLabel" parent="CanvasLayerUI/EndGameModal/EndCard" unique_id=1367594499]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 420.0
+offset_right = 950.0
+offset_bottom = 456.0
+theme_override_colors/default_color = Color(0.9, 0.95, 0.9, 1)
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = true
+text = "[center]Tahapan Selesai[/center]"
+scroll_active = false
+
+[node name="EndSummaryText" type="RichTextLabel" parent="CanvasLayerUI/EndGameModal/EndCard" unique_id=1367594494]
+layout_mode = 0
+offset_left = 55.0
+offset_top = 458.0
+offset_right = 945.0
+offset_bottom = 566.0
+theme_override_colors/default_color = Color(0.94, 0.9, 0.84, 1)
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = true
+text = "Ringkasan akhir..."
+
+[node name="BtnEndRestart" type="Button" parent="CanvasLayerUI/EndGameModal/EndCard" unique_id=1367594495]
+layout_mode = 0
+offset_left = 190.0
+offset_top = 574.0
+offset_right = 480.0
+offset_bottom = 628.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_weapon_on")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_weapon_on")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+text = "🔄 MAIN LAGI"
+
+[node name="BtnEndMenu" type="Button" parent="CanvasLayerUI/EndGameModal/EndCard" unique_id=1367594496]
+layout_mode = 0
+offset_left = 520.0
+offset_top = 574.0
+offset_right = 810.0
+offset_bottom = 628.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_wood")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
+text = "🏠 MAIN MENU"
+
+[node name="DayTransitionLayer" type="ColorRect" parent="CanvasLayerUI" unique_id=1367594480]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0, 0, 0, 1)
+
+[node name="DayIntroBox" type="Control" parent="CanvasLayerUI/DayTransitionLayer" unique_id=1367594481]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DayIntroTitle" type="Label" parent="CanvasLayerUI/DayTransitionLayer/DayIntroBox" unique_id=1367594482]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 310.0
+offset_right = 1280.0
+offset_bottom = 410.0
+theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
+theme_override_font_sizes/font_size = 58
+text = "Day 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DayIntroSub" type="Label" parent="CanvasLayerUI/DayTransitionLayer/DayIntroBox" unique_id=1367594483]
+visible = false
+layout_mode = 0
+offset_left = 240.0
+offset_top = 395.0
+offset_right = 1040.0
+offset_bottom = 440.0
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_font_sizes/font_size = 24
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [connection signal="pressed" from="CanvasLayerUI/RoomInteractiveHotspots/BtnClickDoor" to="." method="_on_btn_click_door_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomInteractiveHotspots/BtnClickPipe" to="." method="_on_btn_click_pipe_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/RoomInteractiveHotspots/BtnClickSoup" to="." method="_on_btn_click_soup_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/RoomInteractiveHotspots/BtnClickWater" to="." method="_on_btn_click_water_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/RoomInteractiveHotspots/BtnClickMedkit" to="." method="_on_btn_click_medkit_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomInteractiveHotspots/BtnClickPoison" to="." method="_on_btn_click_poison_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomInteractiveHotspots/BtnClickWindow" to="." method="_on_btn_click_window_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/RoomInteractiveHotspots/BtnClickRadio" to="." method="_on_btn_click_radio_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomInteractiveHotspots/BtnClickGame" to="." method="_on_btn_click_game_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomInteractiveHotspots/BtnClickToolkit" to="." method="_on_btn_click_toolkit_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/RoomInteractiveHotspots/BtnClickBed" to="." method="_on_btn_click_bed_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/TopHUD/BtnBackToTitle" to="." method="_on_btn_back_to_title_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/BtnOpenJournal" to="." method="_on_btn_open_journal_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/ConfirmActionModal/ConfirmCard/BtnConfirmYes" to="." method="_on_btn_confirm_yes_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/ConfirmActionModal/ConfirmCard/BtnConfirmNo" to="." method="_on_btn_confirm_no_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/DoorActionModal/DoorCard/BtnToggleWeapon" to="." method="_on_btn_toggle_weapon_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/DoorActionModal/DoorCard/BtnDoorLoot" to="." method="_on_btn_door_loot_pressed"]
-[connection signal="pressed" from="CanvasLayerUI/DoorActionModal/DoorCard/RoomGrid/BtnRoom401" to="." method="_on_btn_room_401_pressed"]
-[connection signal="pressed" from="CanvasLayerUI/DoorActionModal/DoorCard/RoomGrid/BtnRoom402" to="." method="_on_btn_room_402_pressed"]
-[connection signal="pressed" from="CanvasLayerUI/DoorActionModal/DoorCard/RoomGrid/BtnRoom403" to="." method="_on_btn_room_403_pressed"]
-[connection signal="pressed" from="CanvasLayerUI/DoorActionModal/DoorCard/RoomGrid/BtnRoom405" to="." method="_on_btn_room_405_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/DoorActionModal/DoorCard/BtnRoom401" to="." method="_on_btn_room_401_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/DoorActionModal/DoorCard/BtnRoom402" to="." method="_on_btn_room_402_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/DoorActionModal/DoorCard/BtnRoom403" to="." method="_on_btn_room_403_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/DoorActionModal/DoorCard/BtnRoom405" to="." method="_on_btn_room_405_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/DoorActionModal/DoorCard/BtnDoorReinforce" to="." method="_on_btn_door_reinforce_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/DoorActionModal/DoorCard/BtnCloseDoorModal" to="." method="_on_btn_close_door_modal_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomExploreModal/ExploreViewport/BtnExploreSpot1" to="." method="_on_btn_explore_spot_1_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomExploreModal/ExploreViewport/BtnExploreSpot2" to="." method="_on_btn_explore_spot_2_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomExploreModal/ExploreViewport/BtnExploreSpot3" to="." method="_on_btn_explore_spot_3_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomExploreModal/ExploreViewport/BtnExploreSpot4" to="." method="_on_btn_explore_spot_4_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomExploreModal/ExploreViewport/ExploreTopBar/BtnFlashlightToggle" to="." method="_on_btn_flashlight_toggle_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomExploreModal/ExploreViewport/ExploreBottomBar/BtnExploreLeave" to="." method="_on_btn_explore_leave_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomExploreModal/ExploreViewport/LockChoicePopup/BtnLockUseTool" to="." method="_on_btn_lock_use_tool_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomExploreModal/ExploreViewport/LockChoicePopup/BtnLockForce" to="." method="_on_btn_lock_force_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomExploreModal/ExploreViewport/LockChoicePopup/BtnLockCancel" to="." method="_on_btn_lock_cancel_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomExploreModal/ExploreViewport/EncounterOverlay/EncounterBox/BtnEncPipe" to="." method="_on_btn_enc_pipe_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomExploreModal/ExploreViewport/EncounterOverlay/EncounterBox/BtnEncDistract" to="." method="_on_btn_enc_distract_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/RoomExploreModal/ExploreViewport/EncounterOverlay/EncounterBox/BtnEncForce" to="." method="_on_btn_enc_force_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/NotebookModal/BookGraphic/BtnBookAction1" to="." method="_on_btn_book_action_1_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/NotebookModal/BookGraphic/BtnBookAction2" to="." method="_on_btn_book_action_2_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/NotebookModal/BookGraphic/BtnPrevPage" to="." method="_on_btn_prev_page_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/NotebookModal/BookGraphic/BtnNextPage" to="." method="_on_btn_next_page_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/NotebookModal/BookGraphic/BtnTab1" to="." method="_on_btn_tab_1_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/NotebookModal/BookGraphic/BtnTab2" to="." method="_on_btn_tab_2_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/NotebookModal/BookGraphic/BtnTab3" to="." method="_on_btn_tab_3_pressed"]
-[connection signal="pressed" from="CanvasLayerUI/NotebookModal/BookGraphic/BtnTab4" to="." method="_on_btn_tab_4_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/NotebookModal/BtnCloseJournal" to="." method="_on_btn_close_journal_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/SleepEventModal/SleepBox/BtnKnockOpen" to="." method="_on_btn_knock_open_pressed"]
-[connection signal="pressed" from="CanvasLayerUI/SleepEventModal/SleepBox/BtnKnockPeek" to="." method="_on_btn_knock_peek_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/SleepEventModal/SleepBox/BtnKnockKeepClosed" to="." method="_on_btn_knock_keep_closed_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/VNDialogueLayer/VNDialogueBox/VNChoicesBox/BtnVNChoice1" to="." method="_on_btn_vn_choice_1_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/VNDialogueLayer/VNDialogueBox/VNChoicesBox/BtnVNChoice2" to="." method="_on_btn_vn_choice_2_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/VNDialogueLayer/VNDialogueBox/VNChoicesBox/BtnVNChoice3" to="." method="_on_btn_vn_choice_3_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/TitleScreenLayer/SignpostContainer/BtnTitlePlay" to="." method="_on_btn_title_play_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/TitleScreenLayer/SignpostContainer/BtnTitleContinue" to="." method="_on_btn_title_continue_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/TitleScreenLayer/SignpostContainer/BtnTitleEndings" to="." method="_on_btn_title_endings_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/TitleScreenLayer/SignpostContainer/BtnTitleOptions" to="." method="_on_btn_title_options_pressed"]
-[connection signal="pressed" from="CanvasLayerUI/TitleScreenLayer/SignpostContainer/BtnTitleCredits" to="." method="_on_btn_title_options_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/TitleScreenLayer/SignpostContainer/BtnTitleCredits" to="." method="_on_btn_title_credits_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/TitleScreenLayer/SignpostContainer/BtnTitleQuit" to="." method="_on_btn_title_quit_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/EndGameModal/EndCard/BtnEndRestart" to="." method="_on_btn_end_restart_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/EndGameModal/EndCard/BtnEndMenu" to="." method="_on_btn_end_menu_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/NameInputModal/NameBox/BtnConfirmStartVideo" to="." method="_on_btn_confirm_start_video_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/NameInputModal/NameBox/BtnConfirmSkipVideo" to="." method="_on_btn_confirm_skip_video_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/NameInputModal/NameBox/BtnCancelName" to="." method="_on_btn_cancel_name_pressed"]
+[connection signal="value_changed" from="CanvasLayerUI/OptionsModal/BgmSlider" to="." method="_on_bgm_slider_value_changed"]
+[connection signal="value_changed" from="CanvasLayerUI/OptionsModal/SfxSlider" to="." method="_on_sfx_slider_value_changed"]
+[connection signal="pressed" from="CanvasLayerUI/OptionsModal/BtnTestAudio" to="." method="_on_btn_test_audio_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/OptionsModal/BtnOptFullscreen" to="." method="_on_btn_opt_fullscreen_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/OptionsModal/BtnCloseOptions" to="." method="_on_btn_close_options_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/CreditsModal/CreditsCard/BtnCloseCredits" to="." method="_on_btn_close_credits_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/EndingsGalleryModal/GalleryCard/BtnGalTab1" to="." method="_on_btn_gal_tab_1_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/EndingsGalleryModal/GalleryCard/BtnGalTab2" to="." method="_on_btn_gal_tab_2_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/EndingsGalleryModal/GalleryCard/BtnGalTab3" to="." method="_on_btn_gal_tab_3_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/EndingsGalleryModal/GalleryCard/BtnGalTab4" to="." method="_on_btn_gal_tab_4_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/EndingsGalleryModal/GalleryCard/BtnGalTab5" to="." method="_on_btn_gal_tab_5_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/EndingsGalleryModal/GalleryCard/BtnCloseGallery" to="." method="_on_btn_close_gallery_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/CraftingModal/CraftCard/BtnCraftRain" to="." method="_on_btn_craft_rain_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/CraftingModal/CraftCard/BtnCraftAlarm" to="." method="_on_btn_craft_alarm_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/CraftingModal/CraftCard/BtnCraftPipe" to="." method="_on_btn_craft_pipe_pressed"]
+[connection signal="pressed" from="CanvasLayerUI/CraftingModal/CraftCard/BtnCloseCrafting" to="." method="_on_btn_close_crafting_pressed"]
 [connection signal="finished" from="CanvasLayerUI/OpeningVideoLayer/NativeOgvPlayer" to="." method="_on_opening_video_finished"]
 [connection signal="pressed" from="CanvasLayerUI/OpeningVideoLayer/BtnSkipVideo" to="." method="_on_btn_skip_video_pressed"]

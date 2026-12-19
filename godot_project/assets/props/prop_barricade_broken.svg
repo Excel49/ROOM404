@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 260" width="180" height="260">
+  <!-- CRACKED / CRITICAL BARRICADE DAMAGE OVERLAY (BARRICADE <= 40%) -->
+  <path d="M52,35 L88,92 L74,105 L114,162" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M72,30 L108,88 M90,34 L122,84" fill="none" stroke="#991b1b" stroke-width="4" stroke-linecap="round"/>
+  <!-- Splintered Broken Plank Gap -->
+  <polygon points="62,182 95,168 88,196 118,184 102,208 58,202" fill="#1c0a0a" stroke="#ef4444" stroke-width="2"/>
+</svg>

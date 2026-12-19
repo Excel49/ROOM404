@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" width="900" height="340">
+  <defs>
+    <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="55%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#4ade80"/>
+    </linearGradient>
+  </defs>
+  <!-- Dark Brick Sewer Tunnel Frame -->
+  <rect width="900" height="340" rx="12" fill="#0f1115"/>
+  <!-- Bright Sunrise Exit Arch -->
+  <path d="M235 340 L235 165 Q235 38 450 38 Q665 38 665 165 L665 340 Z" fill="url(#dawn)" stroke="#334155" stroke-width="12"/>
+  <!-- Rising Morning Sun & Green Hills Outside City -->
+  <circle cx="450" cy="175" r="58" fill="#fffbeb" opacity="0.88"/>
+  <path d="M241 255 Q340 212 450 236 Q565 208 659 252 L659 340 L241 340 Z" fill="#15803d"/>
+  <path d="M241 285 L659 285 L695 340 L205 340 Z" fill="#334155"/>
+
+  <!-- Cut Iron Chain on Tunnel Gate -->
+  <line x1="255" y1="90" x2="255" y2="195" stroke="#64748b" stroke-width="7" stroke-dasharray="10,6"/>
+  <line x1="645" y1="90" x2="645" y2="195" stroke="#64748b" stroke-width="7" stroke-dasharray="10,6"/>
+
+  <!-- Two Survivors Walking Out Together: Raka & Siska -->
+  <g transform="translate(382, 188)">
+    <!-- Raka -->
+    <rect x="10" y="38" width="28" height="64" rx="5" fill="#9a3412" stroke="#0f172a" stroke-width="3"/>
+    <circle cx="24" cy="22" r="14" fill="#1e293b"/>
+    <!-- Siska -->
+    <rect x="64" y="42" width="26" height="60" rx="5" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/>
+    <circle cx="77" cy="26" r="13.5" fill="#1e293b"/>
+    <!-- Holding Hands / Shoulder Support -->
+    <line x1="38" y1="54" x2="64" y2="56" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>

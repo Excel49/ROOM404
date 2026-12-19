@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 620" width="460" height="620">
+  <!-- ZOMBIE PENGHUNI KORIDOR / KAMAR TETANGGA -->
+  <!-- Torn Jacket & Hunched Body -->
+  <path d="M95 620 L125 265 Q165 205 230 210 Q298 205 335 270 L365 620 Z" fill="#2d3830" stroke="#111613" stroke-width="5"/>
+  <!-- Ripped Bloody Shirt -->
+  <polygon points="185,215 275,215 260,395 195,380" fill="#8b9488" stroke="#111613" stroke-width="3"/>
+  <path d="M202 250 Q228 295 215 345 Q245 315 252 260 Z" fill="#7f1d1d" opacity="0.88"/>
+  <!-- Outstretched Clawed Arms -->
+  <path d="M125 280 L55 375 L82 395 L142 325" fill="#2d3830" stroke="#111613" stroke-width="4.5"/>
+  <path d="M335 280 L405 370 L378 392 L318 325" fill="#2d3830" stroke="#111613" stroke-width="4.5"/>
+  <!-- Zombie Hands -->
+  <circle cx="62" cy="390" r="18" fill="#6b8e6b" stroke="#111613" stroke-width="3.5"/>
+  <circle cx="398" cy="386" r="18" fill="#6b8e6b" stroke="#111613" stroke-width="3.5"/>
+  <!-- Neck & Tilted Zombie Head -->
+  <rect x="208" y="172" width="42" height="52" fill="#638262" stroke="#111613" stroke-width="4"/>
+  <g transform="rotate(-7 230 125)">
+    <ellipse cx="230" cy="124" rx="56" ry="64" fill="#739472" stroke="#111613" stroke-width="4.5"/>
+    <!-- Disheveled Dark Hair -->
+    <path d="M172 118 L168 84 L188 64 L214 54 L248 56 L276 70 L288 108 L268 88 L242 94 L215 84 L190 96 Z" fill="#1a1f1c" stroke="#0a0d0b" stroke-width="3.5"/>
+    <!-- Sunken Dark Eye Sockets & Glowing Pale Yellow/Red Eyes -->
+    <ellipse cx="206" cy="120" rx="14" ry="11" fill="#1f2922"/>
+    <ellipse cx="254" cy="122" rx="14" ry="11" fill="#1f2922"/>
+    <circle cx="206" cy="120" r="5.5" fill="#fde047"/>
+    <circle cx="254" cy="122" r="5.5" fill="#ef4444"/>
+    <!-- Scratch & Snarling Mouth -->
+    <path d="M196 156 Q230 142 264 158 Q256 176 230 175 Q204 176 196 156 Z" fill="#450a0a" stroke="#111613" stroke-width="3.5"/>
+    <line x1="212" y1="152" x2="212" y2="173" stroke="#e5e7eb" stroke-width="4"/>
+    <line x1="228" y1="150" x2="228" y2="174" stroke="#e5e7eb" stroke-width="4"/>
+    <line x1="244" y1="152" x2="244" y2="173" stroke="#e5e7eb" stroke-width="4"/>
+  </g>
+</svg>

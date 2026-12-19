@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 600" width="1020" height="600">
+  <!-- KAMAR 405: LAB POS KARANTINA HAZMAT -->
+  <rect x="0" y="0" width="1020" height="600" rx="14" fill="#0f172a" stroke="#eab308" stroke-width="5"/>
+  <rect x="10" y="84" width="1000" height="366" fill="#172536"/>
+  <polygon points="10,450 1010,450 1010,495 10,495" fill="#0d1520"/>
+  <!-- Quarantine Plastic Curtain Strips & Biohazard Emblem -->
+  <rect x="10" y="86" width="1000" height="22" fill="#eab308"/>
+  <circle cx="510" cy="162" r="36" fill="none" stroke="#eab308" stroke-width="4" opacity="0.45"/>
+  <circle cx="510" cy="162" r="10" fill="#eab308" opacity="0.45"/>
+
+  <!-- SPOT 1 (x=55..255, y=165..450): KULKAS MEDIS & SERUM -->
+  <g>
+    <rect x="68" y="170" width="172" height="277" rx="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="4"/>
+    <rect x="86" y="192" width="136" height="156" rx="4" fill="#082f49" stroke="#334155" stroke-width="3"/>
+    <!-- Glowing Medical Vials -->
+    <rect x="104" y="232" width="16" height="36" rx="4" fill="#22d3ee"/>
+    <rect x="132" y="232" width="16" height="36" rx="4" fill="#22d3ee"/>
+    <rect x="160" y="232" width="16" height="36" rx="4" fill="#4ade80"/>
+    <path d="M154 378 L154 414 M136 396 L172 396" stroke="#dc2626" stroke-width="8"/>
+  </g>
+
+  <!-- SPOT 2 (x=285..500, y=245..455): MEJA KOMANDO & FREKUENSI EVAKUASI -->
+  <g>
+    <rect x="290" y="308" width="206" height="18" fill="#64748b" stroke="#0f172a" stroke-width="3.5"/>
+    <rect x="304" y="326" width="178" height="121" fill="#1e293b" stroke="#0f172a" stroke-width="3.5"/>
+    <!-- Field Laptop & Flare Tube -->
+    <polygon points="320,308 386,308 396,262 330,262" fill="#0ea5e9" stroke="#0f172a" stroke-width="4"/>
+    <rect x="415" y="276" width="54" height="30" rx="5" fill="#dc2626" stroke="#1c1917" stroke-width="3"/>
+    <rect x="428" y="285" width="28" height="8" fill="#fde047"/>
+  </g>
+
+  <!-- SPOT 3 (x=535..740, y=160..455): KOPER SAMPEL VAKSIN BIO-RISET -->
+  <g>
+    <rect x="572" y="310" width="130" height="137" fill="#334155" stroke="#0f172a" stroke-width="4"/>
+    <rect x="556" y="294" width="162" height="20" rx="4" fill="#475569" stroke="#0f172a" stroke-width="3.5"/>
+    <!-- Glowing Silver Bio-Case on Pedestal -->
+    <rect x="568" y="208" width="138" height="86" rx="10" fill="#cbd5e1" stroke="#0f172a" stroke-width="4.5"/>
+    <rect x="586" y="226" width="102" height="50" rx="6" fill="#083344" stroke="#06b6d4" stroke-width="3"/>
+    <rect x="606" y="242" width="62" height="18" rx="7" fill="#22d3ee"/>
+  </g>
+
+  <!-- SPOT 4 (x=770..965, y=230..455): PETI LOGISTIK HAZMAT -->
+  <g>
+    <rect x="780" y="318" width="174" height="129" rx="6" fill="#365314" stroke="#0f172a" stroke-width="4"/>
+    <rect x="780" y="352" width="174" height="14" fill="#eab308"/>
+    <rect x="815" y="256" width="104" height="62" rx="6" fill="#ca8a04" stroke="#1c1917" stroke-width="3.5"/>
+  </g>
+
+  <rect x="4" y="4" width="1012" height="78" rx="10" fill="#0f1115" stroke="#eab308" stroke-width="2"/>
+  <rect x="4" y="492" width="1012" height="104" rx="10" fill="#0f1115" stroke="#eab308" stroke-width="2"/>
+</svg>

@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 600" width="1020" height="600">
+  <defs>
+    <!-- Solid Outer Frame Gradient -->
+    <linearGradient id="frameBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#171311"/>
+      <stop offset="50%" stop-color="#1f1916"/>
+      <stop offset="100%" stop-color="#120e0c"/>
+    </linearGradient>
+
+    <!-- Corridor Left/Right Perspective Wall Gradient -->
+    <linearGradient id="sideWallL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b2f26"/>
+      <stop offset="65%" stop-color="#2b221c"/>
+      <stop offset="100%" stop-color="#1a1411"/>
+    </linearGradient>
+    <linearGradient id="sideWallR" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0%" stop-color="#362b23"/>
+      <stop offset="65%" stop-color="#261e19"/>
+      <stop offset="100%" stop-color="#17120f"/>
+    </linearGradient>
+
+    <!-- Corridor Floor Perspective Gradient -->
+    <linearGradient id="hallFloor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#181412"/>
+      <stop offset="40%" stop-color="#28211d"/>
+      <stop offset="100%" stop-color="#382e27"/>
+    </linearGradient>
+
+    <!-- Corridor Ceiling Gradient -->
+    <linearGradient id="hallCeil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#241e1a"/>
+      <stop offset="100%" stop-color="#120f0d"/>
+    </linearGradient>
+
+    <!-- Emergency Lamp Cone -->
+    <radialGradient id="corridorLamp" cx="50%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#fde047" stop-opacity="0.32"/>
+      <stop offset="45%" stop-color="#ea580c" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.45"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 1. SOLID OUTER BOARD & BORDER (100% NON-TRANSPARENT) -->
+  <rect x="3" y="3" width="1014" height="594" rx="14" fill="url(#frameBg)" stroke="#5c4028" stroke-width="6"/>
+  <rect x="11" y="11" width="998" height="578" rx="10" fill="none" stroke="#2e2118" stroke-width="2"/>
+
+  <!-- Top Brass Header Plaque -->
+  <rect x="270" y="16" width="480" height="40" rx="6" fill="#291d15" stroke="#ca8a04" stroke-width="2.5"/>
+  <circle cx="286" cy="36" r="4" fill="#ca8a04"/>
+  <circle cx="734" cy="36" r="4" fill="#ca8a04"/>
+
+  <!-- Subtitle / Hover Hint Strip Background -->
+  <rect x="160" y="61" width="700" height="26" rx="5" fill="#120d0a" stroke="#3b2a1e" stroke-width="1.5"/>
+
+  <!-- 2. PERSPECTIVE CORRIDOR VIEWPORT (x:24..996, y:94..484) -->
+  <g>
+    <!-- Viewport Clip Base -->
+    <rect x="24" y="94" width="972" height="390" fill="#120e0c" stroke="#3d2c1e" stroke-width="3"/>
+
+    <!-- Ceiling Trapezoid -->
+    <polygon points="24,94 996,94 655,172 365,172" fill="url(#hallCeil)" stroke="#14100e" stroke-width="2"/>
+    <!-- Ceiling Beams -->
+    <line x1="165" y1="126" x2="855" y2="126" stroke="#181310" stroke-width="4"/>
+    <line x1="285" y1="154" x2="735" y2="154" stroke="#14100d" stroke-width="3"/>
+
+    <!-- Floor Trapezoid -->
+    <polygon points="365,392 655,392 996,484 24,484" fill="url(#hallFloor)" stroke="#14100e" stroke-width="2"/>
+    <!-- Floor Perspective Tile Lines -->
+    <g stroke="#1c1613" stroke-width="1.8" opacity="0.75">
+      <line x1="435" y1="392" x2="230" y2="484"/>
+      <line x1="510" y1="392" x2="510" y2="484"/>
+      <line x1="585" y1="392" x2="790" y2="484"/>
+      <line x1="275" y1="416" x2="745" y2="416"/>
+      <line x1="155" y1="448" x2="865" y2="448"/>
+    </g>
+
+    <!-- Left Wall Trapezoid -->
+    <polygon points="24,94 365,172 365,392 24,484" fill="url(#sideWallL)" stroke="#14100e" stroke-width="2.5"/>
+    <!-- Left Wainscoting Line -->
+    <line x1="24" y1="365" x2="365" y2="328" stroke="#211914" stroke-width="4"/>
+
+    <!-- Right Wall Trapezoid -->
+    <polygon points="996,94 655,172 655,392 996,484" fill="url(#sideWallR)" stroke="#14100e" stroke-width="2.5"/>
+    <!-- Right Wainscoting Line -->
+    <line x1="996" y1="365" x2="655" y2="328" stroke="#1f1713" stroke-width="4"/>
+
+    <!-- Far Back Center Wall (End of Floor 4 Hallway) -->
+    <rect x="365" y="172" width="290" height="220" fill="#1b1513" stroke="#0f0b0a" stroke-width="3"/>
+    <!-- Barred stairwell window / emergency exit sign at back -->
+    <rect x="462" y="184" width="96" height="22" rx="3" fill="#14532d" stroke="#052e16" stroke-width="2"/>
+    <text x="510" y="200" fill="#86efac" font-family="monospace" font-weight="bold" font-size="13" text-anchor="middle">LANTAI 4</text>
+
+    <!-- Wall Cracks & Zombie Blood/Claw Details -->
+    <path d="M204 150 L214 185 L206 212" stroke="#140f0c" stroke-width="2.5" fill="none"/>
+    <path d="M668 205 L678 232 M673 203 L683 230 M678 206 L688 233" stroke="#5c1515" stroke-width="2.5" fill="none"/>
+
+    <!-- ========================================================= -->
+    <!-- DOOR 401 (LEFT FOREGROUND: x=52..192, y=132..458)         -->
+    <!-- ========================================================= -->
+    <g id="Door401">
+      <polygon points="54,130 190,154 190,438 54,474" fill="#241811" stroke="#0f0a07" stroke-width="4"/>
+      <polygon points="64,142 182,163 182,430 64,462" fill="#4f3322" stroke="#1c120c" stroke-width="2.5"/>
+      <!-- Door Recessed Panels -->
+      <polygon points="78,162 168,178 168,274 78,282" fill="#3f281a" stroke="#26180f" stroke-width="2"/>
+      <polygon points="78,302 168,305 168,410 78,434" fill="#3f281a" stroke="#26180f" stroke-width="2"/>
+      <!-- Door Knob -->
+      <circle cx="166" cy="302" r="6.5" fill="#d97706" stroke="#1c1917" stroke-width="2"/>
+      <!-- Number Plate 401 -->
+      <rect x="96" y="208" width="54" height="26" rx="3" fill="#eab308" stroke="#1c1917" stroke-width="2"/>
+      <text x="123" y="227" fill="#1c1917" font-family="Impact, sans-serif" font-size="18" text-anchor="middle">401</text>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- DOOR 402 (LEFT MIDGROUND: x=226..336, y=166..412)         -->
+    <!-- ========================================================= -->
+    <g id="Door402">
+      <polygon points="228,166 334,184 334,398 228,424" fill="#221710" stroke="#0f0a07" stroke-width="3.5"/>
+      <polygon points="236,176 327,191 327,392 236,414" fill="#573a28" stroke="#1c120c" stroke-width="2"/>
+      <!-- Warm light leaking under Room 402 door -->
+      <polygon points="234,415 328,393 336,401 224,426" fill="#fde047" opacity="0.45"/>
+      <!-- Door Knob -->
+      <circle cx="315" cy="296" r="5" fill="#eab308" stroke="#1c1917" stroke-width="1.8"/>
+      <!-- Number Plate 402 -->
+      <rect x="258" y="220" width="46" height="23" rx="3" fill="#facc15" stroke="#1c1917" stroke-width="2"/>
+      <text x="281" y="237" fill="#1c1917" font-family="Impact, sans-serif" font-size="16" text-anchor="middle">402</text>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- DOOR 403 (RIGHT MIDGROUND: x=684..794, y=166..412)        -->
+    <!-- ========================================================= -->
+    <g id="Door403">
+      <polygon points="792,166 686,184 686,398 792,424" fill="#1c1310" stroke="#0c0806" stroke-width="3.5"/>
+      <polygon points="784,176 693,191 693,392 784,414" fill="#3b261d" stroke="#170f0b" stroke-width="2"/>
+      <!-- Claw scratches across 403 -->
+      <path d="M715 268 L762 295 M712 278 L758 306 M718 289 L752 312" stroke="#7f1d1d" stroke-width="2.5"/>
+      <!-- Door Knob -->
+      <circle cx="705" cy="296" r="5" fill="#b45309" stroke="#1c1917" stroke-width="1.8"/>
+      <!-- Number Plate 403 -->
+      <rect x="716" y="220" width="46" height="23" rx="3" fill="#d97706" stroke="#1c1917" stroke-width="2"/>
+      <text x="739" y="237" fill="#1c1917" font-family="Impact, sans-serif" font-size="16" text-anchor="middle">403</text>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- DOOR 405 (RIGHT FOREGROUND: x=828..968, y=132..458)       -->
+    <!-- ========================================================= -->
+    <g id="Door405">
+      <polygon points="966,130 830,154 830,438 966,474" fill="#1f1b18" stroke="#0d0a08" stroke-width="4"/>
+      <polygon points="956,142 838,163 838,430 956,462" fill="#44403c" stroke="#1c1917" stroke-width="2.5"/>
+      <!-- Biohazard Quarantine Tape across 405 -->
+      <polygon points="834,265 960,242 960,260 834,283" fill="#facc15" stroke="#1c1917" stroke-width="2"/>
+      <polygon points="834,342 960,368 960,385 834,359" fill="#facc15" stroke="#1c1917" stroke-width="2"/>
+      <!-- Door Knob -->
+      <circle cx="854" cy="302" r="6.5" fill="#eab308" stroke="#1c1917" stroke-width="2"/>
+      <!-- Number Plate 405 -->
+      <rect x="870" y="204" width="56" height="26" rx="3" fill="#facc15" stroke="#1c1917" stroke-width="2"/>
+      <text x="898" y="223" fill="#1c1917" font-family="Impact, sans-serif" font-size="18" text-anchor="middle">405</text>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- CENTER CORRIDOR LOOTING ZONE (LOCKER & SUPPLY TROLLEY)    -->
+    <!-- (x=392..628, y=220..396)                                  -->
+    <!-- ========================================================= -->
+    <g id="CorridorLootCenter">
+      <!-- Emergency Metal Wall Locker (Left-Center) -->
+      <rect x="404" y="226" width="68" height="164" rx="3" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+      <line x1="438" y1="228" x2="438" y2="388" stroke="#1e293b" stroke-width="2"/>
+      <rect x="414" y="244" width="16" height="10" fill="#ef4444"/>
+      <line x1="415" y1="249" x2="429" y2="249" stroke="#fff" stroke-width="2"/>
+      <line x1="422" y1="245" x2="422" y2="253" stroke="#fff" stroke-width="2"/>
+
+      <!-- Janitor / Service Supply Cart & Ration Crates (Center-Right) -->
+      <rect x="486" y="316" width="122" height="58" rx="4" fill="#475569" stroke="#0f172a" stroke-width="3"/>
+      <!-- Handle -->
+      <path d="M606 320 L618 286 L618 352" fill="none" stroke="#94a3b8" stroke-width="4"/>
+      <!-- Supply Cardboard Boxes & Water Jug on Trolley -->
+      <rect x="494" y="280" width="46" height="36" rx="2" fill="#b45309" stroke="#1c1917" stroke-width="2.5"/>
+      <line x1="494" y1="296" x2="540" y2="296" stroke="#fde047" stroke-width="3"/>
+      <rect x="546" y="286" width="26" height="30" rx="4" fill="#0284c7" stroke="#0f172a" stroke-width="2.5"/>
+      <rect x="576" y="292" width="24" height="24" rx="2" fill="#16a34a" stroke="#0f172a" stroke-width="2.5"/>
+      <!-- Trolley Wheels -->
+      <circle cx="506" cy="382" r="9" fill="#1e293b" stroke="#000" stroke-width="2"/>
+      <circle cx="588" cy="382" r="9" fill="#1e293b" stroke="#000" stroke-width="2"/>
+    </g>
+
+    <!-- Ceiling Emergency Lamp & Warm Atmospheric Cone -->
+    <line x1="510" y1="94" x2="510" y2="128" stroke="#0c0a09" stroke-width="3"/>
+    <polygon points="486,128 534,128 546,144 474,144" fill="#292524" stroke="#0c0a09" stroke-width="2.5"/>
+    <circle cx="510" cy="146" r="8" fill="#fde047"/>
+    <rect x="24" y="94" width="972" height="390" fill="url(#corridorLamp)" pointer-events="none"/>
+  </g>
+
+  <!-- 3. BOTTOM ACTION TRAY DIVIDER (y: 492..586) -->
+  <rect x="24" y="494" width="972" height="88" rx="8" fill="#140f0c" stroke="#3b2a1d" stroke-width="2.5"/>
+</svg>

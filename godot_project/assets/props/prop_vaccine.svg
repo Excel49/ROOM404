@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Bio-Research Vaccine Case -->
+  <path d="M24 16 L24 10 Q24 7 27 7 L37 7 Q40 7 40 10 L40 16" fill="none" stroke="#1e293b" stroke-width="4"/>
+  <rect x="7" y="15" width="50" height="38" rx="6" fill="#cbd5e1" stroke="#1e293b" stroke-width="3.5"/>
+  <rect x="13" y="21" width="38" height="26" rx="4" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+  <!-- Glowing Cyan Vial inside Case -->
+  <rect x="20" y="28" width="24" height="12" rx="5" fill="#22d3ee" stroke="#0891b2" stroke-width="2"/>
+  <rect x="17" y="29" width="4" height="10" rx="1" fill="#94a3b8"/>
+  <rect x="43" y="29" width="4" height="10" rx="1" fill="#94a3b8"/>
+  <line x1="27" y1="28" x2="27" y2="40" stroke="#ecfeff" stroke-width="2"/>
+</svg>

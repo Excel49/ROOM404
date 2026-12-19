@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 96" width="72" height="96">
+  <!-- CRAFTED RAINWATER CATCHER ON WINDOW -->
+  <polygon points="10,10 62,10 42,36 30,36" fill="#94a3b8" stroke="#0f172a" stroke-width="3"/>
+  <rect x="31" y="36" width="10" height="14" fill="#64748b" stroke="#0f172a" stroke-width="2.5"/>
+  <!-- Filter Cloth -->
+  <rect x="27" y="46" width="18" height="7" rx="2" fill="#fef3c7" stroke="#78350f" stroke-width="2"/>
+  <!-- Collection Water Jug -->
+  <rect x="18" y="52" width="36" height="38" rx="8" fill="#0ea5e9" fill-opacity="0.78" stroke="#0f172a" stroke-width="3"/>
+  <rect x="22" y="68" width="28" height="18" rx="4" fill="#38bdf8"/>
+  <!-- Raindrop -->
+  <path d="M36,18 Q40,25 36,29 Q32,25 36,18 Z" fill="#38bdf8"/>
+</svg>

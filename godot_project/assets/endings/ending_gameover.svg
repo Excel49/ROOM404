@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" width="900" height="340">
+  <defs>
+    <radialGradient id="redalert" cx="50%" cy="25%" r="65%">
+      <stop offset="0%" stop-color="#7f1d1d"/>
+      <stop offset="55%" stop-color="#1c0a0a"/>
+      <stop offset="100%" stop-color="#070506"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="340" rx="12" fill="url(#redalert)"/>
+  <rect x="0" y="268" width="900" height="72" fill="#0c0a09"/>
+
+  <!-- Flickering Red Emergency Ceiling Bulb -->
+  <line x1="450" y1="0" x2="450" y2="46" stroke="#1c1917" stroke-width="4"/>
+  <polygon points="424,46 476,46 464,34 436,34" fill="#27272a"/>
+  <circle cx="450" cy="54" r="10" fill="#ef4444"/>
+
+  <!-- Breached & Broken Room 404 Door -->
+  <rect x="130" y="64" width="142" height="206" fill="#090707" stroke="#291d18" stroke-width="6"/>
+  <g transform="rotate(14 210 185)">
+    <rect x="155" y="74" width="128" height="196" fill="#3e2723" stroke="#140c0a" stroke-width="4"/>
+    <rect x="138" y="145" width="155" height="18" fill="#5d4037" stroke="#140c0a" stroke-width="3"/>
+    <!-- Claw Marks Across Door -->
+    <path d="M180 105 L245 190 M196 102 L260 188 M212 106 L272 186" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Overturned Chair & Broken Pipe & Spilled Empty Cans -->
+  <g transform="translate(475, 225) rotate(78)">
+    <rect x="0" y="0" width="12" height="58" fill="#4a3525" stroke="#140c0a" stroke-width="2.5"/>
+    <rect x="0" y="26" width="44" height="12" fill="#5c4028" stroke="#140c0a" stroke-width="2.5"/>
+    <rect x="34" y="26" width="10" height="36" fill="#4a3525" stroke="#140c0a" stroke-width="2.5"/>
+  </g>
+  <!-- Spilled Empty Soup Can & Broken Pipe -->
+  <rect x="380" y="278" width="34" height="22" rx="4" fill="#991b1b" stroke="#090707" stroke-width="2.5"/>
+  <ellipse cx="414" cy="289" rx="5" ry="11" fill="#475569"/>
+  <line x1="560" y1="292" x2="625" y2="278" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
+  <line x1="640" y1="286" x2="690" y2="298" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
+</svg>

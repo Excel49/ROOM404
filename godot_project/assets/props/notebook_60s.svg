@@ -26,37 +26,39 @@
   <path d="M110 68 Q210 24 458 22" fill="none" stroke="#1e1510" stroke-width="2"/>
   <path d="M125 72 Q225 35 458 34" fill="none" stroke="#1e1510" stroke-width="2"/>
 
-  <!-- RIGHT SIDE INDEX TABS (4 TABS LIKE GAMBAR 1) -->
-  <!-- Tab 1: Tally Marks -->
-  <g>
-    <path d="M685 55 L765 62 L760 148 L685 148 Z" fill="#cbb58a" stroke="#1e1510" stroke-width="3.5"/>
-    <g stroke="#3d2f22" stroke-width="2.5">
-      <line x1="708" y1="82" x2="706" y2="122"/>
-      <line x1="718" y1="80" x2="716" y2="122"/>
-      <line x1="728" y1="80" x2="726" y2="122"/>
-      <line x1="738" y1="82" x2="736" y2="122"/>
-      <line x1="700" y1="115" x2="746" y2="86"/>
+  <!-- RIGHT SIDE INDEX TABS (3 TABS ONLY: 1. LOG/PREMIS, 2. LOGISTIK, 3. EVENT) -->
+  <!-- Tab 1 (y: 62..172): Tally Marks (Premis & Log Harian) -->
+  <g id="Tab1_Log">
+    <path d="M685 62 L772 68 L768 172 L685 172 Z" fill="#d6c096" stroke="#1e1510" stroke-width="3.5"/>
+    <g stroke="#2d2016" stroke-width="2.6">
+      <line x1="708" y1="86" x2="706" y2="128"/>
+      <line x1="720" y1="84" x2="718" y2="128"/>
+      <line x1="732" y1="84" x2="730" y2="128"/>
+      <line x1="744" y1="86" x2="742" y2="128"/>
+      <line x1="698" y1="120" x2="752" y2="90"/>
     </g>
+    <text x="728" y="156" font-family="Impact, sans-serif" font-size="14" fill="#3d2b1d" text-anchor="middle">1. LOG</text>
   </g>
 
-  <!-- Tab 2: Soup Can -->
-  <g>
-    <path d="M685 152 L762 156 L760 242 L685 242 Z" fill="#d4be92" stroke="#1e1510" stroke-width="3.5"/>
-    <ellipse cx="724" cy="178" rx="18" ry="6" fill="none" stroke="#3d2f22" stroke-width="2.2"/>
-    <path d="M706 178 L706 218 C706 224, 742 224, 742 218 L742 178" fill="none" stroke="#3d2f22" stroke-width="2.2"/>
-    <text x="724" y="205" font-family="monospace" font-weight="bold" font-size="11" fill="#3d2f22" text-anchor="middle">SOUP</text>
+  <!-- Tab 2 (y: 184..294): Logistik (Game, Radio, Senjata, Stok) -->
+  <g id="Tab2_Logistik">
+    <path d="M685 184 L772 190 L768 294 L685 294 Z" fill="#cbb386" stroke="#1e1510" stroke-width="3.5"/>
+    <!-- Radio / Kit Box Icon -->
+    <rect x="705" y="212" width="44" height="32" rx="4" fill="none" stroke="#2d2016" stroke-width="2.5"/>
+    <line x1="712" y1="212" x2="736" y2="196" stroke="#2d2016" stroke-width="2.5"/>
+    <circle cx="718" cy="228" r="6" fill="none" stroke="#2d2016" stroke-width="2.2"/>
+    <line x1="730" y1="223" x2="742" y2="223" stroke="#2d2016" stroke-width="2.2"/>
+    <line x1="730" y1="232" x2="742" y2="232" stroke="#2d2016" stroke-width="2.2"/>
+    <text x="728" y="278" font-family="Impact, sans-serif" font-size="14" fill="#3d2b1d" text-anchor="middle">2. LOGISTIK</text>
   </g>
 
-  <!-- Tab 3: Scribble / Corridor Action -->
-  <g>
-    <path d="M685 246 L760 250 L758 334 L685 334 Z" fill="#c7b083" stroke="#1e1510" stroke-width="3.5"/>
-    <path d="M702 312 L712 275 L720 310 L728 272 L736 312 L746 280" fill="none" stroke="#2b1e16" stroke-width="2.5"/>
-  </g>
-
-  <!-- Tab 4: Question Mark (?) -->
-  <g>
-    <path d="M685 338 L774 342 L766 435 L685 435 Z" fill="#e5d1a7" stroke="#1e1510" stroke-width="3.5"/>
-    <text x="728" y="405" font-family="Georgia, serif" font-weight="bold" font-size="52" fill="#5c4732" text-anchor="middle">?</text>
+  <!-- Tab 3 (y: 306..416): Event Kamar (Tikus, Racun Tikus, Random Event Level) -->
+  <g id="Tab3_Event">
+    <path d="M685 306 L772 312 L768 416 L685 416 Z" fill="#dfc99d" stroke="#1e1510" stroke-width="3.5"/>
+    <!-- Hazard Warning Triangle & Exclamation -->
+    <polygon points="728,324 704,368 752,368" fill="none" stroke="#7f1d1d" stroke-width="2.8"/>
+    <text x="728" y="364" font-family="Impact, sans-serif" font-size="24" fill="#7f1d1d" text-anchor="middle">!</text>
+    <text x="728" y="400" font-family="Impact, sans-serif" font-size="14" fill="#7f1d1d" text-anchor="middle">3. EVENT</text>
   </g>
 
   <!-- MAIN SOLID PAGE BODY (NON-TRANSPARENT PARCHMENT) -->

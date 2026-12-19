@@ -1,178 +1,279 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
   <defs>
+    <!-- Apocalyptic Burning Sky Gradient -->
     <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#6b93a8"/>
-      <stop offset="55%" stop-color="#9ec2cf"/>
-      <stop offset="100%" stop-color="#cbe0d8"/>
+      <stop offset="0%" stop-color="#1a090d"/>
+      <stop offset="35%" stop-color="#4a1215"/>
+      <stop offset="70%" stop-color="#8c2616"/>
+      <stop offset="100%" stop-color="#d95b26"/>
     </linearGradient>
+
+    <!-- Scorched Ground / Yard Gradient -->
     <linearGradient id="lawnGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#849b3e"/>
-      <stop offset="100%" stop-color="#647829"/>
+      <stop offset="0%" stop-color="#4d4324"/>
+      <stop offset="60%" stop-color="#38301b"/>
+      <stop offset="100%" stop-color="#241e12"/>
     </linearGradient>
+
+    <!-- Cracked Asphalt Road Gradient -->
     <linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#333942"/>
-      <stop offset="100%" stop-color="#1e2229"/>
+      <stop offset="0%" stop-color="#29272a"/>
+      <stop offset="100%" stop-color="#141316"/>
+    </linearGradient>
+
+    <!-- Fire Glow Radial -->
+    <radialGradient id="fireGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fde047" stop-opacity="0.85"/>
+      <stop offset="45%" stop-color="#f97316" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#991b1b" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Heavy Smoke Gradient -->
+    <linearGradient id="smokeGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#1c1917" stop-opacity="0.92"/>
+      <stop offset="60%" stop-color="#292524" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#0c0a09" stop-opacity="0.35"/>
+    </linearGradient>
+
+    <!-- Apartment Wall Gradient -->
+    <linearGradient id="aptWallGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8c8275"/>
+      <stop offset="55%" stop-color="#6e655c"/>
+      <stop offset="100%" stop-color="#4a433d"/>
     </linearGradient>
   </defs>
 
-  <!-- SKY -->
-  <rect width="1280" height="400" fill="url(#skyGrad)"/>
+  <!-- 1. APOCALYPTIC RED/ORANGE SKY -->
+  <rect width="1280" height="430" fill="url(#skyGrad)"/>
 
-  <!-- SOFT CLOUDS -->
-  <g fill="#e2efe9" opacity="0.65">
-    <ellipse cx="260" cy="110" rx="120" ry="26"/>
-    <ellipse cx="320" cy="100" rx="85" ry="22"/>
-    <ellipse cx="620" cy="85" rx="140" ry="24"/>
-    <ellipse cx="980" cy="120" rx="110" ry="20"/>
+  <!-- Distant Horizon Fire Glows -->
+  <circle cx="330" cy="260" r="190" fill="url(#fireGlow)"/>
+  <circle cx="620" cy="240" r="170" fill="url(#fireGlow)"/>
+  <circle cx="960" cy="180" r="260" fill="url(#fireGlow)"/>
+
+  <!-- 2. MASSIVE BLACK SMOKE PLUMES IN THE SKY -->
+  <g fill="url(#smokeGrad)">
+    <!-- Smoke from left houses -->
+    <circle cx="110" cy="185" r="75"/>
+    <circle cx="155" cy="125" r="90"/>
+    <circle cx="215" cy="70" r="105"/>
+    <!-- Smoke from mid house -->
+    <circle cx="355" cy="195" r="70"/>
+    <circle cx="395" cy="135" r="88"/>
+    <circle cx="445" cy="75" r="100"/>
+    <circle cx="515" cy="40" r="115"/>
+    <!-- Massive smoke from Apartment roof & windows -->
+    <circle cx="815" cy="120" r="85"/>
+    <circle cx="875" cy="65" r="110"/>
+    <circle cx="960" cy="30" r="130"/>
+    <circle cx="1125" cy="95" r="95"/>
+    <circle cx="1180" cy="40" r="115"/>
   </g>
 
-  <!-- DISTANT WATER TOWER / SIREN TOWER (60s Vibe) -->
-  <g stroke="#2c302e" stroke-width="3" fill="none">
-    <line x1="490" y1="260" x2="504" y2="120"/>
-    <line x1="526" y1="260" x2="512" y2="120"/>
-    <line x1="495" y1="190" x2="521" y2="190"/>
-    <path d="M488 100 L528 100 L520 122 L496 122 Z" fill="#d4b13e"/>
-    <circle cx="508" cy="94" r="10" fill="#e0be42"/>
+  <!-- 3. DISTANT CITY SILHOUETTE ON FIRE -->
+  <g fill="#1c1012" stroke="#0f0809" stroke-width="1.5">
+    <rect x="175" y="210" width="55" height="135"/>
+    <rect x="235" y="190" width="48" height="155"/>
+    <rect x="530" y="175" width="65" height="165"/>
+    <rect x="605" y="200" width="52" height="140"/>
+  </g>
+  <!-- Distant skyscraper burning windows -->
+  <g fill="#fb923c" opacity="0.85">
+    <rect x="188" y="225" width="10" height="14"/>
+    <rect x="205" y="245" width="10" height="14"/>
+    <rect x="545" y="195" width="12" height="18"/>
+    <rect x="568" y="195" width="12" height="18"/>
+    <rect x="545" y="225" width="12" height="18"/>
   </g>
 
-  <!-- BACKGROUND HOUSES (LEFT & CENTER) -->
-  <g stroke="#23201d" stroke-width="2.5">
-    <!-- Far Left House -->
-    <rect x="0" y="230" width="160" height="110" fill="#b8bca6"/>
-    <polygon points="-10,230 85,175 175,230" fill="#a84a2b"/>
-    <rect x="25" y="255" width="42" height="36" fill="#7d9599"/>
-    <rect x="95" y="255" width="42" height="36" fill="#7d9599"/>
+  <!-- 4. TILTED / DAMAGED SIREN TOWER (CENTER-LEFT) -->
+  <g stroke="#1c1614" stroke-width="3" fill="none">
+    <line x1="485" y1="295" x2="512" y2="135"/>
+    <line x1="532" y1="295" x2="522" y2="135"/>
+    <line x1="494" y1="210" x2="526" y2="215"/>
+    <line x1="490" y1="250" x2="529" y2="212"/>
+    <path d="M495 112 L538 118 L528 138 L502 134 Z" fill="#991b1b"/>
+    <circle cx="518" cy="105" r="11" fill="#ef4444"/>
+  </g>
+  <!-- Siren Red Warning Beam -->
+  <polygon points="518,105 370,45 350,115" fill="#ef4444" opacity="0.28"/>
+  <polygon points="518,105 660,55 675,125" fill="#ef4444" opacity="0.28"/>
 
-    <!-- Mid Left House -->
-    <rect x="255" y="235" width="165" height="105" fill="#cfd6be"/>
-    <polygon points="245,235 280,185 430,235" fill="#c75c35"/>
-    <polygon points="245,235 280,185 315,235" fill="#9fb09e"/>
-    <rect x="330" y="265" width="38" height="34" fill="#89a1a6"/>
-    <rect x="280" y="275" width="24" height="55" fill="#d9dfc8"/>
+  <!-- 5. BURNING NEIGHBORHOOD HOUSES (LEFT & CENTER) -->
+  <g stroke="#1c1512" stroke-width="2.5">
+    <!-- Far Left House (Roof Collapsed & Burning) -->
+    <rect x="-5" y="240" width="165" height="110" fill="#786c5e"/>
+    <polygon points="-15,240 65,185 115,212 170,240" fill="#5c2818"/>
+    <!-- Scorch mark on wall -->
+    <polygon points="25,255 85,255 100,195 15,210" fill="#1c1917" opacity="0.7" stroke="none"/>
+    <!-- Burning Windows -->
+    <rect x="25" y="260" width="42" height="38" fill="#ea580c"/>
+    <rect x="31" y="266" width="30" height="26" fill="#fde047"/>
+    <rect x="95" y="260" width="42" height="38" fill="#451a03"/>
+    <!-- Flames erupting from Far Left House Roof -->
+    <path d="M45 240 Q55 170 75 205 Q95 145 112 195 Q132 160 138 240 Z" fill="#dc2626" stroke="none"/>
+    <path d="M58 240 Q68 188 82 212 Q98 168 110 208 Q122 185 126 240 Z" fill="#f97316" stroke="none"/>
+    <path d="M70 240 Q85 195 96 220 Q105 192 114 240 Z" fill="#fde047" stroke="none"/>
 
-    <!-- Distant Center Diner / Store -->
-    <rect x="440" y="255" width="105" height="75" fill="#d8e0dc"/>
-    <rect x="435" y="242" width="115" height="16" fill="#8ca3ad"/>
-    <rect x="455" y="272" width="65" height="35" fill="#6b8a99"/>
+    <!-- Mid Left House (Engulfed in Flames) -->
+    <rect x="255" y="242" width="170" height="105" fill="#857a6b"/>
+    <polygon points="245,242 290,190 435,242" fill="#6e2c1b"/>
+    <!-- Flames on Mid House Roof & Window -->
+    <path d="M310 232 Q325 145 352 192 Q375 130 395 188 Q418 152 422 235 Z" fill="#dc2626" stroke="none"/>
+    <path d="M325 232 Q340 168 358 202 Q378 155 392 198 Q408 175 410 235 Z" fill="#f97316" stroke="none"/>
+    <path d="M342 232 Q360 182 372 210 Q385 180 396 235 Z" fill="#fde047" stroke="none"/>
+    <!-- Broken Window with Fire & Boarded Plank -->
+    <rect x="335" y="268" width="42" height="36" fill="#f97316"/>
+    <rect x="342" y="274" width="28" height="24" fill="#fef08a"/>
+    <line x1="330" y1="272" x2="382" y2="298" stroke="#3f2e21" stroke-width="5"/>
+    <rect x="280" y="278" width="26" height="58" fill="#3b2f26"/>
 
-    <!-- Far Center House -->
-    <rect x="575" y="255" width="130" height="80" fill="#c8cfb4"/>
-    <polygon points="565,255 640,215 715,255" fill="#c75c35"/>
+    <!-- Center Store / Pharmacy ("YOTTE MART" Looted & Burning) -->
+    <rect x="445" y="258" width="125" height="82" fill="#6e736b"/>
+    <rect x="438" y="242" width="138" height="18" fill="#3f231c"/>
+    <text x="507" y="255" fill="#facc15" font-family="Impact, sans-serif" font-size="12" text-anchor="middle">404 MART</text>
+    <rect x="462" y="278" width="75" height="40" fill="#7c2d12"/>
+    <path d="M470 318 Q485 268 502 295 Q518 262 532 318 Z" fill="#f97316" stroke="none"/>
+    <path d="M482 318 Q498 282 515 318 Z" fill="#fde047" stroke="none"/>
+
+    <!-- Center-Right House (Charred & Smoking) -->
+    <rect x="585" y="255" width="95" height="85" fill="#57534e"/>
+    <polygon points="578,255 632,215 685,255" fill="#3b1d14"/>
+    <rect x="610" y="278" width="38" height="32" fill="#ea580c"/>
   </g>
 
-  <!-- BACKGROUND ROAD -->
-  <polygon points="0,350 720,330 720,390 0,435" fill="#3a404a" stroke="#222" stroke-width="2"/>
+  <!-- 6. CRACKED BACKGROUND ROAD & BURNING BARRICADES -->
+  <polygon points="0,350 720,332 720,395 0,435" fill="#262629" stroke="#141416" stroke-width="2.5"/>
+  <!-- Road Cracks -->
+  <path d="M120 385 L165 398 L195 388 M380 365 L425 380 L460 372" stroke="#111" stroke-width="2" fill="none"/>
 
-  <!-- MAIN GREEN LAWN / YARD -->
-  <polygon points="0,425 710,365 1280,385 1280,650 0,580" fill="url(#lawnGrad)" stroke="#2b3315" stroke-width="3"/>
+  <!-- Scorched Main Yard / Lawn -->
+  <polygon points="0,425 710,365 1280,385 1280,650 0,580" fill="url(#lawnGrad)" stroke="#1c1912" stroke-width="3"/>
+  <!-- Burn patches on ground -->
+  <ellipse cx="360" cy="475" rx="85" ry="22" fill="#1c1712" opacity="0.65"/>
+  <ellipse cx="640" cy="445" rx="95" ry="25" fill="#1c1712" opacity="0.7"/>
 
-  <!-- APARTMENT 404 / MAIN BUILDING ON THE RIGHT -->
-  <g stroke="#24201c" stroke-width="3">
-    <!-- Main Wall -->
-    <rect x="690" y="95" width="520" height="365" fill="#c2cfc2"/>
-    <!-- Horizontal Siding Lines -->
-    <g stroke="#9eb09e" stroke-width="1.5">
-      <line x1="692" y1="130" x2="1208" y2="130"/>
-      <line x1="692" y1="165" x2="1208" y2="165"/>
-      <line x1="692" y1="200" x2="1208" y2="200"/>
-      <line x1="692" y1="235" x2="1208" y2="235"/>
-      <line x1="692" y1="270" x2="1208" y2="270"/>
-      <line x1="692" y1="305" x2="1208" y2="305"/>
-      <line x1="692" y1="340" x2="1208" y2="340"/>
-      <line x1="692" y1="375" x2="1208" y2="375"/>
-      <line x1="692" y1="410" x2="1208" y2="410"/>
-    </g>
-    <!-- Roof -->
-    <polygon points="670,100 740,0 1260,0 1230,100" fill="#c95b32"/>
-    <!-- Left Window with Shutters -->
-    <rect x="735" y="190" width="90" height="125" fill="#6b848c"/>
-    <rect x="742" y="255" width="76" height="54" fill="#b36a3e"/>
-    <line x1="780" y1="190" x2="780" y2="315" stroke="#dce6dc" stroke-width="4"/>
-    <line x1="735" y1="252" x2="825" y2="252" stroke="#dce6dc" stroke-width="4"/>
-    <rect x="705" y="190" width="26" height="125" fill="#b5c4b5"/>
-    <rect x="829" y="190" width="26" height="125" fill="#b5c4b5"/>
+  <!-- 7. MULTI-STORY APARTMENT 404 BUILDING (CHAOS, CRACKS, & FIRE) -->
+  <g stroke="#1c1715" stroke-width="3">
+    <!-- Apartment Main Tower Structure (4 Floors visible) -->
+    <rect x="685" y="22" width="535" height="438" fill="url(#aptWallGrad)"/>
+    <!-- Side Wing / Stairwell Pillar -->
+    <rect x="665" y="38" width="35" height="422" fill="#575049"/>
 
-    <!-- Front Door ("404" Badge) -->
-    <rect x="875" y="185" width="96" height="235" fill="#dce6c8"/>
-    <rect x="890" y="205" width="28" height="75" fill="#c5d1ad"/>
-    <rect x="928" y="205" width="28" height="75" fill="#c5d1ad"/>
-    <rect x="890" y="295" width="28" height="90" fill="#c5d1ad"/>
-    <rect x="928" y="295" width="28" height="90" fill="#c5d1ad"/>
-    <circle cx="886" cy="308" r="5" fill="#d4af37"/>
-    <!-- Room/Building Number 404 -->
-    <rect x="902" y="150" width="44" height="24" rx="4" fill="#1c1917"/>
-    <text x="924" y="168" fill="#facc15" font-family="Impact, sans-serif" font-size="16" text-anchor="middle">404</text>
+    <!-- Concrete Floor Divider Ledges -->
+    <rect x="678" y="132" width="548" height="10" fill="#4a443e"/>
+    <rect x="678" y="242" width="548" height="10" fill="#4a443e"/>
+    <rect x="678" y="352" width="548" height="10" fill="#4a443e"/>
+
+    <!-- Roof Parapet (Damaged & Burning) -->
+    <polygon points="660,26 705,0 1245,0 1230,26" fill="#3a2018"/>
+
+    <!-- Large Wall Cracks & Black Soot Stains on Apartment Facade -->
+    <path d="M775 135 L792 95 L780 55 L810 25" stroke="#1f1b18" stroke-width="3.5" fill="none"/>
+    <path d="M1045 245 L1068 205 L1055 165 L1085 138" stroke="#1f1b18" stroke-width="3.5" fill="none"/>
+    <polygon points="730,145 835,145 855,30 715,45" fill="#141210" opacity="0.65" stroke="none"/>
+    <polygon points="1015,255 1135,255 1160,130 1005,145" fill="#141210" opacity="0.7" stroke="none"/>
+
+    <!-- === FLOOR 4 (TOP FLOOR — ROOM 404 & BURNING NEIGHBOR ROOMS) === -->
+    <!-- Room 402/403 Window (Left Top - ENGULFED IN FIRE!) -->
+    <rect x="730" y="48" width="88" height="72" fill="#7c2d12"/>
+    <path d="M735 120 Q748 30 772 72 Q792 12 812 68 Q828 38 822 120 Z" fill="#dc2626" stroke="none"/>
+    <path d="M746 120 Q762 52 778 82 Q795 38 808 120 Z" fill="#f97316" stroke="none"/>
+    <path d="M758 120 Q775 68 792 120 Z" fill="#fde047" stroke="none"/>
+
+    <!-- ROOM 404 WINDOW (Center Top - Barricaded with Planks & Eerie Red Light + "ROOM 404" Sign) -->
+    <rect x="875" y="48" width="102" height="72" fill="#451a03"/>
+    <rect x="881" y="54" width="90" height="60" fill="#dc2626" opacity="0.75" stroke="none"/>
+    <!-- Wooden barricade planks nailed across Room 404 window -->
+    <line x1="872" y1="62" x2="980" y2="82" stroke="#854d0e" stroke-width="8"/>
+    <line x1="872" y1="104" x2="980" y2="84" stroke="#713f12" stroke-width="8"/>
+    <!-- Neon / Metal Sign "ROOM 404" -->
+    <rect x="878" y="28" width="96" height="22" rx="4" fill="#1c1917"/>
+    <text x="926" y="44" fill="#facc15" font-family="Impact, sans-serif" font-size="15" text-anchor="middle">ROOM 404</text>
+
+    <!-- Room 405 Window (Right Top - Broken Glass & Biohazard Sign) -->
+    <rect x="1035" y="48" width="88" height="72" fill="#27272a"/>
+    <polygon points="1038,52 1075,52 1055,88 1038,95" fill="#52525b" stroke="none"/>
+    <rect x="1055" y="68" width="48" height="32" fill="#facc15"/>
+    <text x="1079" y="90" fill="#1c1917" font-family="Impact, sans-serif" font-size="14" text-anchor="middle">☣ 405</text>
+
+    <!-- === FLOOR 3 (MIDDLE FLOOR — BLAZING FIRE & SMOKE) === -->
+    <!-- Left Window Floor 3 -->
+    <rect x="730" y="156" width="88" height="74" fill="#3f3f46"/>
+    <line x1="726" y1="175" x2="822" y2="210" stroke="#78350f" stroke-width="7"/>
+    <!-- Center Window Floor 3 -->
+    <rect x="878" y="156" width="96" height="74" fill="#9a3412"/>
+    <rect x="886" y="164" width="80" height="58" fill="#f97316" stroke="none"/>
+    <text x="926" y="202" fill="#1c1917" font-family="Impact, sans-serif" font-size="18" text-anchor="middle">SOS</text>
+    <!-- Right Window Floor 3 (Violent Fire Bursting Out!) -->
+    <rect x="1035" y="156" width="88" height="74" fill="#7c2d12"/>
+    <path d="M1032 230 Q1050 125 1075 175 Q1102 110 1122 170 Q1142 140 1130 230 Z" fill="#dc2626" stroke="none"/>
+    <path d="M1046 230 Q1065 148 1082 186 Q1104 142 1118 230 Z" fill="#f97316" stroke="none"/>
+    <path d="M1060 230 Q1080 168 1100 230 Z" fill="#fde047" stroke="none"/>
+
+    <!-- === FLOOR 2 & GROUND LOBBY (CHAOS & QUARANTINE TAPE) === -->
+    <!-- Left Window Floor 2 (Burning inside) -->
+    <rect x="730" y="268" width="88" height="76" fill="#ea580c"/>
+    <rect x="740" y="278" width="68" height="56" fill="#fde047"/>
+    <line x1="774" y1="268" x2="774" y2="344" stroke="#27272a" stroke-width="4"/>
+    <line x1="730" y1="306" x2="818" y2="306" stroke="#27272a" stroke-width="4"/>
+
+    <!-- Apartment Main Entrance Lobby Door (Barricaded & Quarantine Tape) -->
+    <rect x="872" y="262" width="108" height="162" fill="#44403c"/>
+    <rect x="884" y="276" width="36" height="65" fill="#7c2d12"/>
+    <rect x="932" y="276" width="36" height="65" fill="#292524"/>
+    <!-- Yellow Quarantine Barrier Tape Across Entrance -->
+    <polygon points="858,325 995,295 995,312 858,342" fill="#facc15" stroke="#1c1917" stroke-width="2"/>
+    <polygon points="858,355 995,382 995,398 858,372" fill="#facc15" stroke="#1c1917" stroke-width="2"/>
+    <text x="926" y="324" fill="#1c1917" font-family="Impact, sans-serif" font-size="11" text-anchor="middle" transform="rotate(-12 926,324)">QUARANTINE • DANGER</text>
 
     <!-- Concrete Porch Step -->
-    <polygon points="845,420 995,420 1010,455 830,455" fill="#9ca89c"/>
+    <polygon points="842,424 1002,424 1018,458 828,458" fill="#57534e"/>
 
-    <!-- Right Windows with Shutters -->
-    <rect x="1030" y="190" width="85" height="125" fill="#6b848c"/>
-    <rect x="1036" y="255" width="73" height="54" fill="#b36a3e"/>
-    <line x1="1072" y1="190" x2="1072" y2="315" stroke="#dce6dc" stroke-width="4"/>
-    <line x1="1030" y1="252" x2="1115" y2="252" stroke="#dce6dc" stroke-width="4"/>
-    <rect x="1002" y="190" width="24" height="125" fill="#b5c4b5"/>
-    <rect x="1119" y="190" width="24" height="125" fill="#b5c4b5"/>
+    <!-- Right Window Floor 2 (Shattered & Boarded) -->
+    <rect x="1035" y="268" width="88" height="76" fill="#27272a"/>
+    <line x1="1028" y1="282" x2="1130" y2="325" stroke="#78350f" stroke-width="8"/>
+    <line x1="1028" y1="330" x2="1130" y2="285" stroke="#713f12" stroke-width="8"/>
   </g>
 
-  <!-- STEPPING STONES & MAILBOX -->
-  <g stroke="#24201c" stroke-width="2.5">
-    <polygon points="790,465 845,465 855,480 780,480" fill="#d9d7b8"/>
-    <polygon points="710,485 770,485 780,502 700,502" fill="#d9d7b8"/>
-    <polygon points="620,508 685,508 695,526 610,526" fill="#d9d7b8"/>
-    <polygon points="525,532 595,532 605,552 515,552" fill="#d9d7b8"/>
-    <polygon points="425,556 500,556 510,578 415,578" fill="#d9d7b8"/>
-
-    <!-- Mailbox -->
-    <rect x="442" y="425" width="12" height="95" fill="#c79c5e"/>
-    <path d="M415 395 Q415 370 440 370 L485 375 Q500 378 500 400 L500 425 L415 425 Z" fill="#d6e8e0"/>
-    <polygon points="435,368 442,368 442,348 428,348 428,356 435,356" fill="#d93829"/>
+  <!-- 8. STEPPING STONES -->
+  <g stroke="#1c1714" stroke-width="2.5">
+    <polygon points="790,465 845,465 855,480 780,480" fill="#78716c"/>
+    <polygon points="710,485 770,485 780,502 700,502" fill="#78716c"/>
+    <polygon points="620,508 685,508 695,526 610,526" fill="#78716c"/>
+    <polygon points="525,532 595,532 605,552 515,552" fill="#78716c"/>
+    <polygon points="425,556 500,556 510,578 415,578" fill="#78716c"/>
   </g>
 
-  <!-- RETRO BLUE CAR IN DRIVEWAY (Right Foreground) -->
-  <g stroke="#1f2426" stroke-width="3">
-    <!-- Shadow -->
-    <ellipse cx="950" cy="605" rx="220" ry="38" fill="#000000" opacity="0.35" stroke="none"/>
-    <!-- Car Body Lower -->
-    <path d="M720 480 L760 555 L1170 595 L1195 510 L1080 485 L720 480 Z" fill="#46a8c4"/>
-    <!-- Tail Fins -->
-    <path d="M710 450 L795 495 L1145 525 L1175 490 L860 465 Z" fill="#5bc0de"/>
-    <!-- Car Cabin / Roof (Cream) -->
-    <path d="M845 468 L890 405 L1085 412 L1135 488 Z" fill="#e8e2b5"/>
-    <!-- Windows -->
-    <polygon points="862,465 898,418 995,422 985,474" fill="#6b8f9e"/>
-    <polygon points="1008,423 1078,425 1118,482 1002,476" fill="#6b8f9e"/>
-    <!-- Rear Bumper & License Plate -->
-    <rect x="708" y="535" width="235" height="32" rx="8" fill="#ced9de"/>
-    <rect x="795" y="540" width="60" height="24" fill="#e6be3a"/>
-    <text x="825" y="557" fill="#1c1917" font-family="monospace" font-weight="bold" font-size="14" text-anchor="middle">RM-404</text>
-    <!-- Wheels -->
-    <circle cx="965" cy="585" r="34" fill="#222"/>
-    <circle cx="965" cy="585" r="18" fill="#cfd9de"/>
-    <circle cx="1145" cy="575" r="30" fill="#222"/>
-    <circle cx="1145" cy="575" r="15" fill="#cfd9de"/>
-  </g>
+  <!-- 9. FOREGROUND CRACKED SIDEWALK & ROAD -->
+  <polygon points="0,545 1280,645 1280,720 0,720" fill="#6b665e" stroke="#1c1917" stroke-width="3"/>
+  <polygon points="0,575 680,720 0,720" fill="url(#roadGrad)" stroke="#1c1917" stroke-width="3"/>
 
-  <!-- FOREGROUND SIDEWALK & DRAIN -->
-  <polygon points="0,545 1280,645 1280,720 0,720" fill="#b5bba8" stroke="#24201c" stroke-width="3"/>
-  <polygon points="0,575 680,720 0,720" fill="url(#roadGrad)" stroke="#24201c" stroke-width="3"/>
-
-  <!-- RED BICYCLE ON SIDEWALK -->
-  <g stroke="#24201c" stroke-width="3" fill="none">
-    <ellipse cx="485" cy="672" rx="42" ry="14" fill="#222"/>
-    <ellipse cx="485" cy="672" rx="26" ry="8" fill="#9aa396"/>
-    <ellipse cx="625" cy="685" rx="42" ry="14" fill="#222"/>
-    <ellipse cx="625" cy="685" rx="26" ry="8" fill="#9aa396"/>
-    <path d="M485 672 L535 635 L625 685 M535 635 L515 590 L495 585 M555 660 L585 635" stroke="#b83b28" stroke-width="6"/>
-  </g>
-
-  <!-- RIGHT UTILITY POLE & ELECTRICAL HAZARD BOX -->
-  <rect x="1195" y="0" width="44" height="720" fill="#6b4c2b" stroke="#24201c" stroke-width="3"/>
-  <rect x="1165" y="455" width="95" height="145" rx="4" fill="#6a7368" stroke="#24201c" stroke-width="3"/>
-  <polygon points="1212,495 1188,545 1236,545" fill="#b91c1c" stroke="#24201c" stroke-width="2.5"/>
+  <!-- 11. SPARKING UTILITY POLE & BROKEN POWER LINES -->
+  <rect x="1195" y="0" width="44" height="720" fill="#452c16" stroke="#1c1917" stroke-width="3"/>
+  <!-- Snapped Power Cables hanging from pole -->
+  <path d="M0 45 Q280 140 515 115 M522 115 Q850 195 1195 75" stroke="#18181b" stroke-width="3" fill="none"/>
+  <path d="M1195 125 Q1130 260 1155 370" stroke="#18181b" stroke-width="3" fill="none"/>
+  <!-- Electrical Hazard Box with Sparks -->
+  <rect x="1165" y="455" width="95" height="145" rx="4" fill="#4b5563" stroke="#1c1917" stroke-width="3"/>
+  <polygon points="1212,495 1188,545 1236,545" fill="#991b1b" stroke="#1c1917" stroke-width="2.5"/>
   <text x="1212" y="538" fill="#facc15" font-family="sans-serif" font-weight="bold" font-size="24" text-anchor="middle">⚡</text>
 
-  <!-- WOODEN SIGNPOST METAL POLES (LEFT SIDE - FOR MENU BUTTONS) -->
-  <rect x="68" y="340" width="12" height="225" fill="#5a635a" stroke="#1c1917" stroke-width="3"/>
-  <rect x="208" y="340" width="12" height="215" fill="#5a635a" stroke="#1c1917" stroke-width="3"/>
+  <!-- 12. GLOWING FIRE EMBERS FLOATING ACROSS THE SCREEN -->
+  <g fill="#fde047" opacity="0.85">
+    <circle cx="195" cy="145" r="3"/>
+    <circle cx="285" cy="95" r="2.5"/>
+    <circle cx="430" cy="135" r="3.5"/>
+    <circle cx="590" cy="110" r="2.5"/>
+    <circle cx="715" cy="85" r="4"/>
+    <circle cx="845" cy="140" r="3"/>
+    <circle cx="995" cy="95" r="3.5"/>
+    <circle cx="1110" cy="115" r="3"/>
+    <circle cx="655" cy="295" r="3"/>
+    <circle cx="885" cy="375" r="2.5"/>
+  </g>
+
+  <!-- 13. WOODEN SIGNPOST METAL POLES (LEFT SIDE - FOR MENU BUTTONS) -->
+  <rect x="68" y="340" width="12" height="225" fill="#3f3f46" stroke="#18181b" stroke-width="3"/>
+  <rect x="208" y="340" width="12" height="215" fill="#3f3f46" stroke="#18181b" stroke-width="3"/>
 </svg>

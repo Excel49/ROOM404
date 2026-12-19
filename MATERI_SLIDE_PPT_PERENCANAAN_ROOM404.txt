@@ -1,0 +1,266 @@
+================================================================================
+         MATERI SLIDE POWERPOINT (TAHAP PERENCANAAN / PROPOSAL PROJECT)
+               "ROOM 404: APARTMENT LOCKDOWN SURVIVAL"
+             (Disusun Tanpa Penomoran Bab — Siap Presentasi)
+================================================================================
+
+
+--------------------------------------------------------------------------------
+SLIDE 1: JUDUL PRESENTASI (COVER)
+--------------------------------------------------------------------------------
+Judul Utama   : ROOM 404: APARTMENT LOCKDOWN SURVIVAL
+Sub-Judul     : Perencanaan Game 2D Survival Simulation & Interactive Visual Novel
+Disusun Oleh  : [Nama Anda] — [NRP / NIM Anda]
+Institusi     : Institut Teknologi Nasional (Itenas) Bandung — 2026
+
+[Catatan Pembicara / Speaker Notes]:
+"Selamat pagi/siang, pada kesempatan ini saya akan memaparkan perencanaan project
+game yang berjudul ROOM 404: Apartment Lockdown Survival, sebuah game simulasi
+bertahan hidup 2D yang dipadukan dengan elemen Interactive Visual Novel."
+
+
+--------------------------------------------------------------------------------
+SLIDE 2: NAMA PROJECT & LATAR BELAKANG PROJECT
+--------------------------------------------------------------------------------
+• Nama / Judul Project:
+  "ROOM 404: Apartment Lockdown Survival"
+  (2D Point-and-Click Room Survival & Interactive Visual Novel)
+
+• Latar Belakang Perencanaan Project:
+  1. Potensi Genre Single-Room Survival:
+     Game bertema bertahan hidup di ruang terbatas memiliki daya tarik kuat karena
+     menuntut strategi pengelolaan sumber daya dan pengambilan keputusan moral.
+  2. Kedekatan Latar Tempat (Apartemen / Kos Bertingkat):
+     Mengangkat latar Kamar 404 (Lantai 4, Unit 04) yang dekat dengan kehidupan
+     perkotaan dan mahasiswa, namun jarang diangkat ke dalam game survival lokal.
+  3. Filosofi Angka "404" (Not Found):
+     Merepresentasikan kondisi penghuni kamar yang terisolasi pada pukul 04:04
+     dini hari tanpa kepastian bantuan dari luar gedung.
+
+[Catatan Pembicara / Speaker Notes]:
+"Judul project yang direncanakan adalah ROOM 404. Latar belakangnya berangkat dari
+bagaimana ketegangan bertahan hidup di satu ruangan sempit seperti kamar apartemen
+lantai 4 dapat dikemas menjadi pengalaman bermain yang imersif dan penuh dilema."
+
+
+--------------------------------------------------------------------------------
+SLIDE 3: PEMILIHAN IDE (RISET, ATM, & BRAINSTORMING)
+--------------------------------------------------------------------------------
+• 1. Riset Referensi:
+  - "60 Seconds! Reatomized": Referensi sistem manajemen logistik di dalam ruangan,
+    buku catatan harian fisik, dan desain menu papan petunjuk jalan.
+  - "Quarantine / Freakshow VN": Referensi tampilan dialog tatap muka dengan tamu
+    yang mengetuk pintu (seperti petugas Hazmat atau tetangga).
+
+• 2. Metode ATM (Amati, Tiru, Modifikasi):
+  - AMATI : Mengamati visualisasi stok makanan di lemari, buku catatan kertas
+            non-transparan, serta ketegangan saat ada tamu mengetuk pintu.
+  - TIRU  : Mengadaptasi buku log ber-tab, papan menu utama, dan indikator kondisi.
+  - MODIFIKASI:
+    * Mengubah latar bunker nuklir menjadi Kamar Apartemen 404 di Lantai 4.
+    * Interaksi klik langsung pada kaleng sup/botol air di lemari kamar.
+    * Mekanika "Pintu Maksimal 1x Sehari" (Looting dengan/tanpa senjata atau
+      mengunjungi Kamar Tetangga 401, 402, 403, dan 405).
+
+• 3. Brainstorming:
+  Menyusun konsep 1 karakter utama dengan nama yang bisa dipilih pemain, sistem
+  simbol kebutuhan dinamis, dan event ketukan pintu setiap kali karakter tidur.
+
+
+--------------------------------------------------------------------------------
+SLIDE 4: ANALISIS KEBUTUHAN, BIAYA, DAN WAKTU
+--------------------------------------------------------------------------------
+• Analisis Kebutuhan Pengembangan:
+  - Hardware : PC/Laptop (Core i5 / Ryzen 5, RAM 8 GB) untuk pengembangan;
+               Target perangkat pemain cukup PC spesifikasi ringan (RAM 4 GB).
+  - Software : Godot Engine 4 (GDScript), VS Code, Vector SVG Editor, & AI Tools.
+
+• Rencana Biaya (Estimasi Anggaran):
+  - Lisensi Software (Godot Engine 4 & VS Code) : Rp 0 (Open Source / Gratis)
+  - Pembuatan Aset Grafis 2D & Audio-Video      : Rp 0 (In-House Development)
+  - Biaya Operasional (Listrik & Internet 4 Mg) : Rp 150.000
+  - Total Estimasi Biaya                        : Rp 150.000
+
+• Rencana Waktu Pengerjaan (Timeline 4 Minggu):
+  - Minggu 1 : Perancangan cerita, skenario 10 hari, & konsep visual.
+  - Minggu 2 : Pembuatan sistem dasar & logika permainan di Godot Engine 4.
+  - Minggu 3 : Pembuatan aset antarmuka (Buku Catatan, HUD, & Kamar 404).
+  - Minggu 4 : Integrasi dialog Visual Novel, pengujian (pretesting), & evaluasi.
+
+
+--------------------------------------------------------------------------------
+SLIDE 5: ANALISIS ISI PROJECT, TARGET PASAR, & MEDIA TEKNOLOGI
+--------------------------------------------------------------------------------
+• Isi Project:
+  Simulasi bertahan hidup selama 10 hari di Kamar 404 yang menggabungkan:
+  1) Manajemen kebutuhan harian (Makan, Minum, Obat P3K, dan Kewarasan).
+  2) Eksplorasi terbatas 1x sehari melalui Pintu Kamar 404.
+  3) Interaksi percakapan Visual Novel saat ada tamu mengetuk pintu di malam hari.
+
+• Target Usia dan Pasar:
+  - Target Usia  : Remaja hingga Dewasa Muda (Rating 13+ / Usia 15–28 tahun).
+  - Target Pasar : Pelajar, mahasiswa, serta penikmat game indie survival-strategy
+                   dan visual novel misteri di platform PC/Laptop.
+
+• Media Teknologi & Media Perantara yang Akan Digunakan:
+  - Media Teknologi : Godot Engine 4 (GDScript), Grafik Vektor SVG, JSON Database,
+                      serta pemutar Cutscene Video & Audio Stereo 48kHz.
+  - Media Perantara : Aplikasi Desktop Windows (.exe) & Prototype Web HTML5.
+
+
+--------------------------------------------------------------------------------
+SLIDE 6: PRETESTING — IDENTIFIKASI RISIKO
+--------------------------------------------------------------------------------
+Identifikasi potensi risiko dalam perencanaan beserta rencana solusinya:
+
+1. Risiko Eksploitasi Gameplay (Infinite Looting):
+   - Masalah : Pemain bisa terus-menerus keluar pintu untuk mengumpulkan makanan.
+   - Solusi  : Menerapkan aturan kunci pintu otomatis setelah digunakan 1 kali
+               dalam sehari; pemain harus beralih ke aktivitas lain atau tidur.
+
+2. Risiko Keterbacaan Antarmuka (UI Clutter):
+   - Masalah : Buku log yang transparan membuat teks sulit dibaca di atas latar.
+   - Solusi  : Merancang Buku Catatan padat (non-transparan) menyerupai kertas
+               buku fisik dengan 4 tab halaman terpisah.
+
+3. Risiko Kebingungan Pemain Terhadap Status Karakter:
+   - Masalah : Pemain lupa kapan harus makan, minum, atau mengobati luka.
+   - Solusi  : Menampilkan simbol aktif (Lapar, Haus, Luka, Cemas) di kiri atas
+               yang langsung hilang saat pemain mengklik makanan/minuman di lemari,
+               didukung 4 bar warna indikator.
+
+
+--------------------------------------------------------------------------------
+SLIDE 7: PRETESTING — MODEL ALUR INTERAKSI
+--------------------------------------------------------------------------------
+Rencana alur interaksi pemain dari awal hingga akhir permainan:
+
+[1. Main Menu (Latar Eksterior & Papan Petunjuk)]
+       ↓
+[2. Klik "NEW GAME" -> Pemain Mengisi Nama Karakter Utama]
+       ↓
+[3. Cutscene Video Pembuka (Kehidupan Normal -> Gemuruh 04:04 WIB)]
+       ↓
+[4. Fase Siang di Kamar 404 (Interaksi Objek Point-and-Click)]
+    • Klik Kaleng Sup / Botol Air / P3K di Lemari -> Simbol Lapar/Haus/Luka hilang
+    • Klik Pintu (Maks 1x Sehari) -> Looting (Opsi Senjata) / Kamar Tetangga
+    • Klik Radio di Meja -> Cek frekuensi darurat & tambah kewarasan
+    • Klik Buku Catatan -> Cek catatan harian, stok, peta Lantai 4, & misi
+       ↓
+[5. Klik Tempat Tidur (Kasur) -> Memulai Fase Malam]
+       ↓
+[6. Event Tengah Malam (Ketukan Pintu: Intip / Tetap Tutup / Buka Pintu)]
+    • Jika Buka Pintu -> Masuk ke Layar Dialog Visual Novel (Pilih Respons)
+       ↓
+[7. Evaluasi Hari Berikutnya -> Berlanjut hingga DAY 10 / Evakuasi Radio]
+
+
+--------------------------------------------------------------------------------
+SLIDE 8: PRETESTING — MODEL SKENARIO PERMAINAN
+--------------------------------------------------------------------------------
+• Skenario Aksi Pintu & Kamar Tetangga (Siang Hari):
+  Pemain memilih apakah akan membawa Senjata Pipa Besi atau tangan kosong:
+  - Opsi Looting Koridor : Mencari logistik acak di lorong Lantai 4.
+  - Kamar 401            : Peluang menemukan sisa makanan/air atau ruangan kosong.
+  - Kamar 402 (Tetangga) : Bertemu penghuni lain (Siska) untuk barter obat/sup.
+  - Kamar 403 (Bahaya)   : Rawan jebakan/penjarah (aman jika membawa senjata).
+  - Kamar 405 (Karantina): Bertemu Petugas Hazmat yang membawa logistik darurat.
+
+• Skenario Event Tidur Malam (Ketukan Pintu):
+  Setiap kali pemain mengklik Tempat Tidur, akan muncul skenario malam:
+  1) Ketukan Petugas Hazmat (Tawaran bantuan logistik / barter medis).
+  2) Ketukan Tetangga Kamar 402 (Tawaran barter 1 Sup dengan Komponen Radio).
+  3) Gedoran Bandit Koridor (Ancaman penjarahan; uji ketahanan barikade/senjata).
+  4) Pesan Misterius yang diselipkan di bawah celah pintu Kamar 404.
+
+
+--------------------------------------------------------------------------------
+SLIDE 9: PROTOTYPE DEVELOPMENT — CONTOH ASET YANG DIGUNAKAN
+--------------------------------------------------------------------------------
+Rencana daftar aset visual dan audio yang disiapkan untuk prototype:
+
+1. Aset Background (Latar Tempat):
+   - Background Main Menu : Suasana jalanan luar gedung apartemen & mobil klasik.
+   - Background Kamar 404 : Interior kamar berisi Pintu Berbarikade, Lemari Stok,
+                            Jendela & Meja Radio, serta Tempat Tidur.
+
+2. Aset Karakter (1 Protagonis & NPC Visual Novel):
+   - Karakter Utama : Sprite penyintas di dalam kamar & potret wajah di kiri bawah.
+   - Karakter Tamu  : Ilustrasi Petugas Hazmat Kuning, Tetangga 402, & Bandit.
+
+3. Aset Properti & UI Interaktif:
+   - Kaleng Sup, Botol Air, dan Kotak P3K di rak lemari.
+   - Ilustrasi Buku Catatan fisik bergaya 60 Seconds! (kertas tua & 4 tab kanan).
+
+4. Aset Multimedia Pembuka:
+   - Video Cutscene Pembuka (`scene_opening.mp4` + Audio Stereo 20 detik).
+
+
+--------------------------------------------------------------------------------
+SLIDE 10: PROTOTYPE DEVELOPMENT — INTERFACE ANTARMUKA PROJECT
+--------------------------------------------------------------------------------
+Rancangan 5 komponen antarmuka (User Interface) utama:
+
+1. Antarmuka Main Menu (Gaya Papan Petunjuk Jalan):
+   Tombol navigasi berbentuk papan kayu di sisi kiri (`NEW GAME`, `Options`,
+   `Credits`, `Exit`) di atas latar eksterior gedung, disertai popup input nama.
+
+2. Antarmuka HUD Kamar 404 (Simbol Kebutuhan & 4 Bar Warna):
+   - Kiri Atas   : Simbol `🍲 LAPAR`, `💧 HAUS`, `➕ TERLUKA`, `👁️ CEMAS` yang
+                   otomatis hilang saat pemain mengklik makanan/minuman di lemari.
+   - Tengah Atas : 4 Bar Warna (HP Merah, Waras Ungu, Lapar Oranye, Haus Biru).
+   - Kanan Atas  : Indikator `DAY 1` s/d `DAY 10` dan tombol Menu.
+
+3. Antarmuka Buku Catatan Non-Transparan:
+   Desain buku kertas padat dengan gulungan halaman kiri, pita merah, & 4 tab.
+
+4. Antarmuka Pilihan Pintu & Kamar Tetangga:
+   Popup pemilihan opsi senjata, looting koridor, dan tombol Kamar 401–405.
+
+5. Antarmuka Obrolan Visual Novel:
+   Tamu berdiri besar di tengah layar, potret pemain di kiri bawah, dan kotak
+   dialog hitam beraksen merah gelap beserta 3 pilihan jawaban.
+
+
+--------------------------------------------------------------------------------
+SLIDE 11: PROTOTYPE DEVELOPMENT — STORYLINE (ALUR CERITA)
+--------------------------------------------------------------------------------
+• Judul Cerita : "The Lockdown of Room 404"
+
+• 1. Kehidupan Normal (Sehari Sebelumnya):
+  Cerita dibuka dengan suasana sore yang tenang di Apartemen Griya Sentosa Lantai 4.
+  Aktivitas berjalan normal sebelum tokoh utama pergi beristirahat.
+
+• 2. Gemuruh Pukul 04:04 Dini Hari (Keesokan Harinya):
+  Layar berubah gelap diiringi suara gemuruh hebat dan sirene dari jalanan luar.
+  Tokoh utama terbangun terduduk di lantai Kamar 404 akibat guncangan keras.
+
+• 3. Peringatan Darurat di Handphone:
+  Muncul pesan darurat nasional di layar handphone:
+  "DILARANG KERAS KELUAR RUANGAN & JANGAN MEMBUKA PINTU SAMPAI INFORMASI LANJUTAN!"
+
+• 4. Perjuangan 10 Hari & 3 Jalur Ending:
+  - Good Ending   : Bertahan hidup hingga helikopter tiba pada Hari Ke-10.
+  - Secret Ending : Merakit 3/3 Komponen Radio untuk memanggil evakuasi cepat.
+  - Bad Ending    : Kehabisan HP akibat kelaparan, dehidrasi, atau serangan bandit.
+
+
+--------------------------------------------------------------------------------
+SLIDE 12: KESIMPULAN & SARAN
+--------------------------------------------------------------------------------
+• Kesimpulan Perencanaan:
+  1. Perencanaan game "ROOM 404" memadukan mekanika Point-and-Click Room Survival
+     (ala 60 Seconds!) dengan dialog interaktif Visual Novel dalam latar lokal
+     kamar apartemen Lantai 4.
+  2. Pembagian aturan interaksi di dalam kamar (klik makanan/minuman untuk
+     menghilangkan simbol kebutuhan, batas penggunaan pintu 1x sehari, dan event
+     ketukan pintu saat tidur) menciptakan siklus gameplay yang terstruktur.
+  3. Penggunaan Godot Engine 4 dan aset vektor memungkinkan pengembangan
+     prototype yang ringan, responsif, dan sesuai dengan target biaya maupun waktu.
+
+• Saran Pengembangan Tahap Selanjutnya:
+  1. Menambahkan variasi efek suara (SFX) lingkungan seperti ketukan pintu kayu,
+     deru hujan, dan siaran radio untuk memperkuat atmosfer ketegangan.
+  2. Memperluas jumlah skenario tamu malam serta menambahkan fitur penyimpanan
+     progres (Save/Load) dan galeri pencapaian (Achievements).
+================================================================================

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 260" width="180" height="260">
+  <!-- HEAVY REINFORCED BARRICADE PLANKS (BARRICADE >= 85%) -->
+  <g transform="rotate(14 90 130)">
+    <rect x="8" y="115" width="164" height="24" rx="3" fill="#78472a" stroke="#1c140d" stroke-width="3.5"/>
+    <rect x="12" y="117" width="18" height="20" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+    <rect x="150" y="117" width="18" height="20" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+    <circle cx="21" cy="127" r="3" fill="#e2e8f0"/>
+    <circle cx="159" cy="127" r="3" fill="#e2e8f0"/>
+  </g>
+  <!-- Steel Bracket Plate on Door -->
+  <rect x="20" y="34" width="140" height="18" rx="3" fill="#475569" stroke="#0f172a" stroke-width="3"/>
+  <circle cx="32" cy="43" r="3.2" fill="#cbd5e1"/>
+  <circle cx="148" cy="43" r="3.2" fill="#cbd5e1"/>
+</svg>

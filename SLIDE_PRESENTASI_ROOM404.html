@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slide Presentasi Perencanaan — ROOM 404</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0f0d0b;
+      color: #f5f5f4;
+      overflow: hidden;
+    }
+    .font-stencil {
+      font-family: 'Black Ops One', cursive;
+    }
+    .slide {
+      display: none;
+      animation: fadeIn 0.28s ease-out;
+    }
+    .slide.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col justify-between select-none">
+
+  <!-- TOP HEADER BAR -->
+  <header class="bg-[#181411] border-b-2 border-[#facc15]/40 px-8 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <span class="bg-[#facc15] text-[#1c1917] font-stencil px-3 py-0.5 rounded text-sm tracking-wider">ROOM 404</span>
+      <span class="text-xs md:text-sm text-stone-300 font-semibold uppercase tracking-widest">
+        Presentasi Tahap Perencanaan Project Game
+      </span>
+    </div>
+    <div class="flex items-center gap-4">
+      <span id="slide-indicator" class="text-sm font-bold text-[#facc15]">Slide 1 / 12</span>
+      <button onclick="toggleFullScreen()" class="bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-600 px-3 py-1 rounded text-xs font-semibold cursor-pointer">
+        ⛶ Fullscreen
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN SLIDE STAGE (12 SLIDES — TANPA PENOMORAN BAB) -->
+  <main class="flex-1 relative flex items-center justify-center p-6 md:p-10 overflow-y-auto">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide active w-full max-w-6xl h-full bg-gradient-to-br from-[#231d18] to-[#14110e] border-2 border-[#facc15] rounded-2xl p-10 flex-col justify-between shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="bg-red-700/90 text-white text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full">
+          Proposal Perencanaan Project Game
+        </span>
+        <span class="text-stone-400 text-sm font-semibold">Institut Teknologi Nasional (Itenas) • 2026</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center my-auto">
+        <div class="md:col-span-7 space-y-4">
+          <h1 class="font-stencil text-5xl md:text-6xl text-[#facc15] tracking-wider leading-tight">
+            ROOM 404
+          </h1>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-white">
+            Apartment Lockdown Survival
+          </h2>
+          <p class="text-stone-300 text-base md:text-lg leading-relaxed">
+            Perencanaan game simulasi bertahan hidup 2D (<i>Point-and-Click Room Survival</i>) yang dipadukan dengan dialog interaktif <i>Visual Novel</i> di dalam satu unit kamar apartemen Lantai 4.
+          </p>
+          <div class="pt-3 flex flex-wrap gap-3 text-xs font-bold">
+            <span class="bg-stone-800 border border-amber-400/50 text-amber-300 px-3 py-1.5 rounded-lg">🎮 Godot Engine 4</span>
+            <span class="bg-stone-800 border border-amber-400/50 text-amber-300 px-3 py-1.5 rounded-lg">📓 60 Seconds! Inspired</span>
+            <span class="bg-stone-800 border border-amber-400/50 text-amber-300 px-3 py-1.5 rounded-lg">🗣️ Visual Novel Events</span>
+          </div>
+        </div>
+        <div class="md:col-span-5">
+          <img src="godot_project/assets/backgrounds/bg_main_menu.svg" alt="Main Menu Preview" class="w-full rounded-xl border-2 border-[#facc15] shadow-lg" />
+        </div>
+      </div>
+
+      <div class="border-t border-stone-700/80 pt-4 flex justify-between text-xs text-stone-400">
+        <span>Disusun Oleh: [Nama Lengkap Anda] — [NRP / NIM]</span>
+        <span>Gunakan tombol ◀ / ▶ atau panah keyboard untuk berpindah slide</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: NAMA PROJECT & LATAR BELAKANG PROJECT -->
+    <section class="slide w-full max-w-6xl h-full bg-[#1c1714] border-2 border-stone-700 rounded-2xl p-10 flex-col justify-between shadow-2xl">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-[#facc15] mb-1">Pendahuluan Perencanaan</p>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-white border-b-2 border-[#facc15]/40 pb-3">
+          Nama Project & Latar Belakang Project
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto">
+        <div class="bg-[#26201b] border-l-4 border-[#facc15] p-6 rounded-xl space-y-3">
+          <h3 class="text-xl font-bold text-[#facc15]">a. Nama / Judul Project</h3>
+          <p class="text-2xl font-stencil text-white tracking-wide">"ROOM 404: Apartment Lockdown Survival"</p>
+          <p class="text-stone-300 text-sm leading-relaxed">
+            Angka <b>404</b> diambil dari kode <i>"Not Found"</i> yang diadaptasikan menjadi nomor kamar di <b>Lantai 4 (Unit 404)</b>—menggambarkan kondisi seorang penghuni apartemen yang terisolasi pada pukul 04:04 dini hari tanpa kepastian bantuan dari luar.
+          </p>
+        </div>
+
+        <div class="bg-[#26201b] border-l-4 border-red-500 p-6 rounded-xl space-y-3">
+          <h3 class="text-xl font-bold text-red-400">b. Latar Belakang Project</h3>
+          <ul class="space-y-2.5 text-sm text-stone-200 list-disc pl-5">
+            <li><b>Daya Tarik Single-Room Survival:</b> Permainan bertahan hidup di ruang sempit menuntut strategi manajemen logistik dan keputusan moral yang kuat.</li>
+            <li><b>Kedekatan Latar Tempat:</b> Hunian vertikal seperti apartemen atau kos-kosan bertingkat sangat dekat dengan keseharian mahasiswa & masyarakat perkotaan.</li>
+            <li><b>Ketegangan Interaksi Pintu:</b> Mengangkat dilema psikologis antara tetap mengunci pintu demi keamanan atau membuka pintu demi kemanusiaan dan barter logistik.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="text-xs text-stone-400">Tahap Perencanaan Konsep • ROOM 404</div>
+    </section>
+
+    <!-- SLIDE 3: PEMILIHAN IDE (RISET, ATM, BRAINSTORMING) -->
+    <section class="slide w-full max-w-6xl h-full bg-[#1c1714] border-2 border-stone-700 rounded-2xl p-10 flex-col justify-between shadow-2xl">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-[#facc15] mb-1">Perancangan Konsep</p>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-white border-b-2 border-[#facc15]/40 pb-3">
+          Pemilihan Ide (Riset, ATM, & Brainstorming)
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 my-auto">
+        <div class="bg-[#26201b] p-5 rounded-xl border border-stone-600 space-y-2">
+          <span class="bg-amber-500 text-stone-950 font-bold text-xs px-2.5 py-1 rounded">1. RISET REFERENSI</span>
+          <h3 class="text-lg font-bold text-white pt-1">Studi Game Sejenis</h3>
+          <ul class="text-sm text-stone-300 space-y-2 list-disc pl-4">
+            <li><b>60 Seconds! Reatomized:</b> Referensi sistem buku catatan harian fisik, papan menu jalan, dan stok makanan visual di lemari.</li>
+            <li><b>Quarantine Visual Novel:</b> Referensi tampilan dialog tatap muka dengan tamu misterius (seperti petugas Hazmat).</li>
+          </ul>
+        </div>
+
+        <div class="bg-[#26201b] p-5 rounded-xl border border-[#facc15] space-y-2">
+          <span class="bg-[#facc15] text-stone-950 font-bold text-xs px-2.5 py-1 rounded">2. METODE ATM</span>
+          <h3 class="text-lg font-bold text-white pt-1">Amati, Tiru, Modifikasi</h3>
+          <ul class="text-sm text-stone-300 space-y-2 list-disc pl-4">
+            <li><b>Amati & Tiru:</b> Buku catatan kertas non-transparan ber-tab & papan menu utama di luar ruangan.</li>
+            <li><b>Modifikasi:</b> Latar Kamar 404 Lantai 4, klik langsung kaleng/botol di lemari (simbol lapar/haus hilang), & aturan <b>Pintu Maksimal 1x Sehari</b> menuju Kamar Tetangga 401–405.</li>
+          </ul>
+        </div>
+
+        <div class="bg-[#26201b] p-5 rounded-xl border border-stone-600 space-y-2">
+          <span class="bg-red-600 text-white font-bold text-xs px-2.5 py-1 rounded">3. BRAINSTORMING</span>
+          <h3 class="text-lg font-bold text-white pt-1">8 Fokus Perencanaan</h3>
+          <ul class="text-sm text-stone-300 space-y-1.5 list-disc pl-4">
+            <li>1 karakter utama dengan input nama pemain di awal menu.</li>
+            <li>Simbol Lapar/Haus/Luka + 4 Bar Warna.</li>
+            <li>Interaksi Lemari, Pintu (1x/hari), Radio, & Tempat Tidur.</li>
+            <li>Event ketukan pintu saat tidur & dialog Visual Novel.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="text-xs text-stone-400">Tahap Perencanaan Konsep • ROOM 404</div>
+    </section>
+
+    <!-- SLIDE 4: ANALISIS (KEBUTUHAN, BIAYA, DAN WAKTU) -->
+    <section class="slide w-full max-w-6xl h-full bg-[#1c1714] border-2 border-stone-700 rounded-2xl p-10 flex-col justify-between shadow-2xl">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-[#facc15] mb-1">Analisis Perencanaan (Bagian 1)</p>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-white border-b-2 border-[#facc15]/40 pb-3">
+          Analisis Kebutuhan, Biaya, dan Waktu
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto">
+        <div class="space-y-4">
+          <div class="bg-[#26201b] p-5 rounded-xl border border-stone-600">
+            <h3 class="text-lg font-bold text-[#facc15] mb-2">1. Analisis Kebutuhan</h3>
+            <ul class="text-sm text-stone-300 space-y-1.5 list-disc pl-4">
+              <li><b>Hardware Pengembang:</b> PC/Laptop Core i5 / Ryzen 5, RAM 8 GB.</li>
+              <li><b>Hardware Target Pemain:</b> Spesifikasi ringan (RAM 4 GB, resolusi 1280x720).</li>
+              <li><b>Software:</b> Godot Engine 4, VS Code, Vector SVG Editor, & AI Tools.</li>
+            </ul>
+          </div>
+
+          <div class="bg-[#26201b] p-5 rounded-xl border border-stone-600">
+            <h3 class="text-lg font-bold text-[#facc15] mb-2">2. Rencana Biaya (Anggaran)</h3>
+            <table class="w-full text-xs text-left text-stone-200">
+              <tr class="border-b border-stone-700"><th class="py-1">Komponen</th><th class="py-1">Sumber</th><th class="py-1 text-right">Biaya</th></tr>
+              <tr class="border-b border-stone-800"><td class="py-1">Godot Engine 4 & VS Code</td><td>Open Source</td><td class="text-right">Rp 0</td></tr>
+              <tr class="border-b border-stone-800"><td class="py-1">Pembuatan Aset SVG & Video</td><td>In-House</td><td class="text-right">Rp 0</td></tr>
+              <tr class="border-b border-stone-800"><td class="py-1">Operasional & Internet (4 Mg)</td><td>Pribadi</td><td class="text-right">Rp 150.000</td></tr>
+              <tr class="font-bold text-[#facc15]"><td class="pt-1.5">TOTAL ESTIMASI</td><td></td><td class="pt-1.5 text-right">Rp 150.000</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-[#26201b] p-5 rounded-xl border border-stone-600 flex flex-col justify-between">
+          <h3 class="text-lg font-bold text-[#facc15] mb-2">3. Rencana Waktu Pengerjaan (4 Minggu)</h3>
+          <div class="space-y-3 text-sm">
+            <div class="bg-[#1c1714] p-3 rounded-lg border-l-4 border-amber-400">
+              <b class="text-amber-300">Minggu 1 — Konsep & Storyline:</b> Riset referensi, perancangan alur cerita 10 hari, dan skenario tamu.
+            </div>
+            <div class="bg-[#1c1714] p-3 rounded-lg border-l-4 border-blue-400">
+              <b class="text-blue-300">Minggu 2 — Sistem Dasar Engine:</b> Penyusunan struktur scene & manajemen state di Godot Engine 4.
+            </div>
+            <div class="bg-[#1c1714] p-3 rounded-lg border-l-4 border-purple-400">
+              <b class="text-purple-300">Minggu 3 — Aset Kamar & Antarmuka:</b> Pembuatan Buku Catatan non-transparan, Main Menu, & klik objek kamar.
+            </div>
+            <div class="bg-[#1c1714] p-3 rounded-lg border-l-4 border-emerald-400">
+              <b class="text-emerald-300">Minggu 4 — Visual Novel & Pretesting:</b> Integrasi layar obrolan tamu, video opening, dan evaluasi uji coba.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-stone-400">Tahap Perencanaan Sumber Daya • ROOM 404</div>
+    </section>
+
+    <!-- SLIDE 5: ANALISIS (ISI PROJECT, TARGET USIA & PASAR, MEDIA TEKNOLOGI) -->
+    <section class="slide w-full max-w-6xl h-full bg-[#1c1714] border-2 border-stone-700 rounded-2xl p-10 flex-col justify-between shadow-2xl">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-[#facc15] mb-1">Analisis Perencanaan (Bagian 2)</p>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-white border-b-2 border-[#facc15]/40 pb-3">
+          Isi Project, Target Usia & Pasar, serta Media Teknologi
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 my-auto">
+        <div class="bg-[#26201b] p-5 rounded-xl border border-stone-600 space-y-2.5">
+          <h3 class="text-lg font-bold text-[#facc15]">📦 Isi Project</h3>
+          <p class="text-sm text-stone-300 leading-relaxed">
+            Simulasi bertahan hidup <b>10 hari</b> di dalam Kamar 404 yang mencakup:
+          </p>
+          <ul class="text-xs text-stone-200 space-y-1.5 list-disc pl-4">
+            <li>Konsumsi makanan/minuman langsung dari lemari kamar.</li>
+            <li>Eksplorasi 1x sehari melalui pintu (Looting / Kamar 401–405).</li>
+            <li>Perakitan 3 Komponen Radio Darurat di meja.</li>
+            <li>Interaksi tamu tengah malam saat tidur.</li>
+          </ul>
+        </div>
+
+        <div class="bg-[#26201b] p-5 rounded-xl border border-stone-600 space-y-2.5">
+          <h3 class="text-lg font-bold text-[#facc15]">🎯 Target Usia & Pasar</h3>
+          <ul class="text-sm text-stone-300 space-y-2 list-disc pl-4">
+            <li><b>Target Usia:</b> Remaja hingga Dewasa Muda (<b>13+ / Teen</b>, usia 15–28 tahun).</li>
+            <li><b>Target Pasar:</b> Pelajar, mahasiswa, dan penggemar game <i>indie survival-strategy</i> serta <i>interactive visual novel</i> di PC/Laptop.</li>
+          </ul>
+        </div>
+
+        <div class="bg-[#26201b] p-5 rounded-xl border border-stone-600 space-y-2.5">
+          <h3 class="text-lg font-bold text-[#facc15]">💻 Media Teknologi & Perantara</h3>
+          <ul class="text-sm text-stone-300 space-y-2 list-disc pl-4">
+            <li><b>Media Teknologi:</b> Godot Engine 4 (GDScript), Grafik Vektor SVG, JSON Data, & Audio-Video Stereo 48kHz.</li>
+            <li><b>Media Perantara:</b> Aplikasi Desktop Windows (<code>.exe</code>) dan Prototype Web HTML5.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="text-xs text-stone-400">Tahap Analisis Perencanaan • ROOM 404</div>
+    </section>
+
+    <!-- SLIDE 6: PRETESTING — IDENTIFIKASI RISIKO -->
+    <section class="slide w-full max-w-6xl h-full bg-[#1c1714] border-2 border-stone-700 rounded-2xl p-10 flex-col justify-between shadow-2xl">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-[#facc15] mb-1">Pretesting (Bagian 1)</p>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-white border-b-2 border-[#facc15]/40 pb-3">
+          Pretesting — Identifikasi Risiko & Rencana Solusi
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 my-auto">
+        <div class="bg-[#26201b] p-5 rounded-xl border-l-4 border-red-500 space-y-1.5">
+          <h3 class="text-base font-bold text-red-400">1. Risiko Eksploitasi Pintu Berulang Kali</h3>
+          <p class="text-xs text-stone-300"><b>Potensi Masalah:</b> Pemain bisa terus mengklik pintu dalam satu hari untuk mencari makan tanpa batas (<i>farming</i>).</p>
+          <p class="text-xs text-emerald-300"><b>Rencana Mitigasi:</b> Mengunci pintu otomatis (<code>door_used_today = true</code>) setelah dipakai 1x sehari hingga keesokan paginya.</p>
+        </div>
+
+        <div class="bg-[#26201b] p-5 rounded-xl border-l-4 border-amber-400 space-y-1.5">
+          <h3 class="text-base font-bold text-amber-300">2. Risiko Buku Log Transparan Sulit Dibaca</h3>
+          <p class="text-xs text-stone-300"><b>Potensi Masalah:</b> Panel buku yang transparan membuat teks bertabrakan dengan gambar objek di belakangnya.</p>
+          <p class="text-xs text-emerald-300"><b>Rencana Mitigasi:</b> Menggunakan ilustrasi buku catatan kertas padat (<i>non-transparent</i>) dengan 4 tab halaman.</p>
+        </div>
+
+        <div class="bg-[#26201b] p-5 rounded-xl border-l-4 border-blue-400 space-y-1.5">
+          <h3 class="text-base font-bold text-blue-300">3. Risiko Pemain Lupa Makan / Minum / Obat</h3>
+          <p class="text-xs text-stone-300"><b>Potensi Masalah:</b> Pemain tidak menyadari karakter sedang kelaparan atau terluka sebelum tidur.</p>
+          <p class="text-xs text-emerald-300"><b>Rencana Mitigasi:</b> Menampilkan simbol <code>🍲 LAPAR</code>, <code>💧 HAUS</code>, dan <code>➕ TERLUKA</code> di kiri atas yang langsung hilang saat pemain mengklik kaleng/botol di lemari.</p>
+        </div>
+
+        <div class="bg-[#26201b] p-5 rounded-xl border-l-4 border-purple-400 space-y-1.5">
+          <h3 class="text-base font-bold text-purple-300">4. Risiko Teknis Format Video & Suara di Godot</h3>
+          <p class="text-xs text-stone-300"><b>Potensi Masalah:</b> Pemutar bawaan Godot 4 hanya membaca format <code>.ogv</code> dan rawan kehilangan audio dari <code>.mp4</code>.</p>
+          <p class="text-xs text-emerald-300"><b>Rencana Mitigasi:</b> Mengekstrak 300 frame HD dan stream audio WAV stereo 48kHz yang disinkronkan secara presisi.</p>
+        </div>
+      </div>
+
+      <div class="text-xs text-stone-400">Tahap Pretesting Perencanaan • ROOM 404</div>
+    </section>
+
+    <!-- SLIDE 7: PRETESTING — MODEL ALUR INTERAKSI -->
+    <section class="slide w-full max-w-6xl h-full bg-[#1c1714] border-2 border-stone-700 rounded-2xl p-10 flex-col justify-between shadow-2xl">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-[#facc15] mb-1">Pretesting (Bagian 2)</p>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-white border-b-2 border-[#facc15]/40 pb-3">
+          Pretesting — Model Alur Interaksi Pemain
+        </h2>
+      </div>
+
+      <div class="my-auto space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-center text-xs">
+          <div class="bg-[#26201b] border-2 border-[#facc15] p-4 rounded-xl">
+            <div class="text-amber-400 font-bold mb-1">TAHAP 1</div>
+            <div class="font-bold text-white text-sm">Main Menu & Input Nama</div>
+            <p class="text-stone-300 mt-1">Klik <b>NEW GAME</b> di papan petunjuk jalan -> Ketik nama karakter utama.</p>
+          </div>
+          <div class="bg-[#26201b] border-2 border-[#facc15] p-4 rounded-xl">
+            <div class="text-amber-400 font-bold mb-1">TAHAP 2</div>
+            <div class="font-bold text-white text-sm">Video Opening 20 Detik</div>
+            <p class="text-stone-300 mt-1">Transisi kehidupan normal -> Gemuruh pukul 04:04 WIB -> Pesan darurat HP.</p>
+          </div>
+          <div class="bg-[#26201b] border-2 border-[#facc15] p-4 rounded-xl">
+            <div class="text-amber-400 font-bold mb-1">TAHAP 3</div>
+            <div class="font-bold text-white text-sm">Interaksi Dalam Kamar</div>
+            <p class="text-stone-300 mt-1">Klik Sup/Air/P3K di lemari, klik Pintu (maks 1x/hari), & cek Radio di meja.</p>
+          </div>
+          <div class="bg-[#26201b] border-2 border-[#facc15] p-4 rounded-xl">
+            <div class="text-amber-400 font-bold mb-1">TAHAP 4</div>
+            <div class="font-bold text-white text-sm">Klik Kasur & Event Malam</div>
+            <p class="text-stone-300 mt-1">Hadapi ketukan pintu malam (Intip / Tutup / Buka Pintu -> Dialog Visual Novel).</p>
+          </div>
+        </div>
+
+        <div class="bg-[#26201b] p-5 rounded-xl border border-stone-600 text-sm text-stone-200">
+          <b class="text-[#facc15]">Aturan Siklus Harian (Core Loop):</b>
+          Setiap bangun pagi, simbol <code>🍲 LAPAR</code> dan <code>💧 HAUS</code> aktif. Pemain mengklik makanan/minuman di lemari untuk menghilangkannya, menggunakan <b>Pintu maksimal 1 kali</b>, lalu mengklik <b>Tempat Tidur</b> untuk memicu kejadian malam dan berpindah ke hari berikutnya hingga <b>DAY 10</b>.
+        </div>
+      </div>
+
+      <div class="text-xs text-stone-400">Tahap Pretesting Alur Interaksi • ROOM 404</div>
+    </section>
+
+    <!-- SLIDE 8: PRETESTING — MODEL SKENARIO -->
+    <section class="slide w-full max-w-6xl h-full bg-[#1c1714] border-2 border-stone-700 rounded-2xl p-10 flex-col justify-between shadow-2xl">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-[#facc15] mb-1">Pretesting (Bagian 3)</p>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-white border-b-2 border-[#facc15]/40 pb-3">
+          Pretesting — Model Skenario Permainan
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto">
+        <div class="bg-[#26201b] p-5 rounded-xl border border-stone-600 space-y-2.5">
+          <h3 class="text-lg font-bold text-[#facc15]">🚪 Skenario Pintu & Kamar Tetangga (Siang)</h3>
+          <p class="text-xs text-stone-300">Dilengkapi opsi <b>Bawa Senjata Pipa Besi</b> atau <b>Tangan Kosong</b>:</p>
+          <ul class="text-xs text-stone-200 space-y-2 list-disc pl-4">
+            <li><b>Looting Koridor:</b> Mencari sup, air, atau komponen radio di lorong Lantai 4.</li>
+            <li><b>Kamar 401:</b> Berisi sisa logistik penghuni lama atau ruangan kosong.</li>
+            <li><b>Kamar 402 (Tetangga Siska):</b> Memicu obrolan Visual Novel untuk barter air dengan makanan atau meminta pengobatan medis.</li>
+            <li><b>Kamar 403 (Koridor Gelap):</b> Rawan penjarah/jebakan kawat (aman jika membawa senjata).</li>
+            <li><b>Kamar 405 (Zona Karantina):</b> Bertemu Petugas Hazmat pembawa logistik darurat.</li>
+          </ul>
+        </div>
+
+        <div class="bg-[#26201b] p-5 rounded-xl border border-stone-600 space-y-2.5">
+          <h3 class="text-lg font-bold text-[#facc15]">🌙 Skenario Event Tidur (Tengah Malam)</h3>
+          <p class="text-xs text-stone-300">Saat mengklik Tempat Tidur, pemain memilih <b>Buka Pintu</b>, <b>Intip</b>, atau <b>Tetap Tutup</b>:</p>
+          <ul class="text-xs text-stone-200 space-y-2 list-disc pl-4">
+            <li><b>Tamu 1 — Petugas Hazmat:</b> Menawarkan bungkusan makanan/air atau barter P3K.</li>
+            <li><b>Tamu 2 — Tetangga Kamar 402:</b> Menawarkan komponen radio jika dibantu 1 Kaleng Sup.</li>
+            <li><b>Tamu 3 — Bandit Koridor:</b> Mengancam dengan linggis besi; menguji barikade pintu atau pertarungan senjata.</li>
+            <li><b>Event 4 — Surat di Bawah Pintu:</b> Pesan frekuensi darurat tanpa tamu di luar.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="text-xs text-stone-400">Tahap Pretesting Skenario • ROOM 404</div>
+    </section>
+
+    <!-- SLIDE 9: PROTOTYPE DEVELOPMENT — CONTOH ASET YANG DIGUNAKAN -->
+    <section class="slide w-full max-w-6xl h-full bg-[#1c1714] border-2 border-stone-700 rounded-2xl p-10 flex-col justify-between shadow-2xl">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-[#facc15] mb-1">Prototype Development (Bagian 1)</p>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-white border-b-2 border-[#facc15]/40 pb-3">
+          Contoh Aset yang Digunakan dalam Perencanaan
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 my-auto text-center text-xs">
+        <div class="bg-[#26201b] p-3 rounded-xl border border-stone-600 flex flex-col items-center justify-between">
+          <img src="godot_project/assets/backgrounds/bg_main_menu.svg" class="h-32 object-cover rounded border border-stone-700 mb-2" />
+          <b class="text-[#facc15]">Background Menu</b>
+          <span class="text-stone-400">Eksterior Gedung 404 & Papan Jalan</span>
+        </div>
+
+        <div class="bg-[#26201b] p-3 rounded-xl border border-stone-600 flex flex-col items-center justify-between">
+          <img src="godot_project/assets/backgrounds/bg_room404.svg" class="h-32 object-cover rounded border border-stone-700 mb-2" />
+          <b class="text-[#facc15]">Interior Kamar 404</b>
+          <span class="text-stone-400">Pintu, Lemari, Meja Radio, & Kasur</span>
+        </div>
+
+        <div class="bg-[#26201b] p-3 rounded-xl border border-stone-600 flex flex-col items-center justify-between">
+          <img src="godot_project/assets/props/notebook_60s.svg" class="h-32 object-contain rounded mb-2" />
+          <b class="text-[#facc15]">Buku Catatan Fisik</b>
+          <span class="text-stone-400">Kertas Non-Transparan & 4 Tab</span>
+        </div>
+
+        <div class="bg-[#26201b] p-3 rounded-xl border border-stone-600 flex flex-col items-center justify-between">
+          <img src="godot_project/assets/characters/npc_hazmat.svg" class="h-32 object-contain rounded mb-2" />
+          <b class="text-[#facc15]">Karakter & Tamu VN</b>
+          <span class="text-stone-400">Petugas Hazmat, Tetangga, & Protagonis</span>
+        </div>
+      </div>
+
+      <div class="text-xs text-stone-400">Tahap Prototype Development • ROOM 404</div>
+    </section>
+
+    <!-- SLIDE 10: PROTOTYPE DEVELOPMENT — INTERFACE ANTARMUKA PROJECT -->
+    <section class="slide w-full max-w-6xl h-full bg-[#1c1714] border-2 border-stone-700 rounded-2xl p-10 flex-col justify-between shadow-2xl">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-[#facc15] mb-1">Prototype Development (Bagian 2)</p>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-white border-b-2 border-[#facc15]/40 pb-3">
+          Rancangan Interface (Antarmuka Project)
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 my-auto text-xs">
+        <div class="bg-[#26201b] p-4 rounded-xl border border-stone-600 space-y-2">
+          <h3 class="text-base font-bold text-[#facc15]">1. Buku Catatan Non-Transparan</h3>
+          <img src="godot_project/assets/props/notebook_60s.svg" class="h-36 mx-auto object-contain" />
+          <p class="text-stone-300">Tampilan buku catatan padat bergaya <i>60 Seconds!</i> dengan gulungan halaman kiri, pita merah, dan 4 tab indeks di sisi kanan.</p>
+        </div>
+
+        <div class="bg-[#26201b] p-4 rounded-xl border border-stone-600 space-y-2">
+          <h3 class="text-base font-bold text-[#facc15]">2. HUD Simbol & 4 Bar Warna</h3>
+          <div class="bg-[#14110e] p-3 rounded-lg border border-stone-700 space-y-2">
+            <div class="flex gap-1.5 flex-wrap">
+              <span class="bg-amber-900/60 text-amber-300 px-2 py-0.5 rounded">🍲 LAPAR</span>
+              <span class="bg-sky-900/60 text-sky-300 px-2 py-0.5 rounded">💧 HAUS</span>
+              <span class="bg-red-900/60 text-red-300 px-2 py-0.5 rounded">➕ TERLUKA</span>
+            </div>
+            <div class="space-y-1">
+              <div class="w-full bg-stone-800 h-2.5 rounded"><div class="bg-red-600 h-2.5 rounded w-4/5"></div></div>
+              <div class="w-full bg-stone-800 h-2.5 rounded"><div class="bg-purple-600 h-2.5 rounded w-5/6"></div></div>
+              <div class="w-full bg-stone-800 h-2.5 rounded"><div class="bg-orange-500 h-2.5 rounded w-3/5"></div></div>
+              <div class="w-full bg-stone-800 h-2.5 rounded"><div class="bg-sky-500 h-2.5 rounded w-3/5"></div></div>
+            </div>
+          </div>
+          <p class="text-stone-300">Simbol kebutuhan otomatis hilang begitu pemain mengklik makanan/minuman di lemari kamar.</p>
+        </div>
+
+        <div class="bg-[#26201b] p-4 rounded-xl border border-stone-600 space-y-2">
+          <h3 class="text-base font-bold text-[#facc15]">3. Layar Dialog Visual Novel</h3>
+          <div class="relative h-36 bg-[#120f0d] rounded-lg border border-red-900/60 overflow-hidden flex items-center justify-center">
+            <img src="godot_project/assets/characters/npc_hazmat.svg" class="h-32 object-contain" />
+            <img src="godot_project/assets/characters/player_portrait.svg" class="h-20 object-contain absolute bottom-0 left-1" />
+            <div class="absolute bottom-1 right-2 left-16 bg-black/90 border border-red-800 p-1.5 rounded text-[10px]">
+              <b class="text-amber-400">Hazmat Guy:</b> "Ambil logistik darurat ini..."
+            </div>
+          </div>
+          <p class="text-stone-300">Muncul saat pemain membuka pintu untuk berbicara dengan tamu atau tetangga.</p>
+        </div>
+      </div>
+
+      <div class="text-xs text-stone-400">Tahap Prototype Development Antarmuka • ROOM 404</div>
+    </section>
+
+    <!-- SLIDE 11: PROTOTYPE DEVELOPMENT — STORYLINE -->
+    <section class="slide w-full max-w-6xl h-full bg-[#1c1714] border-2 border-stone-700 rounded-2xl p-10 flex-col justify-between shadow-2xl">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-[#facc15] mb-1">Prototype Development (Bagian 3)</p>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-white border-b-2 border-[#facc15]/40 pb-3">
+          Storyline — "The Lockdown of Room 404"
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 my-auto text-xs">
+        <div class="bg-[#26201b] p-5 rounded-xl border-t-4 border-amber-400 space-y-2">
+          <span class="text-amber-400 font-bold">ADEGAN 1</span>
+          <h3 class="text-base font-bold text-white">Kehidupan Normal</h3>
+          <p class="text-stone-300 leading-relaxed">
+            Sehari sebelum kejadian, suasana Apartemen Griya Sentosa Lantai 4 berjalan normal dan tenang sebelum tokoh utama pergi tidur.
+          </p>
+        </div>
+
+        <div class="bg-[#26201b] p-5 rounded-xl border-t-4 border-red-500 space-y-2">
+          <span class="text-red-400 font-bold">ADEGAN 2</span>
+          <h3 class="text-base font-bold text-white">Gemuruh 04:04 WIB</h3>
+          <p class="text-stone-300 leading-relaxed">
+            Keesokan harinya dalam layar gelap terdengar suara gemuruh hebat dari luar. Pemain terbangun terduduk di atas lantai Kamar 404.
+          </p>
+        </div>
+
+        <div class="bg-[#26201b] p-5 rounded-xl border-t-4 border-yellow-400 space-y-2">
+          <span class="text-yellow-300 font-bold">ADEGAN 3</span>
+          <h3 class="text-base font-bold text-white">Pesan Darurat HP</h3>
+          <p class="text-stone-300 leading-relaxed">
+            Notifikasi darurat di handphone berbunyi: <i>"Dilarang keras keluar ruangan dan membuka pintu sampai informasi selanjutnya!"</i>
+          </p>
+        </div>
+
+        <div class="bg-[#26201b] p-5 rounded-xl border-t-4 border-emerald-400 space-y-2">
+          <span class="text-emerald-400 font-bold">ADEGAN 4</span>
+          <h3 class="text-base font-bold text-white">10 Hari & 3 Ending</h3>
+          <p class="text-stone-300 leading-relaxed">
+            Bertahan hingga Hari Ke-10 (<b>Good Ending</b>), merakit 3 Komponen Radio (<b>Secret Ending</b>), atau gagal bertahan (<b>Bad Ending</b>).
+          </p>
+        </div>
+      </div>
+
+      <div class="text-xs text-stone-400">Tahap Perencanaan Storyline • ROOM 404</div>
+    </section>
+
+    <!-- SLIDE 12: KESIMPULAN & SARAN -->
+    <section class="slide w-full max-w-6xl h-full bg-[#1c1714] border-2 border-stone-700 rounded-2xl p-10 flex-col justify-between shadow-2xl">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-[#facc15] mb-1">Penutup Perencanaan</p>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-white border-b-2 border-[#facc15]/40 pb-3">
+          Kesimpulan & Saran
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto">
+        <div class="bg-[#26201b] p-6 rounded-xl border-l-4 border-[#facc15] space-y-3">
+          <h3 class="text-xl font-bold text-[#facc15]">a. Kesimpulan</h3>
+          <ul class="text-sm text-stone-200 space-y-2.5 list-disc pl-5">
+            <li>Perencanaan game <b>ROOM 404</b> menggabungkan mekanika <i>Point-and-Click Room Survival</i> dengan <i>Interactive Visual Novel</i> dalam latar lokal kamar apartemen Lantai 4.</li>
+            <li>Sistem indikator simbol kebutuhan yang hilang saat mengklik makanan/minuman di lemari, batas pintu 1x sehari, dan event tidur malam membentuk alur interaksi yang jelas dan menantang.</li>
+            <li>Pemilihan teknologi <b>Godot Engine 4</b> dan aset vektor sangat efisien dari segi kebutuhan perangkat, biaya, dan waktu pengerjaan.</li>
+          </ul>
+        </div>
+
+        <div class="bg-[#26201b] p-6 rounded-xl border-l-4 border-emerald-500 space-y-3">
+          <h3 class="text-xl font-bold text-emerald-400">b. Saran Pengembangan</h3>
+          <ul class="text-sm text-stone-200 space-y-2.5 list-disc pl-5">
+            <li>Menambahkan efek suara (<i>Sound Effects</i>) berlapis seperti ketukan pintu kayu, deru hujan, dan siaran radio untuk memperkuat atmosfer permainan.</li>
+            <li>Memperluas variasi skenario kamar tetangga dan tamu malam hari agar tingkat <i>replayability</i> semakin tinggi.</li>
+            <li>Menambahkan fitur penyimpanan progres (<i>Save/Load Game</i>) serta halaman pencapaian (<i>Achievements & Memories</i>) pada tahap rilis penuh.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="text-xs text-stone-400">Terima Kasih • Presentasi Perencanaan ROOM 404</div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION CONTROLS -->
+  <footer class="bg-[#181411] border-t border-stone-800 px-8 py-3 flex items-center justify-between">
+    <button onclick="prevSlide()" class="bg-stone-800 hover:bg-stone-700 text-white px-5 py-2 rounded-lg text-sm font-bold cursor-pointer">
+      ◀ Slide Sebelumnya
+    </button>
+    <div class="text-xs text-stone-400">
+      Tekan tombol panah <b>Kiri (←)</b> / <b>Kanan (→)</b> pada keyboard untuk navigasi slide
+    </div>
+    <button onclick="nextSlide()" class="bg-[#facc15] hover:bg-[#fde047] text-[#1c1917] px-5 py-2 rounded-lg text-sm font-extrabold cursor-pointer">
+      Slide Berikutnya ▶
+    </button>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const indicator = document.getElementById('slide-indicator');
+
+    function showSlide(idx) {
+      slides[currentSlide].classList.remove('active');
+      currentSlide = (idx + slides.length) % slides.length;
+      slides[currentSlide].classList.add('active');
+      indicator.textContent = `Slide ${currentSlide + 1} / ${slides.length}`;
+    }
+
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide() { showSlide(currentSlide - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+  </script>
+</body>
+</html>
