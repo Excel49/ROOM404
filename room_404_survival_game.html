@@ -813,14 +813,14 @@
           <i class="fa-solid fa-clipboard-list text-red-800"></i> 1. Laporan
         </button>
         <button onclick="switchNotebookTab(2)" id="tab-btn-2" class="px-3.5 py-2 rounded-t-lg border-t-2 border-x-2 border-[#2b241d] bg-[#cbb878] text-[#4a3f35] flex items-center gap-2">
-          <i class="fa-solid fa-can-food text-amber-800"></i> 2. Ransum & P3K
+          <i class="fa-solid fa-utensils text-amber-800"></i> 2. Ransum & P3K
         </button>
         <button onclick="switchNotebookTab(3)" id="tab-btn-3" class="px-3.5 py-2 rounded-t-lg border-t-2 border-x-2 border-[#2b241d] bg-[#cbb878] text-[#4a3f35] flex items-center gap-2">
           <i class="fa-solid fa-triangle-exclamation text-red-700"></i> 3. Kasus Hari Ini
           <span id="badge-event-pending" class="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
         </button>
         <button onclick="switchNotebookTab(4)" id="tab-btn-4" class="px-3.5 py-2 rounded-t-lg border-t-2 border-x-2 border-[#2b241d] bg-[#cbb878] text-[#4a3f35] flex items-center gap-2">
-          <i class="fa-solid fa-person-walking-Burst text-emerald-900"></i> 4. Aksi & Koridor
+          <i class="fa-solid fa-person-walking text-emerald-900"></i> 4. Aksi & Koridor
         </button>
       </div>
 
@@ -2131,7 +2131,7 @@
       updateRationButton('food', 'btn-ration-food', 'MAKAN SUP HARI INI');
       updateRationButton('water', 'btn-ration-water', 'MINUM AIR HARI INI');
       updateRationButton('medkit', 'btn-ration-medkit', 'GUNAKAN P3K HARI INI');
-x
+
       // Tab 3: Daily Dilemma Event
       renderDailyEventTab();
 
@@ -2629,10 +2629,10 @@ x
             <!-- Warm Coffee Mug on Sill -->
             <rect x="330" y="200" width="26" height="28" rx="4" fill="#f8fafc" stroke="#1c1917" stroke-width="3"/>
             <path d="M338,192 Q343,180 338,170 M348,192 Q353,180 348,170" stroke="#fef08a" stroke-width="2" fill="none"/>
-            <div class="absolute bottom-3 right-4 bg-black/60 text-amber-300 font-ui text-xs px-3 py-1 rounded border border-amber-500/40">
-              ☀️ SORE HARI — H-1 SEBELUM INSIDEN
-            </div>
           </svg>
+          <div class="absolute bottom-3 right-4 bg-black/60 text-amber-300 font-ui text-xs px-3 py-1 rounded border border-amber-500/40">
+            ☀️ SORE HARI — H-1 SEBELUM INSIDEN
+          </div>
         `
       },
       {

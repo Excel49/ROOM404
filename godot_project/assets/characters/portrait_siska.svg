@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" width="240" height="280">
+  <!-- SISKA NURSE PORTRAIT -->
+  <path d="M15 280 L35 195 Q75 170 120 170 Q165 170 205 195 L225 280 Z" fill="#0f766e" stroke="#0c0e12" stroke-width="4"/>
+  <path d="M78 175 L120 220 L162 175" fill="#f8fafc" stroke="#0c0e12" stroke-width="3.5"/>
+  <rect x="98" y="140" width="44" height="45" fill="#f6d58e" stroke="#1c1917" stroke-width="3.5"/>
+  <ellipse cx="64" cy="108" rx="10" ry="16" fill="#f6d58e" stroke="#1c1917" stroke-width="3"/>
+  <ellipse cx="176" cy="108" rx="10" ry="16" fill="#f6d58e" stroke="#1c1917" stroke-width="3"/>
+  <path d="M68 65 Q68 162 120 165 Q172 162 172 65 Z" fill="#fde68a" stroke="#1c1917" stroke-width="3.8"/>
+  <path d="M60 95 C52 46 82 26 120 30 C158 26 188 46 180 95 C164 72 142 66 120 68 C98 66 76 72 60 95 Z" fill="#271815" stroke="#0c0e12" stroke-width="3"/>
+  <path d="M78 36 Q120 20 162 36 L156 56 Q120 44 84 56 Z" fill="#f8fafc" stroke="#1c1917" stroke-width="3"/>
+  <path d="M120 34 L120 48 M113 41 L127 41" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+  <line x1="84" y1="88" x2="108" y2="91" stroke="#1c1917" stroke-width="3.2"/>
+  <line x1="132" y1="91" x2="156" y2="88" stroke="#1c1917" stroke-width="3.2"/>
+  <circle cx="96" cy="104" r="9" fill="#ffffff" stroke="#1c1917" stroke-width="2.5"/>
+  <circle cx="144" cy="104" r="9" fill="#ffffff" stroke="#1c1917" stroke-width="2.5"/>
+  <circle cx="96" cy="104" r="4" fill="#1c1917"/>
+  <circle cx="144" cy="104" r="4" fill="#1c1917"/>
+  <path d="M120 108 L117 124 L124 126" fill="none" stroke="#1c1917" stroke-width="2.4"/>
+  <path d="M103 140 Q120 147 137 140" fill="none" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>
+</svg>

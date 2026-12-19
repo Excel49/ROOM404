@@ -8,16 +8,12 @@
 
 config_version=5
 
-[animation]
-
-compatibility/default_parent_skeleton_in_mesh_instance_3d=true
-
 [application]
 
 config/name="ROOM 404 — 60 Seconds! Apartment Survival"
 config/description="Game Survival 10 Hari di Kamar Apartemen 404 bergaya 60 Seconds! Reatomized"
 run/main_scene="res://scenes/MainRoom404.tscn"
-config/features=PackedStringArray("4.7")
+config/features=PackedStringArray("4.8")
 config/icon="res://assets/icon.svg"
 
 [autoload]
@@ -29,4 +25,4 @@ GameState="*res://scripts/GameState.gd"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/stretch/aspect="keep"

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480">
+  <!-- Neutral atmospheric sky/city backdrop (tinted dynamically by day/night/level in Godot) -->
+  <rect x="0" y="0" width="900" height="480" fill="#7c8b9c"/>
+  <!-- Distant smoke clouds -->
+  <ellipse cx="180" cy="120" rx="160" ry="52" fill="#475569" opacity="0.5"/>
+  <ellipse cx="690" cy="95" rx="190" ry="58" fill="#475569" opacity="0.45"/>
+  <!-- Distant Apartment Silhouette Skyline -->
+  <polygon points="0,335 0,185 110,185 110,225 190,225 190,145 310,145 310,210 420,210 420,130 560,130 560,220 680,220 680,165 815,165 815,195 900,195 900,335" fill="#1e293b"/>
+  <!-- Lit/Broken building windows -->
+  <rect x="215" y="175" width="16" height="22" fill="#facc15" opacity="0.7"/>
+  <rect x="245" y="210" width="16" height="22" fill="#f97316" opacity="0.65"/>
+  <rect x="455" y="160" width="18" height="24" fill="#ef4444" opacity="0.6"/>
+  <rect x="490" y="196" width="18" height="24" fill="#fde047" opacity="0.5"/>
+  <rect x="720" y="190" width="16" height="20" fill="#f97316" opacity="0.7"/>
+  <!-- Burning car / fire glow in lower street -->
+  <ellipse cx="290" cy="365" rx="85" ry="26" fill="#dc2626" opacity="0.35"/>
+  <ellipse cx="670" cy="378" rx="95" ry="28" fill="#ea580c" opacity="0.32"/>
+  <!-- Courtyard road & fence below -->
+  <rect x="0" y="335" width="900" height="145" fill="#0f172a"/>
+  <line x1="0" y1="365" x2="900" y2="365" stroke="#334155" stroke-width="3" stroke-dasharray="28,20"/>
+  <!-- Window Iron Bars / Grilles of Room 404 (Foreground) -->
+  <g stroke="#1c1917" stroke-width="14">
+    <line x1="150" y1="0" x2="150" y2="480"/>
+    <line x1="350" y1="0" x2="350" y2="480"/>
+    <line x1="550" y1="0" x2="550" y2="480"/>
+    <line x1="750" y1="0" x2="750" y2="480"/>
+  </g>
+  <rect x="0" y="0" width="900" height="480" fill="none" stroke="#1c1917" stroke-width="26"/>
+</svg>
