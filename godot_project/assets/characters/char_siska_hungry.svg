@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 290" width="140" height="290">
+  <!-- Stool -->
+  <rect x="25" y="200" width="90" height="16" rx="4" fill="#451a03" stroke="#1c1917" stroke-width="4"/>
+  <line x1="40" y1="216" x2="30" y2="280" stroke="#291002" stroke-width="8" stroke-linecap="round"/>
+  <line x1="100" y1="216" x2="110" y2="280" stroke="#291002" stroke-width="8" stroke-linecap="round"/>
+  <!-- Legs -->
+  <path d="M47,200 L43,265 M91,200 L97,265" stroke="#1e293b" stroke-width="18" stroke-linecap="round"/>
+  <rect x="25" y="260" width="30" height="16" rx="6" fill="#0f172a" stroke="#000" stroke-width="3"/>
+  <rect x="83" y="260" width="30" height="16" rx="6" fill="#0f172a" stroke="#000" stroke-width="3"/>
+  <!-- Slumped Siska Medical Torso -->
+  <path d="M29,115 C29,95 111,95 111,115 L119,203 L21,203 Z" fill="#0f766e" stroke="#1c1917" stroke-width="4"/>
+  <text x="70" y="156" text-anchor="middle" fill="#fef08a" font-family="Impact, sans-serif" font-size="20">MED</text>
+  <path d="M29,118 L18,168 L62,176" fill="none" stroke="#115e59" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M111,118 L122,168 L78,176" fill="none" stroke="#115e59" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12,152 Q6,162 12,172" fill="none" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M128,152 Q134,162 128,172" fill="none" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Pale Exhausted Head & Nurse Cap -->
+  <circle cx="70" cy="58" r="41" fill="#e2d9b0" stroke="#1c1917" stroke-width="4"/>
+  <path d="M28,50 C23,16 55,4 77,12 C101,6 115,26 112,50 C97,32 80,28 63,30 C45,30 35,38 28,50 Z" fill="#271815"/>
+  <path d="M41,22 Q70,12 99,22 L95,36 Q70,28 45,36 Z" fill="#f8fafc" stroke="#1c1917" stroke-width="2.5"/>
+  <path d="M70,20 L70,30 M65,25 L75,25" stroke="#dc2626" stroke-width="3"/>
+  <circle cx="53" cy="59" r="6.5" fill="#ffffff" stroke="#1c1917" stroke-width="2.5"/>
+  <circle cx="87" cy="59" r="6.5" fill="#ffffff" stroke="#1c1917" stroke-width="2.5"/>
+  <circle cx="53" cy="61" r="2.5" fill="#1c1917"/>
+  <circle cx="87" cy="61" r="2.5" fill="#1c1917"/>
+  <line x1="45" y1="55" x2="61" y2="57" stroke="#1c1917" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="95" y1="55" x2="79" y2="57" stroke="#1c1917" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M44,70 Q49,75 45,81" fill="none" stroke="#78716c" stroke-width="2"/>
+  <path d="M96,70 Q91,75 95,81" fill="none" stroke="#78716c" stroke-width="2"/>
+  <path d="M59,82 Q70,76 81,82" fill="none" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>
+</svg>

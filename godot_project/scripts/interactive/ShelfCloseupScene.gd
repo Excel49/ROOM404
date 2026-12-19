@@ -231,8 +231,23 @@ func _reset_wounds() -> void:
 func refresh_labels() -> void:
 	if title_lbl == null:
 		return
-	title_lbl.text = GameState.L("🗄️ LEMARI LOGISTIK KAMAR 404", "🗄️ ROOM 404 SUPPLY CABINET")
-	btn_close.text = GameState.L("✖ TUTUP PINTU LEMARI", "✖ CLOSE CABINET DOORS")
+	var ch_s: int = GameState.current_chapter
+	var home_up := GameState.get_home_name().to_upper()
+	if ch_s == 4:
+		title_lbl.text = GameState.L("🎒 TAS EKSPEDISI & PETI ATAP", "🎒 ROOFTOP EXPEDITION PACK & CRATE")
+		btn_close.text = GameState.L("✖ TUTUP TAS & PETI SUPLAI", "✖ CLOSE PACK & SUPPLY CRATE")
+	elif ch_s == 2:
+		title_lbl.text = GameState.L("🗄️ LOKER LOGISTIK %s", "🗄️ %s SUPPLY LOCKER") % home_up
+		btn_close.text = GameState.L("✖ TUTUP PINTU LOKER", "✖ CLOSE LOCKER DOORS")
+	elif ch_s == 3:
+		title_lbl.text = GameState.L("⚙️ RAK BAJA LOGISTIK %s", "⚙️ %s STEEL SUPPLY RACK") % home_up
+		btn_close.text = GameState.L("✖ TUTUP RAK PENYIMPANAN", "✖ CLOSE SUPPLY RACK")
+	elif ch_s == 5:
+		title_lbl.text = GameState.L("📦 KONTAINER LOGISTIK %s", "📦 %s BIO-SUPPLY CONTAINER") % home_up
+		btn_close.text = GameState.L("✖ SEGEL KONTAINER LOGISTIK", "✖ SEAL SUPPLY CONTAINER")
+	else:
+		title_lbl.text = GameState.L("🗄️ LEMARI LOGISTIK KAMAR 404", "🗄️ ROOM 404 SUPPLY CABINET")
+		btn_close.text = GameState.L("✖ TUTUP PINTU LEMARI", "✖ CLOSE CABINET DOORS")
 
 	var hun_txt: String = GameState.L("Lapar!", "Hungry!") if GameState.is_hungry else (GameState.L("Kenyang", "Full") if GameState.hunger >= 75 else GameState.L("Cukup", "Okay"))
 	var thi_txt: String = GameState.L("Haus!", "Thirsty!") if GameState.is_thirsty else (GameState.L("Segar", "Hydrated") if GameState.thirst >= 75 else GameState.L("Cukup", "Okay"))
@@ -247,7 +262,8 @@ func refresh_labels() -> void:
 	if active_tab == "food":
 		var f_cnt: int = int(GameState.inventory.get("food", 0))
 		var half_note: String = GameState.L(" (+1/2 Kaleng Terbuka)", " (+1/2 Open Can)") if GameState.half_soup_open else ""
-		stage_title_lbl.text = GameState.L("🍲 RAK SUP KALENG (Stok: x%d%s)", "🍲 CANNED SOUP RACK (Stock: x%d%s)") % [f_cnt, half_note]
+		var food_title := GameState.L("🍲 BEKAL SUP DI TAS ATAP (Stok: x%d%s)", "🍲 PACK SOUP RATIONS (Stock: x%d%s)") if ch_s == 4 else GameState.L("🍲 RAK SUP KALENG (Stok: x%d%s)", "🍲 CANNED SOUP RACK (Stock: x%d%s)")
+		stage_title_lbl.text = food_title % [f_cnt, half_note]
 		var can_eat: bool = (f_cnt > 0 or GameState.half_soup_open) and not (GameState.hunger >= 94 and not GameState.is_hungry)
 		can_slider.editable = can_eat and (can_opened_anim <= 0.0)
 		if GameState.half_soup_open:
@@ -266,7 +282,8 @@ func refresh_labels() -> void:
 
 	elif active_tab == "water":
 		var w_cnt: int = int(GameState.inventory.get("water", 0))
-		stage_title_lbl.text = GameState.L("💧 RAK AIR BERSIH (Stok: x%d)", "💧 CLEAN WATER RACK (Stock: x%d)") % w_cnt
+		var water_title := GameState.L("💧 BOTOL AIR DI TAS ATAP (Stok: x%d)", "💧 PACK WATER BOTTLES (Stock: x%d)") if ch_s == 4 else GameState.L("💧 RAK AIR BERSIH (Stok: x%d)", "💧 CLEAN WATER RACK (Stock: x%d)")
+		stage_title_lbl.text = water_title % w_cnt
 		var can_drink: bool = (w_cnt > 0) and not (GameState.thirst >= 94 and not GameState.is_thirsty)
 		btn_hold_drink.disabled = not can_drink
 		btn_hold_drink.text = GameState.L("💧 TAHAN UNTUK MENEGUK — LEPAS DI ZONA HIJAU!", "💧 HOLD TO DRINK — RELEASE IN GREEN ZONE!")
@@ -279,10 +296,10 @@ func refresh_labels() -> void:
 
 	elif active_tab == "medkit":
 		var m_cnt: int = int(GameState.inventory.get("medkit", 0))
-		stage_title_lbl.text = GameState.L("➕ KOTAK P3K DARURAT (Stok: x%d)", "➕ FIRST-AID MEDKIT (Stock: x%d)") % m_cnt
+		stage_title_lbl.text = (GameState.L("➕ P3K DI PETI AIRDROP (Stok: x%d)", "➕ AIRDROP CRATE MEDKITS (Stock: x%d)") if ch_s == 4 else GameState.L("➕ KOTAK P3K DARURAT (Stok: x%d)", "➕ FIRST-AID MEDKIT (Stock: x%d)")) % m_cnt
 		var can_heal: bool = (m_cnt > 0) and (GameState.is_injured or GameState.health < 92)
 		if m_cnt <= 0:
-			stage_desc_lbl.text = GameState.L("Kotak P3K kosong! Cari persediaan medis di Kamar 401, 403, atau Pos 405.", "Out of First-Aid Kits! Search Rooms 401, 403, or Post 405 for medical supplies.")
+			stage_desc_lbl.text = GameState.L("Kotak P3K kosong! Cari persediaan medis di %s, %s, atau %s.", "Out of First-Aid Kits! Search %s, %s, or %s for medical supplies.") % [GameState.get_slot_code("401"), GameState.get_slot_code("403"), GameState.get_slot_code("405")]
 		elif not can_heal:
 			stage_desc_lbl.text = GameState.L("Kondisi fisikmu sehat (%d%% HP, tidak terluka). Simpan P3K untuk keadaan darurat!", "You are in good shape (%d%% HP, uninjured). Save the Medkit for emergencies!") % GameState.health
 		else:
@@ -293,7 +310,7 @@ func refresh_labels() -> void:
 		var c_cnt: int = int(GameState.inventory.get("power_cell", 0))
 		stage_title_lbl.text = GameState.L("🧪 RACUN HAMA (x%d) & 🔋 BATERAI (x%d)", "🧪 PEST POISON (x%d) & 🔋 CELLS (x%d)") % [p_cnt, c_cnt]
 		if GameState.has_unresolved_room_event():
-			stage_desc_lbl.text = GameState.L("⚠️ Ada gangguan aktif di Kamar 404! Buka Buku Catatan Tab 3 untuk memakai Racun Hama / Perkakas.", "⚠️ Active hazard in Room 404! Open Notebook Tab 3 to deploy Rat Poison or Toolkits.")
+			stage_desc_lbl.text = GameState.L("⚠️ Ada gangguan aktif di %s! Buka Buku Catatan Tab 3 untuk memakai Racun Hama / Perkakas.", "⚠️ Active hazard at %s! Open Notebook Tab 3 to deploy Rat Poison or Toolkits.") % GameState.get_home_name()
 			btn_misc_action.disabled = false
 			btn_misc_action.text = GameState.L("📖 BUKA EVENT KAMAR (TAB 3) SEKARANG", "📖 OPEN ROOM EVENT (TAB 3) NOW")
 		elif c_cnt > 0 and GameState.console_battery < 100:
@@ -429,11 +446,24 @@ func _draw() -> void:
 	draw_rect(CARD_RECT, Color(0.10, 0.08, 0.07, 0.98), true)
 	draw_rect(CARD_RECT, Color(0.62, 0.42, 0.20, 0.95), false, 3.0)
 
-	# 1. Visual Lemari Kayu 3 Tingkat di Kiri
-	draw_rect(CAB_RECT, Color(0.18, 0.12, 0.08, 1.0), true)
-	draw_rect(CAB_RECT, Color(0.46, 0.30, 0.16, 1.0), false, 4.0)
-	for sy in [CAB_RECT.position.y + 154.0, CAB_RECT.position.y + 304.0]:
-		draw_rect(Rect2(CAB_RECT.position.x + 4.0, sy, CAB_RECT.size.x - 8.0, 12.0), Color(0.38, 0.24, 0.12, 1.0), true)
+	# 1. Visual Wadah Penyimpanan Sesuai Tema Chapter (Tas & Peti di Atap, Loker di Lobi, Rak di Basement, Kontainer di Karantina!)
+	var ch: int = clampi(GameState.current_chapter, 1, 5)
+	var cab_fills: Array[Color] = [Color(0.18, 0.12, 0.08), Color(0.18, 0.12, 0.08), Color(0.15, 0.19, 0.25), Color(0.14, 0.20, 0.16), Color(0.16, 0.21, 0.15), Color(0.19, 0.16, 0.18)]
+	var cab_rims: Array[Color] = [Color(0.46, 0.30, 0.16), Color(0.46, 0.30, 0.16), Color(0.32, 0.42, 0.54), Color(0.28, 0.46, 0.32), Color(0.34, 0.42, 0.26), Color(0.76, 0.58, 0.18)]
+	if ch == 4:
+		# Tas Ekspedisi Terbuka (atas: Sup & Air) + Peti Airdrop (bawah: P3K & Utilitas)
+		var pack_r := Rect2(CAB_RECT.position.x, CAB_RECT.position.y, CAB_RECT.size.x, 304.0)
+		var crate_r := Rect2(CAB_RECT.position.x, CAB_RECT.position.y + 312.0, CAB_RECT.size.x, CAB_RECT.size.y - 312.0)
+		draw_rect(pack_r, Color(0.20, 0.26, 0.18, 1.0), true)
+		draw_rect(pack_r, Color(0.10, 0.14, 0.09, 1.0), false, 4.0)
+		draw_rect(Rect2(pack_r.position.x + 8.0, pack_r.position.y + 150.0, pack_r.size.x - 16.0, 10.0), Color(0.12, 0.15, 0.11, 1.0), true)
+		draw_rect(crate_r, Color(0.28, 0.22, 0.15, 1.0), true)
+		draw_rect(crate_r, Color(0.12, 0.09, 0.07, 1.0), false, 4.0)
+	else:
+		draw_rect(CAB_RECT, cab_fills[ch], true)
+		draw_rect(CAB_RECT, cab_rims[ch], false, 4.0)
+		for sy in [CAB_RECT.position.y + 154.0, CAB_RECT.position.y + 304.0]:
+			draw_rect(Rect2(CAB_RECT.position.x + 4.0, sy, CAB_RECT.size.x - 8.0, 12.0), cab_rims[ch].darkened(0.22), true)
 
 	# Sorot Rak Aktif
 	var hl_rect := Rect2(CAB_RECT.position.x + 8.0, CAB_RECT.position.y + 8.0, CAB_RECT.size.x - 16.0, 144.0)
@@ -487,11 +517,16 @@ func _draw() -> void:
 		draw_rect(Rect2(px, py, 34.0, 54.0), Color(0.22, 0.62, 0.28, 1.0), true)
 		draw_rect(Rect2(px + 5.0, py + 16.0, 24.0, 20.0), Color(0.96, 0.84, 0.24, 1.0), true)
 
-	# Animasi Daun Pintu Lemari Kayu Mengayun Terbuka di Sisi Kiri & Kanan
+	# Animasi Pembukaan Penutup Penyimpanan (Resleting/Penutup di Ch.4, Pintu Geser di Ch.3/5, Pintu Engsel di Ch.1/2)
 	if door_open_p < 0.99:
-		var shut_w: float = (CAB_RECT.size.x * 0.5) * (1.0 - door_open_p)
-		draw_rect(Rect2(CAB_RECT.position.x, CAB_RECT.position.y, shut_w, CAB_RECT.size.y), Color(0.32, 0.20, 0.11, 0.98), true)
-		draw_rect(Rect2(CAB_RECT.end.x - shut_w, CAB_RECT.position.y, shut_w, CAB_RECT.size.y), Color(0.32, 0.20, 0.11, 0.98), true)
+		if ch == 4:
+			var flap_h: float = CAB_RECT.size.y * (1.0 - door_open_p)
+			draw_rect(Rect2(CAB_RECT.position.x, CAB_RECT.position.y, CAB_RECT.size.x, flap_h), Color(0.24, 0.32, 0.20, 0.98), true)
+		else:
+			var shut_w: float = (CAB_RECT.size.x * 0.5) * (1.0 - door_open_p)
+			var shut_col := Color(0.32, 0.20, 0.11, 0.98) if ch == 1 else (Color(0.22, 0.26, 0.34, 0.98) if ch == 2 else (Color(0.18, 0.24, 0.19, 0.98) if ch == 3 else Color(0.24, 0.25, 0.22, 0.98)))
+			draw_rect(Rect2(CAB_RECT.position.x, CAB_RECT.position.y, shut_w, CAB_RECT.size.y), shut_col, true)
+			draw_rect(Rect2(CAB_RECT.end.x - shut_w, CAB_RECT.position.y, shut_w, CAB_RECT.size.y), shut_col, true)
 
 	# 2. Panggung Interaksi Konsumsi Kanan
 	draw_rect(STAGE_RECT, Color(0.14, 0.12, 0.11, 1.0), true)

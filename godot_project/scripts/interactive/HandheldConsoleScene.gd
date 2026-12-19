@@ -27,10 +27,25 @@ var btn_act_fire: Button = null
 var btn_act_reload: Button = null
 
 var menu_box: Control = null
-var btn_cart_sky: Button = null
-var btn_cart_zombie: Button = null
-var btn_cart_dodge: Button = null
+var menu_cart_btns: Array[Button] = []
+var btn_page_prev: Button = null
+var btn_page_next: Button = null
+var page_lbl: Label = null
 var menu_hint_lbl: Label = null
+var menu_page: int = 0
+
+const CARTRIDGE_CATALOG: Array[Dictionary] = [
+	{"id": "sky_raid", "icon": "✈️", "title": "SKY RAID 404", "desc_id": "Tembak Pesawat & Bos Udara (WASD/Mouse + Spasi)", "desc_en": "Jet Shoot-'Em-Up & Boss (WASD/Mouse + Space)", "bg": Color(0.08, 0.22, 0.34, 0.95), "border": Color(0.38, 0.85, 1.0, 0.95)},
+	{"id": "zombie_hunt", "icon": "🧟", "title": "ZOMBIE HUNT", "desc_id": "Tembak Crosshair & Headshot (Mouse + Klik / R)", "desc_en": "Crosshair Gallery Shooter (Mouse + Click / R)", "bg": Color(0.26, 0.11, 0.12, 0.95), "border": Color(0.98, 0.45, 0.42, 0.95)},
+	{"id": "dodge_404", "icon": "🏃", "title": "404 DODGE DX", "desc_id": "Lari Hindar Barikade 3 Jalur (W/S atau ▲/▼)", "desc_en": "3-Lane Survival Runner (W/S or ▲/▼)", "bg": Color(0.10, 0.26, 0.16, 0.95), "border": Color(0.42, 0.95, 0.60, 0.95)},
+	{"id": "brick_break", "icon": "🧱", "title": "BRICK 404", "desc_id": "Pantul Bola & Hancurkan Bata (A/D atau Mouse)", "desc_en": "Neon Paddle Brick-Breaker (A/D or Mouse)", "bg": Color(0.24, 0.18, 0.08, 0.95), "border": Color(0.98, 0.78, 0.30, 0.95)},
+	{"id": "snake_404", "icon": "🐍", "title": "SNAKE 404", "desc_id": "Ular Klasik Makan Apel (WASD / Panah)", "desc_en": "Classic Grid Apple Snake (WASD / Arrows)", "bg": Color(0.10, 0.24, 0.12, 0.95), "border": Color(0.48, 0.96, 0.44, 0.95)},
+	{"id": "meteor_dash", "icon": "☄️", "title": "METEOR SHIELD", "desc_id": "Meriam Tembak Meteor Jatuh (A/D + Spasi/Klik)", "desc_en": "Turret Blaster vs Meteors (A/D + Space/Click)", "bg": Color(0.22, 0.12, 0.28, 0.95), "border": Color(0.78, 0.52, 1.0, 0.95)},
+	{"id": "whack_rat", "icon": "🐀", "title": "RAT WHACK 404", "desc_id": "Gebuk Tikus Got Muncul di Lubang (Klik / Spasi)", "desc_en": "Reflex Whack-a-Rat Holes (Click / Space)", "bg": Color(0.24, 0.16, 0.12, 0.95), "border": Color(0.94, 0.66, 0.38, 0.95)},
+	{"id": "flappy_404", "icon": "🦇", "title": "NIGHT BAT 404", "desc_id": "Terbang Lewati Celah Pipa (Spasi / Klik)", "desc_en": "Flappy Pipe Survival (Space / Click)", "bg": Color(0.12, 0.16, 0.30, 0.95), "border": Color(0.52, 0.78, 1.0, 0.95)},
+	{"id": "catch_drop", "icon": "📦", "title": "SUPPLY CATCH", "desc_id": "Tangkap Sup & Hindari Bom (A/D atau Mouse)", "desc_en": "Catch Supplies & Dodge Bombs (A/D or Mouse)", "bg": Color(0.12, 0.24, 0.24, 0.95), "border": Color(0.36, 0.92, 0.86, 0.95)},
+	{"id": "pong_404", "icon": "🏓", "title": "CYBER PONG", "desc_id": "Duel Tenis Meja Retro vs CPU (W/S atau Mouse)", "desc_en": "Retro 1v1 Pong vs CPU AI (W/S or Mouse)", "bg": Color(0.18, 0.14, 0.28, 0.95), "border": Color(0.96, 0.48, 0.82, 0.95)}
+]
 
 var result_box: Control = null
 var result_title_lbl: Label = null
@@ -79,6 +94,40 @@ var dodge_lane: int = 1
 var dodge_hazards: Array[Dictionary] = []
 var dodge_spawn_cd: float = 0.0
 var dodge_combo: int = 0
+
+# --- State 7 Game Tambahan ---
+var paddle_x: float = 290.0
+var ball_pos: Vector2 = Vector2(290.0, 240.0)
+var ball_vel: Vector2 = Vector2(180.0, -210.0)
+var bricks: Array[Dictionary] = []
+
+var snake_body: Array[Vector2i] = []
+var snake_dir: Vector2i = Vector2i(1, 0)
+var snake_food: Vector2i = Vector2i(12, 5)
+var snake_step_t: float = 0.0
+
+var turret_x: float = 290.0
+var meteors: Array[Dictionary] = []
+var meteor_spawn_cd: float = 0.0
+
+var rat_holes: Array[Dictionary] = []
+var rat_spawn_cd: float = 0.0
+var rat_cursor_idx: int = 0
+
+var bat_y: float = 180.0
+var bat_vy: float = 0.0
+var bat_invuln_t: float = 0.0
+var flappy_pipes: Array[Dictionary] = []
+var flappy_spawn_cd: float = 0.0
+
+var catch_x: float = 290.0
+var drops: Array[Dictionary] = []
+var drop_spawn_cd: float = 0.0
+
+var pong_py: float = 180.0
+var pong_ai_y: float = 180.0
+var pong_ball: Vector2 = Vector2(290.0, 180.0)
+var pong_vel: Vector2 = Vector2(240.0, 135.0)
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -176,32 +225,45 @@ func _build_ui() -> void:
 	btn_power_off.pressed.connect(_on_power_off_pressed)
 	add_child(btn_power_off)
 
-	# Menu Pilihan 3 Kaset di Dalam Layar LCD (clip_contents = true agar 0% bocor keluar layar LCD!)
+	# Menu Pilihan 10 Kaset (2 Halaman x 5 Kaset) di Dalam Layar LCD
 	menu_box = Control.new()
 	menu_box.position = LCD_RECT.position
 	menu_box.size = LCD_RECT.size
 	menu_box.clip_contents = true
 	add_child(menu_box)
 
-	btn_cart_sky = _make_cart_btn(Rect2(20.0, 54.0, 540.0, 72.0), Color(0.08, 0.22, 0.34, 0.95), Color(0.38, 0.85, 1.0, 0.95))
-	btn_cart_sky.pressed.connect(func(): _launch_cartridge("sky_raid"))
-	menu_box.add_child(btn_cart_sky)
+	menu_cart_btns.clear()
+	for slot_i in range(5):
+		var cb := _make_cart_btn(Rect2(18.0, 44.0 + float(slot_i) * 48.0, 544.0, 44.0), Color(0.10, 0.22, 0.30, 0.95), Color(0.45, 0.85, 1.0, 0.95))
+		var cap_i: int = slot_i
+		cb.pressed.connect(func(): _on_cart_slot_pressed(cap_i))
+		menu_box.add_child(cb)
+		menu_cart_btns.append(cb)
 
-	btn_cart_zombie = _make_cart_btn(Rect2(20.0, 134.0, 540.0, 72.0), Color(0.26, 0.11, 0.12, 0.95), Color(0.98, 0.45, 0.42, 0.95))
-	btn_cart_zombie.pressed.connect(func(): _launch_cartridge("zombie_hunt"))
-	menu_box.add_child(btn_cart_zombie)
+	btn_page_prev = _make_cart_btn(Rect2(18.0, 288.0, 130.0, 30.0), Color(0.14, 0.18, 0.24, 0.95), Color(0.55, 0.72, 0.92, 0.9))
+	btn_page_prev.pressed.connect(func(): _switch_menu_page(-1))
+	menu_box.add_child(btn_page_prev)
 
-	btn_cart_dodge = _make_cart_btn(Rect2(20.0, 214.0, 540.0, 72.0), Color(0.10, 0.26, 0.16, 0.95), Color(0.42, 0.95, 0.60, 0.95))
-	btn_cart_dodge.pressed.connect(func(): _launch_cartridge("dodge_404"))
-	menu_box.add_child(btn_cart_dodge)
+	page_lbl = Label.new()
+	page_lbl.position = Vector2(154.0, 288.0)
+	page_lbl.size = Vector2(272.0, 30.0)
+	page_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	page_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	page_lbl.add_theme_font_size_override("font_size", 13)
+	page_lbl.add_theme_color_override("font_color", Color(0.96, 0.88, 0.42, 1.0))
+	menu_box.add_child(page_lbl)
+
+	btn_page_next = _make_cart_btn(Rect2(432.0, 288.0, 130.0, 30.0), Color(0.14, 0.18, 0.24, 0.95), Color(0.55, 0.72, 0.92, 0.9))
+	btn_page_next.pressed.connect(func(): _switch_menu_page(1))
+	menu_box.add_child(btn_page_next)
 
 	menu_hint_lbl = Label.new()
-	menu_hint_lbl.position = Vector2(20.0, 294.0)
-	menu_hint_lbl.size = Vector2(540.0, 52.0)
+	menu_hint_lbl.position = Vector2(16.0, 322.0)
+	menu_hint_lbl.size = Vector2(548.0, 30.0)
 	menu_hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	menu_hint_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	menu_hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	menu_hint_lbl.add_theme_font_size_override("font_size", 13)
+	menu_hint_lbl.clip_text = true
+	menu_hint_lbl.add_theme_font_size_override("font_size", 12)
 	menu_hint_lbl.add_theme_color_override("font_color", Color(0.75, 0.96, 0.80, 0.95))
 	menu_box.add_child(menu_hint_lbl)
 
@@ -281,7 +343,7 @@ func refresh_labels() -> void:
 		return
 	btn_act_fire.text = GameState.L("🔴 TEMBAK [SPASI]", "🔴 FIRE [SPACE]")
 	btn_act_reload.text = GameState.L("🔵 RELOAD [R]", "🔵 RELOAD [R]")
-	btn_crank.text = GameState.L("⚡ ENGKOL DINAMO (+8% BAT)", "⚡ CRANK DYNAMO (+8% BAT)")
+	btn_crank.text = GameState.L("⚡ ENGKOL DINAMO (+8% • BLACKOUT)", "⚡ CRANK DYNAMO (+8% • BLACKOUT)") if GameState.current_chapter == 2 else GameState.L("⚡ ENGKOL DINAMO (+8% BAT)", "⚡ CRANK DYNAMO (+8% BAT)")
 	var cells: int = int(GameState.inventory.get("power_cell", 0))
 	btn_cell.disabled = (cells <= 0 or GameState.console_battery >= 100)
 	btn_cell.text = GameState.L("🔋 SEL BATERAI (+45%%) [x%d]", "🔋 POWER CELL (+45%%) [x%d]") % cells
@@ -290,28 +352,46 @@ func refresh_labels() -> void:
 	btn_replay.text = GameState.L("🔄 MAIN LAGI", "🔄 PLAY AGAIN")
 	btn_back_carts.text = GameState.L("📼 GANTI GAME", "📼 SWITCH GAME")
 
-	var hi_sky: int = int(GameState.console_high_scores.get("sky_raid", 0))
-	var hi_zom: int = int(GameState.console_high_scores.get("zombie_hunt", 0))
-	var hi_dod: int = int(GameState.console_high_scores.get("dodge_404", 0))
+	var base_idx: int = menu_page * 5
+	for slot_i in range(menu_cart_btns.size()):
+		var cat_idx: int = base_idx + slot_i
+		var cb: Button = menu_cart_btns[slot_i]
+		if cat_idx >= CARTRIDGE_CATALOG.size():
+			cb.visible = false
+			continue
+		cb.visible = true
+		var entry: Dictionary = CARTRIDGE_CATALOG[cat_idx]
+		var gid: String = str(entry["id"])
+		var hi_sc: int = int(GameState.console_high_scores.get(gid, 0))
+		var desc_txt: String = str(entry["desc_id"] if GameState.language == "id" else entry["desc_en"])
+		cb.text = "%s [%d/10] %s (%s: %d)\n%s" % [
+			str(entry["icon"]),
+			cat_idx + 1,
+			str(entry["title"]),
+			GameState.L("Rekor", "Best"),
+			hi_sc,
+			desc_txt
+		]
+		var bg_c: Color = entry["bg"]
+		var bd_c: Color = entry["border"]
+		cb.add_theme_stylebox_override("normal", _make_style(bg_c, bd_c, 6))
+		cb.add_theme_stylebox_override("hover", _make_style(bg_c.lightened(0.14), bd_c.lightened(0.18), 6))
+		cb.size = Vector2(544.0, 44.0)
 
-	btn_cart_sky.text = GameState.L(
-		"✈️  [KASET 1] SKY RAID 404 — Tembak Pesawat & Bos Udara   (Rekor: %d)\nGerak: WASD/Panah/Mouse  •  Laser Otomatis + Rudal [SPASI]",
-		"✈️  [CART 1] SKY RAID 404 — Fighter Jet Shoot-'Em-Up   (Best: %d)\nMove: WASD/Arrows/Mouse  •  Auto-Laser + Missile Burst [SPACE]"
-	) % hi_sky
-	btn_cart_zombie.text = GameState.L(
-		"🧟  [KASET 2] ZOMBIE HUNT — Tembak Crosshair & Headshot   (Rekor: %d)\nBidik: Kursor Mouse + Klik Kiri Tembak  •  Isi Peluru: [R] / Klik Kanan",
-		"🧟  [CART 2] ZOMBIE HUNT — Crosshair Gallery Shooter   (Best: %d)\nAim: Mouse Cursor + Left-Click Shoot  •  Reload 6-Mag: [R] / Right-Click"
-	) % hi_zom
-	btn_cart_dodge.text = GameState.L(
-		"🏃  [KASET 3] 404 DODGE DX — Lari Hindar Barikade 3 Jalur   (Rekor: %d)\nPindah Jalur: [W/S] atau Panah [▲/▼]  •  Kumpulkan ⭐ Combo!",
-		"🏃  [CART 3] 404 DODGE DX — 3-Lane Survival Runner   (Best: %d)\nSwitch Lane: [W/S] or [▲/▼] Arrows  •  Collect ⭐ Combos!"
-	) % hi_dod
+	if btn_page_prev != null:
+		btn_page_prev.text = GameState.L("◀ HAL %d", "◀ PAGE %d") % (2 if menu_page == 0 else 1)
+		btn_page_prev.size = Vector2(130.0, 30.0)
+	if btn_page_next != null:
+		btn_page_next.text = GameState.L("HAL %d ▶", "PAGE %d ▶") % (2 if menu_page == 0 else 1)
+		btn_page_next.size = Vector2(130.0, 30.0)
+	if page_lbl != null:
+		page_lbl.text = GameState.L("KOLEKSI 10 KASET — HAL %d/2", "10 CARTRIDGES — PAGE %d/2") % (menu_page + 1)
 
-	var ap_info: String = GameState.L("Sesi pertama hari ini: +20..+40% Waras (1 AP)", "First play today: +20..+40% Sanity (1 AP)") if not GameState.game_played_today else GameState.L("Bonus harian sudah diambil — Bebas main latihan / kejar Rekor (0 AP)!", "Daily bonus claimed — Free-play anytime to beat High Scores (0 AP)!")
+	var ap_info: String = GameState.L("Sesi 1 hari ini: +20..+40% Waras (1 AP)", "1st play today: +20..+40% Sanity (1 AP)") if not GameState.game_played_today else GameState.L("Bebas main kejar Rekor (0 AP)!", "Free-play for High Scores (0 AP)!")
 	if GameState.console_battery < 20:
-		menu_hint_lbl.text = GameState.L("⚠️ BATERAI LEMAH (<20%)! Klik [⚡ ENGKOL DINAMO] di bawah untuk mengisi daya sebelum bermain!", "⚠️ LOW BATTERY (<20%)! Click [⚡ CRANK DYNAMO] below to charge up before playing!")
+		menu_hint_lbl.text = GameState.L("⚠️ BATERAI <20%! Klik [⚡ ENGKOL DINAMO] di bawah dulu!", "⚠️ BATTERY <20%! Click [⚡ CRANK DYNAMO] below first!")
 	else:
-		menu_hint_lbl.text = ap_info + GameState.L("  •  Tiap sesi memakai 24% Baterai.", "  •  Each game uses 24% Battery.")
+		menu_hint_lbl.text = ap_info + GameState.L(" • -24% Baterai/sesi", " • -24% Battery/play")
 
 	btn_act_fire.size = Vector2(146.0, 62.0)
 	btn_act_reload.size = Vector2(146.0, 56.0)
@@ -319,11 +399,18 @@ func refresh_labels() -> void:
 	btn_cell.size = Vector2(246.0, 54.0)
 	btn_menu_back.size = Vector2(174.0, 54.0)
 	btn_power_off.size = Vector2(186.0, 54.0)
-	btn_cart_sky.size = Vector2(540.0, 72.0)
-	btn_cart_zombie.size = Vector2(540.0, 72.0)
-	btn_cart_dodge.size = Vector2(540.0, 72.0)
 	btn_replay.size = Vector2(220.0, 54.0)
 	btn_back_carts.size = Vector2(220.0, 54.0)
+
+func _switch_menu_page(delta_p: int) -> void:
+	menu_page = (menu_page + delta_p + 2) % 2
+	SynthAudio.play(sfx_player, "light_click", GameState.sfx_volume * 0.7)
+	refresh_labels()
+
+func _on_cart_slot_pressed(slot_i: int) -> void:
+	var idx: int = menu_page * 5 + slot_i
+	if idx >= 0 and idx < CARTRIDGE_CATALOG.size():
+		_launch_cartridge(str(CARTRIDGE_CATALOG[idx]["id"]))
 
 func _on_crank_charger_pressed() -> void:
 	charging_flash_t = 0.75
@@ -390,12 +477,59 @@ func _launch_cartridge(game_id: String) -> void:
 		headshot_popup_t = 0.0
 		hunt_zombies.clear()
 		hunt_spawn_cd = 0.25
-	else:
+	elif game_id == "dodge_404":
 		game_time_left = 14.0
 		dodge_lane = 1
 		dodge_combo = 0
 		dodge_hazards.clear()
 		dodge_spawn_cd = 0.30
+	elif game_id == "brick_break":
+		game_time_left = 22.0
+		paddle_x = 290.0
+		ball_pos = Vector2(290.0, 278.0)
+		ball_vel = Vector2(185.0, -215.0)
+		bricks.clear()
+		var row_cols := [Color(0.98, 0.36, 0.36, 1.0), Color(0.98, 0.72, 0.24, 1.0), Color(0.36, 0.92, 0.56, 1.0)]
+		for ry in range(3):
+			for rx in range(8):
+				bricks.append({"rect": Rect2(26.0 + float(rx) * 66.0, 56.0 + float(ry) * 28.0, 60.0, 20.0), "col": row_cols[ry]})
+	elif game_id == "snake_404":
+		game_time_left = 22.0
+		snake_body = [Vector2i(8, 6), Vector2i(7, 6), Vector2i(6, 6)]
+		snake_dir = Vector2i(1, 0)
+		snake_food = Vector2i(14, 6)
+		snake_step_t = 0.0
+	elif game_id == "meteor_dash":
+		game_time_left = 20.0
+		turret_x = 290.0
+		player_bullets.clear()
+		meteors.clear()
+		meteor_spawn_cd = 0.35
+	elif game_id == "whack_rat":
+		game_time_left = 18.0
+		rat_holes.clear()
+		for hi in range(6):
+			rat_holes.append({"up": false, "gold": false, "t": 0.0})
+		rat_spawn_cd = 0.25
+		rat_cursor_idx = 0
+	elif game_id == "flappy_404":
+		game_time_left = 20.0
+		bat_y = 175.0
+		bat_vy = 0.0
+		bat_invuln_t = 0.0
+		flappy_pipes.clear()
+		flappy_spawn_cd = 0.45
+	elif game_id == "catch_drop":
+		game_time_left = 20.0
+		catch_x = 290.0
+		drops.clear()
+		drop_spawn_cd = 0.25
+	elif game_id == "pong_404":
+		game_time_left = 22.0
+		pong_py = 185.0
+		pong_ai_y = 185.0
+		pong_ball = Vector2(290.0, 185.0)
+		pong_vel = Vector2(235.0, 130.0)
 	queue_redraw()
 
 func _finish_cartridge_run() -> void:
@@ -431,6 +565,27 @@ func _on_pad_dir(dir: Vector2) -> void:
 	elif active_game == "zombie_hunt":
 		aim_pos.x = clampf(aim_pos.x + dir.x * 42.0, 24.0, LCD_RECT.size.x - 24.0)
 		aim_pos.y = clampf(aim_pos.y + dir.y * 36.0, 44.0, LCD_RECT.size.y - 24.0)
+	elif active_game == "brick_break":
+		paddle_x = clampf(paddle_x + dir.x * 48.0, 52.0, LCD_RECT.size.x - 52.0)
+	elif active_game == "snake_404":
+		var nd := Vector2i(int(signf(dir.x)), int(signf(dir.y)))
+		if nd != Vector2i.ZERO and nd != -snake_dir:
+			snake_dir = nd
+	elif active_game == "meteor_dash":
+		turret_x = clampf(turret_x + dir.x * 44.0, 26.0, LCD_RECT.size.x - 26.0)
+	elif active_game == "whack_rat":
+		if dir.x > 0.0:
+			rat_cursor_idx = (rat_cursor_idx + 1) % 6
+		elif dir.x < 0.0:
+			rat_cursor_idx = (rat_cursor_idx + 5) % 6
+		elif dir.y != 0.0:
+			rat_cursor_idx = (rat_cursor_idx + 3) % 6
+	elif active_game == "flappy_404" and dir.y < 0.0:
+		_flap_bat()
+	elif active_game == "catch_drop":
+		catch_x = clampf(catch_x + dir.x * 48.0, 36.0, LCD_RECT.size.x - 36.0)
+	elif active_game == "pong_404":
+		pong_py = clampf(pong_py + dir.y * 36.0, 62.0, LCD_RECT.size.y - 36.0)
 
 func _on_btn_fire_pressed() -> void:
 	if screen_state != "playing":
@@ -439,6 +594,12 @@ func _on_btn_fire_pressed() -> void:
 		_fire_sky_missile_burst()
 	elif active_game == "zombie_hunt":
 		_shoot_zombie_hunt_at(aim_pos)
+	elif active_game == "meteor_dash":
+		_fire_meteor_turret()
+	elif active_game == "whack_rat":
+		_whack_rat_hole(rat_cursor_idx)
+	elif active_game == "flappy_404":
+		_flap_bat()
 
 func _on_btn_reload_pressed() -> void:
 	if screen_state == "playing" and active_game == "zombie_hunt" and reload_t <= 0.0 and ammo < MAX_AMMO:
@@ -513,6 +674,14 @@ func _gui_input(event: InputEvent) -> void:
 				aim_pos = Vector2(clampf(lp.x, 18.0, LCD_RECT.size.x - 18.0), clampf(lp.y, 40.0, LCD_RECT.size.y - 18.0))
 			elif active_game == "sky_raid":
 				jet_pos = jet_pos.lerp(Vector2(clampf(lp.x, 26.0, LCD_RECT.size.x - 26.0), clampf(lp.y, 56.0, LCD_RECT.size.y - 26.0)), 0.45)
+			elif active_game == "brick_break":
+				paddle_x = clampf(lp.x, 52.0, LCD_RECT.size.x - 52.0)
+			elif active_game == "meteor_dash":
+				turret_x = clampf(lp.x, 26.0, LCD_RECT.size.x - 26.0)
+			elif active_game == "catch_drop":
+				catch_x = clampf(lp.x, 36.0, LCD_RECT.size.x - 36.0)
+			elif active_game == "pong_404":
+				pong_py = clampf(lp.y, 62.0, LCD_RECT.size.y - 36.0)
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and LCD_RECT.has_point(mb.position):
@@ -525,6 +694,18 @@ func _gui_input(event: InputEvent) -> void:
 					_on_btn_reload_pressed()
 			elif active_game == "sky_raid" and mb.button_index == MOUSE_BUTTON_LEFT:
 				_fire_sky_missile_burst()
+			elif active_game == "meteor_dash" and mb.button_index == MOUSE_BUTTON_LEFT:
+				turret_x = clampf(lp.x, 26.0, LCD_RECT.size.x - 26.0)
+				_fire_meteor_turret()
+			elif active_game == "whack_rat" and mb.button_index == MOUSE_BUTTON_LEFT:
+				for hi in range(6):
+					var hc := _get_rat_hole_center(hi)
+					if lp.distance_to(hc) <= 44.0:
+						rat_cursor_idx = hi
+						_whack_rat_hole(hi)
+						break
+			elif active_game == "flappy_404" and mb.button_index == MOUSE_BUTTON_LEFT:
+				_flap_bat()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
@@ -553,6 +734,28 @@ func _unhandled_input(event: InputEvent) -> void:
 					_on_btn_reload_pressed()
 				elif k.keycode == KEY_SPACE:
 					_shoot_zombie_hunt_at(aim_pos)
+			elif active_game == "snake_404":
+				if k.keycode == KEY_W or k.keycode == KEY_UP:
+					_on_pad_dir(Vector2(0, -1))
+				elif k.keycode == KEY_S or k.keycode == KEY_DOWN:
+					_on_pad_dir(Vector2(0, 1))
+				elif k.keycode == KEY_A or k.keycode == KEY_LEFT:
+					_on_pad_dir(Vector2(-1, 0))
+				elif k.keycode == KEY_D or k.keycode == KEY_RIGHT:
+					_on_pad_dir(Vector2(1, 0))
+			elif active_game == "meteor_dash" and k.keycode == KEY_SPACE:
+				_fire_meteor_turret()
+			elif active_game == "whack_rat":
+				if k.keycode == KEY_SPACE:
+					_whack_rat_hole(rat_cursor_idx)
+				elif k.keycode == KEY_A or k.keycode == KEY_LEFT:
+					_on_pad_dir(Vector2(-1, 0))
+				elif k.keycode == KEY_D or k.keycode == KEY_RIGHT:
+					_on_pad_dir(Vector2(1, 0))
+				elif k.keycode == KEY_W or k.keycode == KEY_UP or k.keycode == KEY_S or k.keycode == KEY_DOWN:
+					_on_pad_dir(Vector2(0, 1))
+			elif active_game == "flappy_404" and (k.keycode == KEY_SPACE or k.keycode == KEY_W or k.keycode == KEY_UP):
+				_flap_bat()
 		get_viewport().set_input_as_handled()
 
 func _process(delta: float) -> void:
@@ -584,12 +787,27 @@ func _process(delta: float) -> void:
 		if float(pt["t"]) <= 0.0:
 			particles.remove_at(i)
 
-	if active_game == "sky_raid":
-		_update_sky_raid(delta)
-	elif active_game == "zombie_hunt":
-		_update_zombie_hunt(delta)
-	else:
-		_update_dodge_404(delta)
+	match active_game:
+		"sky_raid":
+			_update_sky_raid(delta)
+		"zombie_hunt":
+			_update_zombie_hunt(delta)
+		"dodge_404":
+			_update_dodge_404(delta)
+		"brick_break":
+			_update_brick_break(delta)
+		"snake_404":
+			_update_snake_404(delta)
+		"meteor_dash":
+			_update_meteor_dash(delta)
+		"whack_rat":
+			_update_whack_rat(delta)
+		"flappy_404":
+			_update_flappy_404(delta)
+		"catch_drop":
+			_update_catch_drop(delta)
+		_:
+			_update_pong_404(delta)
 
 	if player_hp <= 0 or game_time_left <= 0.0:
 		_finish_cartridge_run()
@@ -851,12 +1069,27 @@ func _draw() -> void:
 		draw_string(fnt, LCD_RECT.position + Vector2(0.0, 36.0), GameState.L("📼 PILIH KASET PERMAINAN", "📼 SELECT GAME CARTRIDGE"), HORIZONTAL_ALIGNMENT_CENTER, LCD_RECT.size.x, 19, Color(0.48, 0.98, 0.68, 1.0))
 
 	elif screen_state == "playing":
-		if active_game == "sky_raid":
-			_draw_sky_raid(fnt)
-		elif active_game == "zombie_hunt":
-			_draw_zombie_hunt(fnt)
-		else:
-			_draw_dodge_404(fnt)
+		match active_game:
+			"sky_raid":
+				_draw_sky_raid(fnt)
+			"zombie_hunt":
+				_draw_zombie_hunt(fnt)
+			"dodge_404":
+				_draw_dodge_404(fnt)
+			"brick_break":
+				_draw_brick_break(fnt)
+			"snake_404":
+				_draw_snake_404(fnt)
+			"meteor_dash":
+				_draw_meteor_dash(fnt)
+			"whack_rat":
+				_draw_whack_rat(fnt)
+			"flappy_404":
+				_draw_flappy_404(fnt)
+			"catch_drop":
+				_draw_catch_drop(fnt)
+			_:
+				_draw_pong_404(fnt)
 
 		for pt in particles:
 			var ppos: Vector2 = LCD_RECT.position + (pt["pos"] as Vector2)
@@ -980,3 +1213,331 @@ func _draw_dodge_404(fnt: Font) -> void:
 			draw_circle(Vector2(hx, hy), 13.0, Color(1.0, 0.88, 0.26, 1.0))
 		else:
 			draw_rect(Rect2(hx - 15.0, hy - 15.0, 30.0, 30.0), Color(0.95, 0.26, 0.24, 1.0), true)
+
+# ==============================================================================
+# KASET 4: BRICK 404
+# ==============================================================================
+func _update_brick_break(delta: float) -> void:
+	var mv: float = 0.0
+	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+		mv -= 1.0
+	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+		mv += 1.0
+	paddle_x = clampf(paddle_x + mv * 340.0 * delta, 52.0, LCD_RECT.size.x - 52.0)
+
+	ball_pos += ball_vel * delta
+	if ball_pos.x <= 8.0 or ball_pos.x >= LCD_RECT.size.x - 8.0:
+		ball_vel.x = -ball_vel.x
+		ball_pos.x = clampf(ball_pos.x, 9.0, LCD_RECT.size.x - 9.0)
+	if ball_pos.y <= 38.0:
+		ball_vel.y = absf(ball_vel.y)
+		ball_pos.y = 39.0
+	if ball_pos.y >= 316.0 and ball_pos.y <= 334.0 and absf(ball_pos.x - paddle_x) <= 56.0 and ball_vel.y > 0.0:
+		ball_vel.y = -absf(ball_vel.y)
+		ball_vel.x = clampf((ball_pos.x - paddle_x) * 4.5, -260.0, 260.0)
+		SynthAudio.play(sfx_player, "light_click", GameState.sfx_volume * 0.65)
+	elif ball_pos.y > LCD_RECT.size.y:
+		player_hp -= 1
+		hit_flash_t = 0.55
+		SynthAudio.play(sfx_player, "hammer_miss", GameState.sfx_volume * 0.8)
+		ball_pos = Vector2(paddle_x, 280.0)
+		ball_vel = Vector2(180.0, -215.0)
+
+	for i in range(bricks.size() - 1, -1, -1):
+		var br: Rect2 = bricks[i]["rect"]
+		if br.grow(6.0).has_point(ball_pos):
+			score += 15
+			ball_vel.y = -ball_vel.y
+			_spawn_lcd_sparks(ball_pos, bricks[i]["col"] as Color, 6)
+			SynthAudio.play(sfx_player, "snap_part", GameState.sfx_volume * 0.65)
+			bricks.remove_at(i)
+			break
+
+	if bricks.is_empty():
+		score += 100
+		var row_cols := [Color(0.98, 0.36, 0.36, 1.0), Color(0.98, 0.72, 0.24, 1.0), Color(0.36, 0.92, 0.56, 1.0)]
+		for ry in range(3):
+			for rx in range(8):
+				bricks.append({"rect": Rect2(26.0 + float(rx) * 66.0, 56.0 + float(ry) * 28.0, 60.0, 20.0), "col": row_cols[ry]})
+
+func _draw_brick_break(_fnt: Font) -> void:
+	var ox: Vector2 = LCD_RECT.position
+	for b in bricks:
+		var br: Rect2 = b["rect"]
+		draw_rect(Rect2(ox + br.position, br.size), b["col"] as Color, true)
+	draw_rect(Rect2(ox + Vector2(paddle_x - 48.0, 322.0), Vector2(96.0, 12.0)), Color(0.42, 0.95, 0.82, 1.0), true)
+	draw_circle(ox + ball_pos, 7.0, Color(1.0, 0.94, 0.42, 1.0))
+
+# ==============================================================================
+# KASET 5: SNAKE 404
+# ==============================================================================
+func _update_snake_404(delta: float) -> void:
+	snake_step_t += delta
+	if snake_step_t < 0.14:
+		return
+	snake_step_t = 0.0
+	var head: Vector2i = snake_body[0] + snake_dir
+	if head.x < 0 or head.x >= 22 or head.y < 0 or head.y >= 12 or (head in snake_body):
+		player_hp -= 1
+		hit_flash_t = 0.55
+		SynthAudio.play(sfx_player, "hammer_miss", GameState.sfx_volume * 0.8)
+		snake_body = [Vector2i(8, 6), Vector2i(7, 6), Vector2i(6, 6)]
+		snake_dir = Vector2i(1, 0)
+		return
+	snake_body.insert(0, head)
+	if head == snake_food:
+		score += 25
+		SynthAudio.play(sfx_player, "powerup_8bit", GameState.sfx_volume * 0.65)
+		snake_food = Vector2i(randi_range(1, 20), randi_range(1, 10))
+	else:
+		snake_body.pop_back()
+
+func _draw_snake_404(_fnt: Font) -> void:
+	var ox: Vector2 = LCD_RECT.position + Vector2(18.0, 42.0)
+	var cw: float = 24.0
+	draw_rect(Rect2(ox, Vector2(22.0 * cw, 12.0 * cw)), Color(0.06, 0.14, 0.08, 1.0), true)
+	draw_circle(ox + Vector2(float(snake_food.x) + 0.5, float(snake_food.y) + 0.5) * cw, 8.5, Color(1.0, 0.30, 0.28, 1.0))
+	for si in range(snake_body.size()):
+		var seg: Vector2i = snake_body[si]
+		var col := Color(0.45, 0.98, 0.55, 1.0) if si == 0 else Color(0.24, 0.78, 0.38, 1.0)
+		draw_rect(Rect2(ox + Vector2(seg.x, seg.y) * cw + Vector2(2, 2), Vector2(cw - 4, cw - 4)), col, true)
+
+# ==============================================================================
+# KASET 6: METEOR SHIELD
+# ==============================================================================
+func _fire_meteor_turret() -> void:
+	player_bullets.append({"pos": Vector2(turret_x, 312.0), "vel": Vector2(0.0, -420.0)})
+	SynthAudio.play(sfx_player, "laser_pew", GameState.sfx_volume * 0.45)
+
+func _update_meteor_dash(delta: float) -> void:
+	var mv: float = 0.0
+	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+		mv -= 1.0
+	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+		mv += 1.0
+	turret_x = clampf(turret_x + mv * 310.0 * delta, 26.0, LCD_RECT.size.x - 26.0)
+
+	meteor_spawn_cd -= delta
+	if meteor_spawn_cd <= 0.0:
+		meteor_spawn_cd = randf_range(0.48, 0.85)
+		meteors.append({"pos": Vector2(randf_range(34.0, LCD_RECT.size.x - 34.0), 36.0), "vy": randf_range(95.0, 155.0), "r": randf_range(13.0, 20.0)})
+
+	for i in range(player_bullets.size() - 1, -1, -1):
+		var pb: Dictionary = player_bullets[i]
+		pb["pos"] = (pb["pos"] as Vector2) + (pb["vel"] as Vector2) * delta
+		if (pb["pos"] as Vector2).y < 32.0:
+			player_bullets.remove_at(i)
+			continue
+		var hit: bool = false
+		for j in range(meteors.size() - 1, -1, -1):
+			var mp: Vector2 = meteors[j]["pos"]
+			if (pb["pos"] as Vector2).distance_to(mp) <= float(meteors[j]["r"]) + 8.0:
+				score += 20
+				_spawn_lcd_sparks(mp, Color(0.85, 0.55, 1.0, 1.0), 8)
+				SynthAudio.play(sfx_player, "explosion_8bit", GameState.sfx_volume * 0.55)
+				meteors.remove_at(j)
+				hit = true
+				break
+		if hit:
+			player_bullets.remove_at(i)
+
+	for i in range(meteors.size() - 1, -1, -1):
+		var mp: Vector2 = meteors[i]["pos"]
+		mp.y += float(meteors[i]["vy"]) * delta
+		meteors[i]["pos"] = mp
+		if mp.y >= 334.0:
+			meteors.remove_at(i)
+			player_hp -= 1
+			hit_flash_t = 0.55
+			SynthAudio.play(sfx_player, "hammer_miss", GameState.sfx_volume * 0.8)
+
+func _draw_meteor_dash(_fnt: Font) -> void:
+	var ox: Vector2 = LCD_RECT.position
+	for pb in player_bullets:
+		var bp: Vector2 = ox + (pb["pos"] as Vector2)
+		draw_rect(Rect2(bp.x - 2.5, bp.y - 8.0, 5.0, 14.0), Color(0.82, 0.52, 1.0, 1.0), true)
+	for m in meteors:
+		var mp: Vector2 = ox + (m["pos"] as Vector2)
+		draw_circle(mp, float(m["r"]), Color(0.66, 0.42, 0.34, 1.0))
+		draw_arc(mp, float(m["r"]), 0.0, TAU, 16, Color(1.0, 0.65, 0.32, 0.9), 2.0)
+	var tp: Vector2 = ox + Vector2(turret_x, 328.0)
+	draw_colored_polygon(PackedVector2Array([tp + Vector2(0, -18), tp + Vector2(18, 12), tp + Vector2(-18, 12)]), Color(0.45, 0.92, 1.0, 1.0))
+
+# ==============================================================================
+# KASET 7: RAT WHACK 404
+# ==============================================================================
+func _get_rat_hole_center(hi: int) -> Vector2:
+	var col: int = hi % 3
+	var row: int = hi / 3
+	return Vector2(130.0 + float(col) * 160.0, 138.0 + float(row) * 124.0)
+
+func _whack_rat_hole(hi: int) -> void:
+	if hi < 0 or hi >= rat_holes.size():
+		return
+	var h: Dictionary = rat_holes[hi]
+	if bool(h["up"]):
+		h["up"] = false
+		var pts: int = 40 if bool(h["gold"]) else 20
+		score += pts
+		_spawn_lcd_sparks(_get_rat_hole_center(hi), Color(1.0, 0.88, 0.30, 1.0), 8)
+		SynthAudio.play(sfx_player, "hammer_hit", GameState.sfx_volume * 0.75)
+	else:
+		SynthAudio.play(sfx_player, "hammer_miss", GameState.sfx_volume * 0.45)
+
+func _update_whack_rat(delta: float) -> void:
+	rat_spawn_cd -= delta
+	if rat_spawn_cd <= 0.0:
+		rat_spawn_cd = randf_range(0.38, 0.68)
+		var pick: int = randi() % 6
+		if not bool(rat_holes[pick]["up"]):
+			rat_holes[pick]["up"] = true
+			rat_holes[pick]["gold"] = (randf() < 0.25)
+			rat_holes[pick]["t"] = randf_range(0.95, 1.45)
+	for h in rat_holes:
+		if bool(h["up"]):
+			h["t"] = float(h["t"]) - delta
+			if float(h["t"]) <= 0.0:
+				h["up"] = false
+
+func _draw_whack_rat(_fnt: Font) -> void:
+	var ox: Vector2 = LCD_RECT.position
+	for hi in range(rat_holes.size()):
+		var hc: Vector2 = ox + _get_rat_hole_center(hi)
+		draw_circle(hc, 34.0, Color(0.05, 0.04, 0.04, 1.0))
+		if hi == rat_cursor_idx:
+			draw_arc(hc, 38.0, 0.0, TAU, 24, Color(0.45, 0.96, 0.65, 0.85), 2.5)
+		if bool(rat_holes[hi]["up"]):
+			var col := Color(1.0, 0.84, 0.24, 1.0) if bool(rat_holes[hi]["gold"]) else Color(0.64, 0.56, 0.52, 1.0)
+			draw_circle(hc + Vector2(0.0, -8.0), 20.0, col)
+			draw_circle(hc + Vector2(-7.0, -12.0), 3.0, Color(0.1, 0.1, 0.1, 1.0))
+			draw_circle(hc + Vector2(7.0, -12.0), 3.0, Color(0.1, 0.1, 0.1, 1.0))
+
+# ==============================================================================
+# KASET 8: NIGHT BAT 404
+# ==============================================================================
+func _flap_bat() -> void:
+	bat_vy = -245.0
+	SynthAudio.play(sfx_player, "laser_pew", GameState.sfx_volume * 0.4)
+
+func _update_flappy_404(delta: float) -> void:
+	if bat_invuln_t > 0.0:
+		bat_invuln_t = maxf(0.0, bat_invuln_t - delta)
+	bat_vy += 620.0 * delta
+	bat_y = clampf(bat_y + bat_vy * delta, 42.0, LCD_RECT.size.y - 18.0)
+
+	flappy_spawn_cd -= delta
+	if flappy_spawn_cd <= 0.0:
+		flappy_spawn_cd = 1.45
+		flappy_pipes.append({"x": LCD_RECT.size.x + 24.0, "gap_y": randf_range(115.0, 255.0), "scored": false})
+
+	for i in range(flappy_pipes.size() - 1, -1, -1):
+		var fp: Dictionary = flappy_pipes[i]
+		fp["x"] = float(fp["x"]) - 175.0 * delta
+		var px: float = float(fp["x"])
+		var gy: float = float(fp["gap_y"])
+		if not bool(fp["scored"]) and px < 110.0:
+			fp["scored"] = true
+			score += 20
+			SynthAudio.play(sfx_player, "snap_part", GameState.sfx_volume * 0.6)
+		if bat_invuln_t <= 0.0 and absf(px - 110.0) <= 24.0 and absf(bat_y - gy) > 54.0:
+			player_hp -= 1
+			bat_invuln_t = 0.85
+			hit_flash_t = 0.55
+			SynthAudio.play(sfx_player, "hammer_miss", GameState.sfx_volume * 0.8)
+		if px < -32.0:
+			flappy_pipes.remove_at(i)
+
+func _draw_flappy_404(_fnt: Font) -> void:
+	var ox: Vector2 = LCD_RECT.position
+	for fp in flappy_pipes:
+		var px: float = ox.x + float(fp["x"])
+		var gy: float = ox.y + float(fp["gap_y"])
+		draw_rect(Rect2(px - 18.0, ox.y + 32.0, 36.0, maxf(0.0, gy - 54.0 - (ox.y + 32.0))), Color(0.24, 0.72, 0.42, 1.0), true)
+		draw_rect(Rect2(px - 18.0, gy + 54.0, 36.0, maxf(0.0, ox.y + LCD_RECT.size.y - (gy + 54.0))), Color(0.24, 0.72, 0.42, 1.0), true)
+	var bcol := Color(0.95, 0.86, 0.35, 1.0) if bat_invuln_t <= 0.0 else Color(1.0, 0.45, 0.45, 0.7)
+	draw_circle(ox + Vector2(110.0, bat_y), 13.0, bcol)
+
+# ==============================================================================
+# KASET 9: SUPPLY CATCH
+# ==============================================================================
+func _update_catch_drop(delta: float) -> void:
+	var mv: float = 0.0
+	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+		mv -= 1.0
+	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+		mv += 1.0
+	catch_x = clampf(catch_x + mv * 330.0 * delta, 36.0, LCD_RECT.size.x - 36.0)
+
+	drop_spawn_cd -= delta
+	if drop_spawn_cd <= 0.0:
+		drop_spawn_cd = randf_range(0.38, 0.65)
+		drops.append({"pos": Vector2(randf_range(28.0, LCD_RECT.size.x - 28.0), 36.0), "vy": randf_range(135.0, 215.0), "bomb": (randf() < 0.28)})
+
+	for i in range(drops.size() - 1, -1, -1):
+		var d: Dictionary = drops[i]
+		var dp: Vector2 = (d["pos"] as Vector2) + Vector2(0.0, float(d["vy"]) * delta)
+		d["pos"] = dp
+		if dp.y >= 308.0 and dp.y <= 340.0 and absf(dp.x - catch_x) <= 38.0:
+			if bool(d["bomb"]):
+				player_hp -= 1
+				hit_flash_t = 0.55
+				SynthAudio.play(sfx_player, "explosion_8bit", GameState.sfx_volume * 0.7)
+			else:
+				score += 20
+				_spawn_lcd_sparks(dp, Color(0.38, 0.96, 0.72, 1.0), 6)
+				SynthAudio.play(sfx_player, "snap_part", GameState.sfx_volume * 0.65)
+			drops.remove_at(i)
+		elif dp.y > LCD_RECT.size.y:
+			drops.remove_at(i)
+
+func _draw_catch_drop(_fnt: Font) -> void:
+	var ox: Vector2 = LCD_RECT.position
+	for d in drops:
+		var dp: Vector2 = ox + (d["pos"] as Vector2)
+		if bool(d["bomb"]):
+			draw_circle(dp, 11.0, Color(0.96, 0.26, 0.24, 1.0))
+		else:
+			draw_rect(Rect2(dp.x - 10.0, dp.y - 10.0, 20.0, 20.0), Color(0.35, 0.88, 0.95, 1.0), true)
+	draw_rect(Rect2(ox + Vector2(catch_x - 34.0, 318.0), Vector2(68.0, 16.0)), Color(0.88, 0.68, 0.28, 1.0), true)
+
+# ==============================================================================
+# KASET 10: CYBER PONG
+# ==============================================================================
+func _update_pong_404(delta: float) -> void:
+	var mv: float = 0.0
+	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
+		mv -= 1.0
+	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
+		mv += 1.0
+	pong_py = clampf(pong_py + mv * 280.0 * delta, 62.0, LCD_RECT.size.y - 36.0)
+	pong_ai_y = clampf(lerpf(pong_ai_y, pong_ball.y, clampf(delta * 5.2, 0.0, 1.0)), 62.0, LCD_RECT.size.y - 36.0)
+
+	pong_ball += pong_vel * delta
+	if pong_ball.y <= 38.0 or pong_ball.y >= LCD_RECT.size.y - 10.0:
+		pong_vel.y = -pong_vel.y
+		pong_ball.y = clampf(pong_ball.y, 39.0, LCD_RECT.size.y - 11.0)
+	if pong_ball.x <= 42.0 and pong_vel.x < 0.0 and absf(pong_ball.y - pong_py) <= 36.0:
+		pong_vel.x = absf(pong_vel.x) * 1.04
+		score += 15
+		SynthAudio.play(sfx_player, "light_click", GameState.sfx_volume * 0.7)
+	elif pong_ball.x >= LCD_RECT.size.x - 42.0 and pong_vel.x > 0.0 and absf(pong_ball.y - pong_ai_y) <= 36.0:
+		pong_vel.x = -absf(pong_vel.x)
+		SynthAudio.play(sfx_player, "light_click", GameState.sfx_volume * 0.5)
+	elif pong_ball.x < 10.0:
+		player_hp -= 1
+		hit_flash_t = 0.55
+		SynthAudio.play(sfx_player, "hammer_miss", GameState.sfx_volume * 0.8)
+		pong_ball = Vector2(290.0, 185.0)
+		pong_vel = Vector2(230.0, 130.0)
+	elif pong_ball.x > LCD_RECT.size.x - 10.0:
+		score += 50
+		SynthAudio.play(sfx_player, "powerup_8bit", GameState.sfx_volume * 0.75)
+		pong_ball = Vector2(290.0, 185.0)
+		pong_vel = Vector2(-230.0, -130.0)
+
+func _draw_pong_404(_fnt: Font) -> void:
+	var ox: Vector2 = LCD_RECT.position
+	draw_line(ox + Vector2(290.0, 34.0), ox + Vector2(290.0, LCD_RECT.size.y - 6.0), Color(0.32, 0.45, 0.52, 0.5), 2.0)
+	draw_rect(Rect2(ox + Vector2(24.0, pong_py - 30.0), Vector2(12.0, 60.0)), Color(0.38, 0.96, 0.68, 1.0), true)
+	draw_rect(Rect2(ox + Vector2(LCD_RECT.size.x - 36.0, pong_ai_y - 30.0), Vector2(12.0, 60.0)), Color(0.98, 0.42, 0.62, 1.0), true)
+	draw_circle(ox + pong_ball, 8.0, Color(1.0, 0.94, 0.45, 1.0))

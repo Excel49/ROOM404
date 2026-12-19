@@ -148,15 +148,27 @@ func open_barricade_game() -> void:
 func refresh_labels() -> void:
 	if title_lbl == null:
 		return
-	title_lbl.text = GameState.L("🔨 PERKUAT BARIKADE PINTU 404 (+RAKIT PIPA)", "🔨 REINFORCE DOOR 404 BARRICADE (+REPAIR PIPE)")
+	var hm := GameState.get_home_name()
+	var hc := GameState.get_home_code()
+	if GameState.current_chapter == 4:
+		title_lbl.text = GameState.L("🔨 PENGAMAN TANGGA & TENDA ATAP (+RAKIT PIPA)", "🔨 SECURE ROOF HATCH & TENT (+REPAIR PIPE)")
+	elif GameState.current_chapter >= 2:
+		title_lbl.text = GameState.L("🔨 PERKUAT GERBANG %s (+RAKIT PIPA)", "🔨 REINFORCE %s GATE (+REPAIR PIPE)") % hc
+	else:
+		title_lbl.text = GameState.L("🔨 PERKUAT BARIKADE PINTU 404 (+RAKIT PIPA)", "🔨 REINFORCE DOOR 404 BARRICADE (+REPAIR PIPE)")
 	btn_cancel.text = GameState.L("✖ BATAL", "✖ CANCEL")
+	var is_steel: bool = (GameState.current_chapter >= 3)
 	if phase == "place_plank":
-		sub_lbl.text = GameState.L("Tahap 1: Seret (atau Klik) papan kayu ek dari kiri ke tengah Pintu 404!", "Step 1: Drag (or Click) the oak plank onto the center of Door 404!")
-		rating_lbl.text = GameState.L("🪵 Papan Siap Dipasang...", "🪵 Plank Ready to Mount...")
-		btn_strike.text = GameState.L("🪵 PASANG PAPAN KAYU [SPASI]", "🪵 MOUNT WOODEN PLANK [SPACE]")
+		sub_lbl.text = GameState.L("Tahap 1: Seret (atau Klik) %s dari kiri ke tengah %s!", "Step 1: Drag (or Click) the %s onto the center of %s!") % [GameState.L("pelat penguat baja", "steel brace plate") if is_steel else GameState.L("palang kayu ek", "oak plank"), hm]
+		rating_lbl.text = GameState.L("🔩 Pelat Baja Siap Dipasang...", "🔩 Steel Brace Ready to Mount...") if is_steel else GameState.L("🪵 Papan Siap Dipasang...", "🪵 Plank Ready to Mount...")
+		btn_strike.text = GameState.L("🔩 PASANG PELAT BAJA [SPASI]", "🔩 MOUNT STEEL BRACE [SPACE]") if is_steel else GameState.L("🪵 PASANG PALANG PENGUAT [SPASI]", "🪵 MOUNT REINFORCE BAR [SPACE]")
 	elif phase == "hammering":
-		sub_lbl.text = GameState.L("Tahap 2: Tekan [SPASI] atau Klik [🔨 PUKUL PAKU] tepat saat penanda di ZONA HIJAU! (%d/6)", "Step 2: Press [SPACE] or Click [🔨 HAMMER NAIL] inside the GREEN ZONE! (%d/6)") % [active_nail_idx + 1]
-		btn_strike.text = GameState.L("🔨 PUKUL PAKU! [SPASI]", "🔨 HAMMER NAIL! [SPACE]")
+		if is_steel:
+			sub_lbl.text = GameState.L("Tahap 2: Tekan [SPASI] atau Klik [🔧 KENCANGKAN BAUT] tepat di ZONA HIJAU! (%d/6)", "Step 2: Press [SPACE] or Click [🔧 TIGHTEN BOLT] inside the GREEN ZONE! (%d/6)") % [active_nail_idx + 1]
+			btn_strike.text = GameState.L("🔧 KENCANGKAN BAUT! [SPASI]", "🔧 TIGHTEN BOLT! [SPACE]")
+		else:
+			sub_lbl.text = GameState.L("Tahap 2: Tekan [SPASI] atau Klik [🔨 PUKUL PAKU] tepat saat penanda di ZONA HIJAU! (%d/6)", "Step 2: Press [SPACE] or Click [🔨 HAMMER NAIL] inside the GREEN ZONE! (%d/6)") % [active_nail_idx + 1]
+			btn_strike.text = GameState.L("🔨 PUKUL PAKU! [SPASI]", "🔨 HAMMER NAIL! [SPACE]")
 	btn_strike.size = Vector2(390.0, 68.0)
 	btn_cancel.size = Vector2(194.0, 68.0)
 
@@ -182,6 +194,7 @@ func _on_strike_pressed() -> void:
 	hammer_swing_t = 0.24
 	var dist_center: float = absf(cursor_u - 0.5)
 	var nail_pt: Vector2 = nails[active_nail_idx]["pos"]
+	var is_steel: bool = (GameState.current_chapter >= 3)
 
 	if dist_center <= 0.11:
 		# PERFECT HIT
@@ -190,8 +203,8 @@ func _on_strike_pressed() -> void:
 		shake_t = 0.16
 		rating_lbl.text = GameState.L("💥 SEMPURNA! (+7% Barikade)", "💥 PERFECT STRIKE! (+7% Barricade)")
 		rating_lbl.add_theme_color_override("font_color", Color(0.38, 1.0, 0.58, 1.0))
-		_spawn_splinters(nail_pt, Color(0.95, 0.84, 0.45, 1.0), 10)
-		SynthAudio.play(sfx_player, "hammer_hit", GameState.sfx_volume, 1.02, 1.10)
+		_spawn_splinters(nail_pt, Color(0.74, 0.90, 1.0, 1.0) if is_steel else Color(0.95, 0.84, 0.45, 1.0), 10)
+		SynthAudio.play(sfx_player, "crate_pry" if is_steel else "hammer_hit", GameState.sfx_volume, 1.06, 1.15)
 	elif dist_center <= 0.25:
 		# GOOD HIT
 		total_gain += 5
@@ -199,8 +212,8 @@ func _on_strike_pressed() -> void:
 		shake_t = 0.10
 		rating_lbl.text = GameState.L("✓ KUAT! (+5% Barikade)", "✓ SOLID HIT! (+5% Barricade)")
 		rating_lbl.add_theme_color_override("font_color", Color(0.98, 0.86, 0.34, 1.0))
-		_spawn_splinters(nail_pt, Color(0.76, 0.56, 0.32, 1.0), 6)
-		SynthAudio.play(sfx_player, "hammer_hit", GameState.sfx_volume * 0.88, 0.92, 0.98)
+		_spawn_splinters(nail_pt, Color(0.64, 0.78, 0.92, 1.0) if is_steel else Color(0.76, 0.56, 0.32, 1.0), 6)
+		SynthAudio.play(sfx_player, "hammer_hit", GameState.sfx_volume * 0.88, 1.05 if is_steel else 0.92, 1.15 if is_steel else 0.98)
 	else:
 		# MISS / THUMB GRAZED
 		total_gain += 2
@@ -220,7 +233,7 @@ func _on_strike_pressed() -> void:
 		var clamped_g: int = clampi(total_gain, 18, 42)
 		total_gain = clamped_g
 		GameState.reinforce_door_with_hammer(total_gain, thumb_hurt)
-		sub_lbl.text = GameState.L("✓ Selesai! Barikade Pintu 404 bertambah +%d%% & Pipa Besi dirawat!", "✓ Done! Door 404 Barricade reinforced +%d%% & Iron Pipe serviced!") % total_gain
+		sub_lbl.text = GameState.L("✓ Selesai! Barikade %s bertambah +%d%% & Pipa Besi dirawat!", "✓ Done! %s Barricade reinforced +%d%% & Iron Pipe serviced!") % [GameState.get_home_name(), total_gain]
 	else:
 		refresh_labels()
 	queue_redraw()
@@ -320,29 +333,39 @@ func _draw() -> void:
 	draw_rect(Rect2(CARD_RECT.position + shk, CARD_RECT.size), Color(0.10, 0.09, 0.08, 0.98), true)
 	draw_rect(Rect2(CARD_RECT.position + shk, CARD_RECT.size), Color(0.68, 0.45, 0.20, 0.95), false, 3.0)
 
-	# Panel Pintu Kamar 404
+	# Panel Pintu / Gerbang Sesuai Chapter!
+	var ch: int = GameState.current_chapter
+	var door_cols: Array[Color] = [Color(0.26, 0.17, 0.11), Color(0.26, 0.17, 0.11), Color(0.18, 0.22, 0.28), Color(0.18, 0.24, 0.20), Color(0.22, 0.26, 0.30), Color(0.24, 0.20, 0.22)]
 	var dr := Rect2(DOOR_RECT.position + shk, DOOR_RECT.size)
-	draw_rect(dr, Color(0.26, 0.17, 0.11, 1.0), true)
-	draw_rect(dr, Color(0.14, 0.09, 0.05, 1.0), false, 5.0)
+	draw_rect(dr, door_cols[clampi(ch, 1, 5)], true)
+	draw_rect(dr, Color(0.08, 0.08, 0.10, 1.0), false, 5.0)
+	if ch == 2:
+		for sy in range(int(dr.position.y) + 18, int(dr.end.y) - 10, 24):
+			draw_line(Vector2(dr.position.x + 8.0, float(sy)), Vector2(dr.end.x - 8.0, float(sy)), Color(0.32, 0.38, 0.46, 0.8), 2.5)
+	elif ch == 5:
+		draw_rect(Rect2(dr.position.x, dr.end.y - 36.0, dr.size.x, 36.0), Color(0.78, 0.62, 0.14, 0.85), true)
 	draw_circle(dr.position + Vector2(dr.size.x * 0.5, 58.0), 10.0, Color(0.82, 0.68, 0.26, 1.0))
 
+	var is_steel_bar: bool = (ch >= 3)
+	var bar_col := Color(0.32, 0.38, 0.44, 1.0) if is_steel_bar else Color(0.54, 0.35, 0.17, 1.0)
+	var bar_border := Color(0.68, 0.76, 0.84, 1.0) if is_steel_bar else Color(0.30, 0.18, 0.08, 1.0)
 	if phase == "place_plank":
-		# Siluet posisi papan di pintu
+		# Siluet posisi papan/pelat di pintu
 		draw_rect(Rect2(DOOR_RECT.position.x + 25.0, 205.0, 370.0, 60.0), Color(0.95, 0.85, 0.40, 0.18), true)
 		draw_rect(Rect2(DOOR_RECT.position.x + 25.0, 205.0, 370.0, 60.0), Color(0.98, 0.86, 0.34, 0.80), false, 2.0)
 		draw_rect(Rect2(DOOR_RECT.position.x + 25.0, 352.0, 370.0, 60.0), Color(0.95, 0.85, 0.40, 0.18), true)
 		draw_rect(Rect2(DOOR_RECT.position.x + 25.0, 352.0, 370.0, 60.0), Color(0.98, 0.86, 0.34, 0.80), false, 2.0)
 
-		# Papan kayu yang bisa diseret
+		# Papan/Pelat yang bisa diseret
 		var pr := Rect2(plank_pos - Vector2(95.0, 30.0), Vector2(190.0, 60.0))
-		draw_rect(pr, Color(0.56, 0.36, 0.18, 1.0), true)
+		draw_rect(pr, bar_col, true)
 		draw_rect(pr, Color(0.98, 0.84, 0.42, 1.0), false, 2.0)
 	else:
-		# 2 Papan Ek Terpasang Melintang di Pintu 404
+		# 2 Papan Ek atau Pelat Baja Terpasang Melintang di Akses Shelter
 		for py in [205.0, 352.0]:
 			var p_rect := Rect2(dr.position.x + 20.0, py + shk.y, 380.0, 60.0)
-			draw_rect(p_rect, Color(0.54, 0.35, 0.17, 1.0), true)
-			draw_rect(p_rect, Color(0.30, 0.18, 0.08, 1.0), false, 3.0)
+			draw_rect(p_rect, bar_col, true)
+			draw_rect(p_rect, bar_border, false, 3.0)
 
 		# 6 Paku Baja
 		for i in range(nails.size()):

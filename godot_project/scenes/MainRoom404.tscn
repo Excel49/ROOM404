@@ -2586,15 +2586,15 @@ text = "LANJUT ▸"
 
 [node name="OpeningSubtitleLbl" type="Label" parent="CanvasLayerUI/OpeningVideoLayer" unique_id=1990000205]
 layout_mode = 0
-offset_left = 120.0
-offset_top = 636.0
-offset_right = 1160.0
-offset_bottom = 702.0
+offset_left = 96.0
+offset_top = 624.0
+offset_right = 1184.0
+offset_bottom = 708.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.99, 0.96, 0.85, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
@@ -3332,14 +3332,16 @@ mouse_filter = 2
 
 [node name="DayIntroTitle" type="Label" parent="CanvasLayerUI/DayTransitionLayer/DayIntroBox" unique_id=1367594482]
 layout_mode = 0
-offset_top = 310.0
-offset_right = 1280.0
-offset_bottom = 410.0
+offset_left = 80.0
+offset_top = 265.0
+offset_right = 1200.0
+offset_bottom = 390.0
 theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
-theme_override_font_sizes/font_size = 58
+theme_override_font_sizes/font_size = 54
 text = "Day 1"
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 2
 
 [node name="DayIntroSub" type="Label" parent="CanvasLayerUI/DayTransitionLayer/DayIntroBox" unique_id=1367594483]
 visible = false

@@ -174,14 +174,27 @@ func open_bed_choice() -> void:
 func refresh_labels() -> void:
 	if title_lbl == null:
 		return
-	title_lbl.text = GameState.L("🛏️ KASUR KAMAR 404 — PILIH CARA ISTIRAHAT", "🛏️ ROOM 404 BED — CHOOSE HOW TO REST")
+	var home_up := GameState.get_home_name().to_upper()
+	var ch_pov: int = GameState.current_chapter
+	if ch_pov == 4:
+		title_lbl.text = GameState.L("⛺ ISTIRAHAT DI TENDA ATAP — PILIH MODE", "⛺ REST INSIDE ROOFTOP TENT — CHOOSE MODE")
+	elif ch_pov == 2:
+		title_lbl.text = GameState.L("🛏️ VELBED POS LOBI — PILIH MODE", "🛏️ LOBBY GUARD COT — CHOOSE MODE")
+	elif ch_pov == 3:
+		title_lbl.text = GameState.L("🛏️ MATRAS BASEMENT — PILIH MODE", "🛏️ BASEMENT MATTRESS — CHOOSE MODE")
+	elif ch_pov >= 5:
+		title_lbl.text = GameState.L("🛏️ VELBED KARANTINA — PILIH MODE", "🛏️ QUARANTINE COT — CHOOSE MODE")
+	else:
+		title_lbl.text = GameState.L("🛏️ ISTIRAHAT DI %s — PILIH MODE", "🛏️ REST AT %s — CHOOSE MODE") % home_up
+	var cfg := GameState.get_chapter_config()
+	var loc_s := str(cfg.get("location_en" if GameState.language == "en" else "location", home_up))
 	var notes: Array[String] = []
 	if not GameState.is_night_time and GameState.action_points > 0:
 		notes.append(GameState.L("☀️ Masih tersisa %d Tenaga Aksi (AP) siang ini.", "☀️ You still have %d Action Points (AP) left today.") % GameState.action_points)
 	else:
-		notes.append(GameState.L("🌙 Malam telah tiba di Lantai 4. Waktunya memejamkan mata.", "🌙 Night has fallen over Floor 4. Time to rest your eyes."))
+		notes.append(GameState.L("🌙 Malam telah tiba di %s. Waktunya memejamkan mata.", "🌙 Night has fallen over %s. Time to rest your eyes.") % loc_s)
 	if GameState.has_unresolved_room_event():
-		notes.append(GameState.L("⚠️ PERINGATAN: Event Kamar di Tab 3 Buku Catatan belum diselesaikan!", "⚠️ WARNING: Unresolved Room Event in Notebook Tab 3!"))
+		notes.append(GameState.L("⚠️ PERINGATAN: Event di Tab 3 Buku Catatan belum diselesaikan!", "⚠️ WARNING: Unresolved Hazard Event in Notebook Tab 3!"))
 	warn_lbl.text = "\n".join(notes)
 
 	btn_deep_sleep.text = GameState.L(
@@ -218,9 +231,12 @@ func _begin_pov_sleep(guard_mode: bool) -> void:
 	buzz_played = false
 	choice_card.visible = false
 	btn_pull_cord.visible = true
-	pov_caption.text = GameState.L(
+	pov_caption.text = GameState.adapt_text_for_chapter(GameState.L(
 		"Kamu merebahkan punggung di kasur Kamar 404, menatap lampu gantung di langit-langit...",
 		"You lie back on Room 404's mattress, staring up at the hanging ceiling bulb..."
+	)) if GameState.current_chapter != 4 else GameState.L(
+		"Kamu berbaring di dalam tenda Shelter Atap, menatap terpal basah hujan & lentera gantung...",
+		"You lie inside the Rooftop Shelter tent, staring up at the rain-lashed tarp and hanging lantern..."
 	)
 	SynthAudio.play(sfx_player, "bed_creak", GameState.sfx_volume)
 	queue_redraw()
@@ -232,10 +248,32 @@ func _on_pull_cord_pressed() -> void:
 	lamp_pull_t = 0.0
 	btn_pull_cord.visible = false
 	SynthAudio.play(sfx_player, "light_click", GameState.sfx_volume)
-	pov_caption.text = GameState.L(
-		"*KLIK* — Lampu meredup padam... bayangan cahaya bulan menyapu langit-langit kamar.",
-		"*CLICK* — The bulb flickers out... cold moonlight bars sweep across the ceiling."
-	)
+	var ch: int = GameState.current_chapter
+	if ch == 4:
+		pov_caption.text = GameState.L(
+			"*KLIK* — Lentera tenda padam... bunyi rintik hujan membasahi kanvas terpal di atas kepalamu.",
+			"*CLICK* — The tent lantern goes out... steady raindrops patter across the canvas tarp overhead."
+		)
+	elif ch == 3:
+		pov_caption.text = GameState.L(
+			"*KLIK* — Lampu sangkar basement padam... pipa besi & kisi saluran atas memantulkan cahaya redup.",
+			"*CLICK* — The basement cage lamp clicks off... steel pipes and the drain grate catch a dim glow."
+		)
+	elif ch == 2:
+		pov_caption.text = GameState.L(
+			"*KLIK* — Lampu neon lobi mati... bayangan jalanan menyapu kaca depan pos keamanan.",
+			"*CLICK* — Lobby lights cut out... street shadows sweep past the front security glass."
+		)
+	elif ch >= 5:
+		pov_caption.text = GameState.L(
+			"*KLIK* — Lampu bunker karantina padam... tinggal kedip redup lampu siaga di langit-langit baja.",
+			"*CLICK* — Quarantine strip dims out... only faint red alert beacons pulse across the steel ceiling."
+		)
+	else:
+		pov_caption.text = GameState.L(
+			"*KLIK* — Lampu meredup padam... bayangan cahaya bulan menyapu langit-langit kamar.",
+			"*CLICK* — The bulb flickers out... cold moonlight bars sweep across the ceiling."
+		)
 
 func play_wake_up(day_num: int) -> void:
 	wake_day_num = day_num
@@ -247,10 +285,32 @@ func play_wake_up(day_num: int) -> void:
 	choice_card.visible = false
 	btn_pull_cord.visible = false
 	visible = true
-	pov_caption.text = GameState.L(
-		"☀️ Sinar fajar menembus teralis jendela Kamar 404... (DAY %d)",
-		"☀️ Morning light filters through Room 404's barred window... (DAY %d)"
-	) % day_num
+	var ch_w: int = GameState.current_chapter
+	if ch_w == 4:
+		pov_caption.text = GameState.L(
+			"☀️ Cahaya fajar menembus kain terpal tenda Shelter Atap... (DAY %d)",
+			"☀️ Morning sun glows through the Rooftop Shelter tent tarp... (DAY %d)"
+		) % day_num
+	elif ch_w == 3:
+		pov_caption.text = GameState.L(
+			"☀️ Seberkas cahaya pagi menembus kisi saluran udara menuju Pos Basement... (DAY %d)",
+			"☀️ A faint shaft of morning light filters through the drain grate into Basement Post... (DAY %d)"
+		) % day_num
+	elif ch_w == 2:
+		pov_caption.text = GameState.L(
+			"☀️ Sinar fajar menyinari kaca depan Pos Lobi... (DAY %d)",
+			"☀️ Morning daylight filters across the Ground Lobby front glass... (DAY %d)"
+		) % day_num
+	elif ch_w >= 5:
+		pov_caption.text = GameState.L(
+			"☀️ Pergantian fajar di Pos Karantina Militer... (DAY %d)",
+			"☀️ Dawn breaks over the Military Quarantine Post... (DAY %d)"
+		) % day_num
+	else:
+		pov_caption.text = GameState.adapt_text_for_chapter(GameState.L(
+			"☀️ Sinar fajar menembus teralis jendela Kamar 404... (DAY %d)",
+			"☀️ Morning light filters through Room 404's barred window... (DAY %d)"
+		)) % day_num
 	SynthAudio.play(sfx_player, "breath_slow", GameState.sfx_volume * 0.75)
 	queue_redraw()
 
@@ -350,62 +410,119 @@ func _draw() -> void:
 	var h: float = 720.0
 	var is_dawn: bool = (mode == "waking_up")
 
-	# 1. Warna Dasar Langit-Langit Kamar 404 (POV menghadap ke atas)
-	var base_ceil := Color(0.11, 0.09, 0.08, 1.0)
+	# 1. Warna Dasar Langit-Langit Sesuai Chapter (POV menghadap ke atas)
+	var ch: int = GameState.current_chapter
+	var ch_ceil_cols: Array[Color] = [Color(0.11, 0.09, 0.08), Color(0.11, 0.09, 0.08), Color(0.08, 0.11, 0.16), Color(0.07, 0.11, 0.08), Color(0.10, 0.14, 0.11), Color(0.11, 0.09, 0.11)]
+	var ch_ceil_tint: Color = ch_ceil_cols[clampi(ch, 1, 5)]
+	var base_ceil: Color = ch_ceil_tint
 	if is_dawn:
-		base_ceil = Color(0.20, 0.17, 0.14, 1.0)
+		base_ceil = ch_ceil_tint.lightened(0.14)
 	elif lamp_brightness <= 0.02:
 		base_ceil = Color(0.03, 0.04, 0.07, 1.0)
 	else:
-		base_ceil = Color(0.05, 0.05, 0.06, 1.0).lerp(Color(0.19, 0.15, 0.11, 1.0), lamp_brightness)
+		base_ceil = Color(0.04, 0.05, 0.06, 1.0).lerp(ch_ceil_tint.lightened(0.10), lamp_brightness)
 	draw_rect(Rect2(0.0, 0.0, w, h), base_ceil, true)
 
-	# 2. Bingkai Perspektif 4 Dinding Bertemu Langit-Langit
+	# 2. Bingkai Perspektif & Langit-Langit Khas Tiap Chapter (BUKAN Kamar 404 di semua chapter!)
 	var inner := Rect2(140.0, 72.0, 1000.0, 560.0)
-	var wall_top_col := base_ceil.darkened(0.26)
-	var wall_side_col := base_ceil.darkened(0.34)
-	draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(inner.end.x, inner.position.y), Vector2(inner.position.x, inner.position.y)]), wall_top_col)
-	draw_colored_polygon(PackedVector2Array([Vector2(0, h), Vector2(inner.position.x, inner.end.y), Vector2(inner.end.x, inner.end.y), Vector2(w, h)]), wall_top_col)
-	draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(inner.position.x, inner.position.y), Vector2(inner.position.x, inner.end.y), Vector2(0, h)]), wall_side_col)
-	draw_colored_polygon(PackedVector2Array([Vector2(w, 0), Vector2(w, h), Vector2(inner.end.x, inner.end.y), Vector2(inner.end.x, inner.position.y)]), wall_side_col)
-	draw_rect(inner, Color(0.0, 0.0, 0.0, 0.35), false, 3.0)
+	if ch == 4:
+		# CHAPTER 4 ATAP: Dinding kain terpal Tenda Dome melengkung menghadap langit, tanpa pipa/retakan/teralis!
+		var tarp_dark := base_ceil.darkened(0.28)
+		var tarp_mid := Color(0.16, 0.24, 0.17, 1.0).lerp(Color(0.32, 0.36, 0.22, 1.0), lamp_brightness * 0.65)
+		if is_dawn:
+			tarp_mid = Color(0.32, 0.34, 0.20, 1.0)
+		draw_rect(Rect2(0.0, 0.0, w, h), tarp_dark, true)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(80.0, 48.0), Vector2(1200.0, 48.0), Vector2(1140.0, 640.0), Vector2(140.0, 640.0)
+		]), tarp_mid)
+		draw_rect(Rect2(80.0, 48.0, 1120.0, 592.0), Color(0.06, 0.09, 0.07, 0.55), false, 4.0)
+		# Kilau cahaya fajar/petir luar menerpa celah ritsleting pintu tenda di sisi bawah
+		if is_dawn or lamp_brightness < 0.65:
+			var glow_c := Color(1.0, 0.84, 0.44, 0.22) if is_dawn else Color(0.42, 0.64, 0.96, 0.16 * (1.0 - lamp_brightness * 0.7))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(622.0, 640.0), Vector2(658.0, 640.0), Vector2(720.0, 720.0), Vector2(560.0, 720.0)
+			]), glow_c)
+	elif ch == 3:
+		# CHAPTER 3 BASEMENT: Pipa besar berlapis baut & uap lembab hijau, kisi saluran atas (tanpa jendela apartemen!)
+		var wall_top_col := base_ceil.darkened(0.28)
+		var wall_side_col := base_ceil.darkened(0.36)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(inner.end.x, inner.position.y), Vector2(inner.position.x, inner.position.y)]), wall_top_col)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, h), Vector2(inner.position.x, inner.end.y), Vector2(inner.end.x, inner.end.y), Vector2(w, h)]), wall_top_col)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(inner.position.x, inner.position.y), Vector2(inner.position.x, inner.end.y), Vector2(0, h)]), wall_side_col)
+		draw_colored_polygon(PackedVector2Array([Vector2(w, 0), Vector2(w, h), Vector2(inner.end.x, inner.end.y), Vector2(inner.end.x, inner.position.y)]), wall_side_col)
+		draw_rect(Rect2(inner.position.x, inner.position.y + 30.0, inner.size.x, 26.0), Color(0.18, 0.25, 0.20, 0.95), true)
+		draw_rect(Rect2(inner.position.x, inner.end.y - 56.0, inner.size.x, 22.0), Color(0.16, 0.22, 0.18, 0.95), true)
+		# Kisi drainase jalanan di pojok atas kiri (sumber cahaya fajar basement)
+		draw_rect(Rect2(200.0, 124.0, 160.0, 96.0), Color(0.03, 0.05, 0.04, 0.92), true)
+		for vy in range(136, 214, 16):
+			draw_line(Vector2(208.0, float(vy)), Vector2(352.0, float(vy)), Color(0.20, 0.28, 0.22, 0.9), 4.0)
+		if is_dawn or lamp_brightness < 0.65:
+			var d_col := Color(0.85, 0.92, 0.68, 0.16) if is_dawn else Color(0.26, 0.68, 0.42, 0.14)
+			draw_colored_polygon(PackedVector2Array([Vector2(200.0, 220.0), Vector2(360.0, 220.0), Vector2(460.0, 480.0), Vector2(180.0, 480.0)]), d_col)
+	elif ch == 2 or ch >= 5:
+		# CHAPTER 2 LOBI (Ubin Plafon & Sorot Kaca Lebar) | CHAPTER 5 KARANTINA (Pelat Baja & Strip Hazard)
+		var wall_top_col := base_ceil.darkened(0.24)
+		var wall_side_col := base_ceil.darkened(0.32)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(inner.end.x, inner.position.y), Vector2(inner.position.x, inner.position.y)]), wall_top_col)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, h), Vector2(inner.position.x, inner.end.y), Vector2(inner.end.x, inner.end.y), Vector2(w, h)]), wall_top_col)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(inner.position.x, inner.position.y), Vector2(inner.position.x, inner.end.y), Vector2(0, h)]), wall_side_col)
+		draw_colored_polygon(PackedVector2Array([Vector2(w, 0), Vector2(w, h), Vector2(inner.end.x, inner.end.y), Vector2(inner.end.x, inner.position.y)]), wall_side_col)
+		var grid_col := Color(0.0, 0.0, 0.0, 0.28)
+		for gx in [340.0, 540.0, 740.0, 940.0]:
+			draw_line(Vector2(gx, inner.position.y), Vector2(gx, inner.end.y), grid_col, 2.0)
+		for gy in [212.0, 352.0, 492.0]:
+			draw_line(Vector2(inner.position.x, gy), Vector2(inner.end.x, gy), grid_col, 2.0)
+		if ch >= 5:
+			# Pelat baja karantina + lampu siaga merah halus
+			draw_rect(Rect2(inner.position.x, inner.position.y, inner.size.x, 14.0), Color(0.76, 0.58, 0.14, 0.55), true)
+			if lamp_brightness < 0.65:
+				var red_a: float = 0.08 + 0.08 * absf(sin(cord_swing_t * 3.2))
+				draw_circle(Vector2(220.0, 140.0), 90.0, Color(1.0, 0.18, 0.18, red_a))
+		elif lamp_brightness < 0.65 or is_dawn:
+			var ray_a: float = (0.20 if is_dawn else 0.14) * (1.0 - lamp_brightness * 0.8)
+			var l_ray := Color(1.0, 0.84, 0.48, ray_a) if is_dawn else Color(0.45, 0.68, 1.0, ray_a)
+			draw_colored_polygon(PackedVector2Array([Vector2(190.0, 110.0), Vector2(490.0, 110.0), Vector2(610.0, 580.0), Vector2(260.0, 580.0)]), l_ray)
+	else:
+		# CHAPTER 1: Kamar 404 Plafon Beton Retak + Pipa + Ventilasi + Bayangan 4 Teralis Jendela
+		var wall_top_col := base_ceil.darkened(0.26)
+		var wall_side_col := base_ceil.darkened(0.34)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(inner.end.x, inner.position.y), Vector2(inner.position.x, inner.position.y)]), wall_top_col)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, h), Vector2(inner.position.x, inner.end.y), Vector2(inner.end.x, inner.end.y), Vector2(w, h)]), wall_top_col)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(inner.position.x, inner.position.y), Vector2(inner.position.x, inner.end.y), Vector2(0, h)]), wall_side_col)
+		draw_colored_polygon(PackedVector2Array([Vector2(w, 0), Vector2(w, h), Vector2(inner.end.x, inner.end.y), Vector2(inner.end.x, inner.position.y)]), wall_side_col)
+		draw_rect(inner, Color(0.0, 0.0, 0.0, 0.35), false, 3.0)
 
-	# Garis Sambungan Panel Beton & Pipa Plafon
-	var seam_col := Color(0.0, 0.0, 0.0, 0.22)
-	for sx in [340.0, 540.0, 740.0, 940.0]:
-		draw_line(Vector2(sx, inner.position.y), Vector2(sx, inner.end.y), seam_col, 2.0)
-	# Pipa besi tua melintang di pinggir plafon atas
-	var pipe_col := base_ceil.lightened(0.08)
-	draw_rect(Rect2(inner.position.x, inner.position.y + 34.0, inner.size.x, 16.0), pipe_col, true)
-	draw_line(Vector2(inner.position.x, inner.position.y + 50.0), Vector2(inner.end.x, inner.position.y + 50.0), Color(0, 0, 0, 0.35), 2.0)
+		var seam_col := Color(0.0, 0.0, 0.0, 0.22)
+		for sx in [340.0, 540.0, 740.0, 940.0]:
+			draw_line(Vector2(sx, inner.position.y), Vector2(sx, inner.end.y), seam_col, 2.0)
+		var pipe_col := base_ceil.lightened(0.08)
+		draw_rect(Rect2(inner.position.x, inner.position.y + 34.0, inner.size.x, 16.0), pipe_col, true)
+		draw_line(Vector2(inner.position.x, inner.position.y + 50.0), Vector2(inner.end.x, inner.position.y + 50.0), Color(0, 0, 0, 0.35), 2.0)
 
-	# Retakan Plafon & Noda Lembab Kamar 404
-	var crack_col := Color(0.02, 0.02, 0.03, 0.42)
-	draw_circle(Vector2(310.0, 210.0), 48.0, Color(0.04, 0.05, 0.04, 0.16))
-	draw_line(Vector2(275.0, 175.0), Vector2(325.0, 218.0), crack_col, 2.0)
-	draw_line(Vector2(325.0, 218.0), Vector2(368.0, 206.0), crack_col, 1.5)
-	draw_line(Vector2(325.0, 218.0), Vector2(342.0, 258.0), crack_col, 1.5)
-	draw_line(Vector2(890.0, 440.0), Vector2(950.0, 478.0), crack_col, 2.0)
-	draw_line(Vector2(950.0, 478.0), Vector2(990.0, 468.0), crack_col, 1.5)
+		var crack_col := Color(0.02, 0.02, 0.03, 0.42)
+		draw_circle(Vector2(310.0, 210.0), 48.0, Color(0.04, 0.05, 0.04, 0.16))
+		draw_line(Vector2(275.0, 175.0), Vector2(325.0, 218.0), crack_col, 2.0)
+		draw_line(Vector2(325.0, 218.0), Vector2(368.0, 206.0), crack_col, 1.5)
+		draw_line(Vector2(325.0, 218.0), Vector2(342.0, 258.0), crack_col, 1.5)
+		draw_line(Vector2(890.0, 440.0), Vector2(950.0, 478.0), crack_col, 2.0)
+		draw_line(Vector2(950.0, 478.0), Vector2(990.0, 468.0), crack_col, 1.5)
 
-	# Ventilasi Udara Plafon
-	draw_rect(Rect2(880.0, 155.0, 96.0, 62.0), Color(0.04, 0.04, 0.05, 0.72), true)
-	for vy in range(165, 212, 10):
-		draw_line(Vector2(888.0, float(vy)), Vector2(968.0, float(vy)), Color(0.18, 0.18, 0.20, 0.45), 2.0)
+		draw_rect(Rect2(880.0, 155.0, 96.0, 62.0), Color(0.04, 0.04, 0.05, 0.72), true)
+		for vy in range(165, 212, 10):
+			draw_line(Vector2(888.0, float(vy)), Vector2(968.0, float(vy)), Color(0.18, 0.18, 0.20, 0.45), 2.0)
 
-	# 3. Sorot Bayangan Teralis Jendela (Cahaya Bulan Biru saat Lampu Mati / Cahaya Emas saat Fajar)
-	if lamp_brightness < 0.65 or is_dawn:
-		var moon_alpha: float = (0.24 if is_dawn else 0.17) * (1.0 - lamp_brightness * 0.8)
-		var ray_col := Color(1.0, 0.82, 0.46, moon_alpha) if is_dawn else Color(0.38, 0.60, 0.95, moon_alpha)
-		for b in range(4):
-			var bx: float = 210.0 + float(b) * 105.0
-			var poly := PackedVector2Array([
-				Vector2(bx, inner.position.y + 40.0),
-				Vector2(bx + 68.0, inner.position.y + 40.0),
-				Vector2(bx + 210.0, inner.end.y - 30.0),
-				Vector2(bx + 132.0, inner.end.y - 30.0)
-			])
-			draw_colored_polygon(poly, ray_col)
+		if lamp_brightness < 0.65 or is_dawn:
+			var moon_alpha: float = (0.24 if is_dawn else 0.17) * (1.0 - lamp_brightness * 0.8)
+			var ray_col := Color(1.0, 0.82, 0.46, moon_alpha) if is_dawn else Color(0.38, 0.60, 0.95, moon_alpha)
+			for b in range(4):
+				var bx: float = 210.0 + float(b) * 105.0
+				var poly := PackedVector2Array([
+					Vector2(bx, inner.position.y + 40.0),
+					Vector2(bx + 68.0, inner.position.y + 40.0),
+					Vector2(bx + 210.0, inner.end.y - 30.0),
+					Vector2(bx + 132.0, inner.end.y - 30.0)
+				])
+				draw_colored_polygon(poly, ray_col)
 
 	# 4. Cahaya Hangat Lampu Gantung Tengah & Partikel Debu
 	var swing_x: float = sin(cord_swing_t * 2.1) * (10.0 if lamp_pulled else 4.0) * exp(-lamp_pull_t * 0.6)
@@ -419,13 +536,27 @@ func _draw() -> void:
 			var dy: float = dp.y + cos(cord_swing_t * dp.z * 0.8) * 9.0
 			draw_circle(Vector2(dx, dy), 1.8, Color(1.0, 0.94, 0.76, 0.26 * lamp_brightness))
 
-	# Fitting Kap Lampu & Bohlam (Dilihat dari Bawah)
-	draw_circle(Vector2(640.0, 255.0), 18.0, Color(0.05, 0.05, 0.06, 0.9))
-	draw_line(Vector2(640.0, 255.0), bulb_pos, Color(0.08, 0.08, 0.09, 0.95), 4.0)
-	draw_circle(bulb_pos, 52.0, Color(0.10, 0.10, 0.12, 0.96))
-	draw_circle(bulb_pos, 44.0, Color(0.18, 0.17, 0.16, 0.95))
-	var bulb_col := Color(0.24, 0.25, 0.28, 0.9).lerp(Color(1.0, 0.95, 0.72, 1.0), lamp_brightness)
-	draw_circle(bulb_pos, 21.0, bulb_col)
+	# Fitting Kap Lampu & Bohlam Sesuai Chapter (Dilihat dari Bawah)
+	if ch == 2 or ch == 5:
+		draw_rect(Rect2(540.0, 273.0, 200.0, 24.0), Color(0.16, 0.18, 0.22, 1.0), true)
+		var bar_c := Color(0.26, 0.30, 0.34, 0.9).lerp(Color(0.88, 0.96, 1.0, 1.0) if ch == 2 else Color(1.0, 0.42, 0.40, 1.0), lamp_brightness)
+		draw_rect(Rect2(552.0, 279.0, 176.0, 12.0), bar_c, true)
+	elif ch == 4:
+		# Jahitan atap terpal tenda bertemu di lentera tengah
+		draw_line(Vector2(140.0, 72.0), bulb_pos, Color(0.08, 0.12, 0.09, 0.75), 4.0)
+		draw_line(Vector2(1140.0, 72.0), bulb_pos, Color(0.08, 0.12, 0.09, 0.75), 4.0)
+		draw_line(Vector2(140.0, 632.0), bulb_pos, Color(0.08, 0.12, 0.09, 0.75), 4.0)
+		draw_line(Vector2(1140.0, 632.0), bulb_pos, Color(0.08, 0.12, 0.09, 0.75), 4.0)
+		draw_circle(bulb_pos, 38.0, Color(0.18, 0.26, 0.18, 0.96))
+		var tent_bc := Color(0.24, 0.25, 0.28, 0.9).lerp(Color(1.0, 0.86, 0.48, 1.0), lamp_brightness)
+		draw_circle(bulb_pos, 19.0, tent_bc)
+	else:
+		draw_circle(Vector2(640.0, 255.0), 18.0, Color(0.05, 0.05, 0.06, 0.9))
+		draw_line(Vector2(640.0, 255.0), bulb_pos, Color(0.08, 0.08, 0.09, 0.95), 4.0)
+		draw_circle(bulb_pos, 52.0, Color(0.10, 0.10, 0.12, 0.96))
+		draw_circle(bulb_pos, 44.0, Color(0.18, 0.17, 0.16, 0.95))
+		var bulb_col := Color(0.24, 0.25, 0.28, 0.9).lerp(Color(1.0, 0.95, 0.72, 1.0), lamp_brightness)
+		draw_circle(bulb_pos, 21.0, bulb_col)
 
 	# Tali Sakelar Tarik Lampu Gantung
 	var pull_stretch: float = 18.0 * exp(-lamp_pull_t * 5.0) if lamp_pulled else 0.0

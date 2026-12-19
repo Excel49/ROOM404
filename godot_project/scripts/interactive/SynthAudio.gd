@@ -101,6 +101,22 @@ static func _generate(key: String) -> AudioStreamWAV:
 			dur = 0.24
 		"zombie_chase":
 			dur = 0.46
+		"radio_static":
+			dur = 0.24
+		"keycard_beep":
+			dur = 0.16
+		"page_flip":
+			dur = 0.10
+		"thunder_distant":
+			dur = 0.72
+		"zipper_open":
+			dur = 0.28
+		"crate_pry":
+			dur = 0.34
+		"steam_hiss":
+			dur = 0.38
+		"glass_rattle":
+			dur = 0.28
 		_:
 			dur = 0.10
 
@@ -225,6 +241,43 @@ static func _generate(key: String) -> AudioStreamWAV:
 				var freq: float = 118.0 + 26.0 * sin(TAU * 21.0 * t) - 24.0 * frac
 				phase += TAU * freq / float(MIX_RATE)
 				v = (clampf(sin(phase) * 2.0, -0.8, 0.8) * 0.45 + _next_noise() * 0.18) * env * 0.76
+			"radio_static":
+				var env: float = sin(PI * frac)
+				var n_raw: float = _next_noise()
+				lp_state = lp_state * 0.45 + n_raw * 0.55
+				v = (lp_state * 0.65 + sin(TAU * 1320.0 * t) * 0.08 * sin(TAU * 9.0 * t)) * env * 0.42
+			"keycard_beep":
+				var f_k: float = 1120.0 if frac < 0.45 else 1560.0
+				var env_k: float = exp(-frac * 5.0)
+				v = sin(TAU * f_k * t) * env_k * 0.45
+			"page_flip":
+				var env_p: float = sin(PI * frac) * exp(-frac * 3.5)
+				var n_p: float = _next_noise()
+				lp_state = lp_state * 0.62 + n_p * 0.38
+				v = (n_p - lp_state) * env_p * 0.75
+			"thunder_distant":
+				var env_t: float = pow(sin(PI * frac), 0.7) * exp(-frac * 1.4)
+				var n_t: float = _next_noise()
+				lp_state = lp_state * 0.94 + n_t * 0.06
+				v = (lp_state * 0.85 + sin(TAU * lerpf(58.0, 28.0, frac) * t) * 0.35) * env_t * 0.78
+			"zipper_open":
+				var env_z: float = sin(PI * frac)
+				var tooth: float = 0.5 + 0.5 * sin(TAU * 95.0 * t)
+				v = (_next_noise() * 0.38 + sin(TAU * lerpf(1600.0, 2400.0, frac) * t) * 0.22 * tooth) * env_z * 0.64
+			"crate_pry":
+				var clunk: float = exp(-pow((frac - 0.72) / 0.07, 2.0)) * sin(TAU * 130.0 * t) * 0.65
+				var scrape: float = sin(TAU * lerpf(260.0, 420.0, frac) * t) * 0.28 * sin(PI * frac)
+				v = (clunk + scrape + _next_noise() * 0.18 * exp(-frac * 4.0)) * 0.72
+			"steam_hiss":
+				var env_s: float = sin(PI * frac) * exp(-frac * 1.8)
+				var n_s: float = _next_noise()
+				lp_state = lp_state * 0.35 + n_s * 0.65
+				v = (n_s - lp_state * 0.45) * env_s * 0.75
+			"glass_rattle":
+				var env_g: float = exp(-frac * 6.0)
+				var vib1: float = sin(TAU * 1860.0 * t) * (0.5 + 0.5 * sin(TAU * 34.0 * t))
+				var vib2: float = sin(TAU * 2440.0 * t) * (0.5 + 0.5 * cos(TAU * 27.0 * t))
+				v = (vib1 * 0.45 + vib2 * 0.35 + _next_noise() * 0.14) * env_g * 0.55
 			_:
 				v = sin(TAU * 440.0 * t) * (1.0 - frac) * 0.35
 

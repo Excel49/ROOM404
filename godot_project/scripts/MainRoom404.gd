@@ -20,6 +20,14 @@ const HandheldConsoleScene = preload("res://scripts/interactive/HandheldConsoleS
 const CraftAssemblyScene = preload("res://scripts/interactive/CraftAssemblyScene.gd")
 const BarricadeHammerScene = preload("res://scripts/interactive/BarricadeHammerScene.gd")
 const ShelfCloseupScene = preload("res://scripts/interactive/ShelfCloseupScene.gd")
+const TitleMenuBackdrop = preload("res://scripts/interactive/TitleMenuBackdrop.gd")
+const WindowViewScene = preload("res://scripts/interactive/WindowViewScene.gd")
+const RoomLampOverlay = preload("res://scripts/interactive/RoomLampOverlay.gd")
+const RoomEventActionScene = preload("res://scripts/interactive/RoomEventActionScene.gd")
+const SplashScreenScene = preload("res://scripts/interactive/SplashScreenScene.gd")
+const ChapterSelectScene = preload("res://scripts/interactive/ChapterSelectScene.gd")
+const ChapterBackdropOverlay = preload("res://scripts/interactive/ChapterBackdropOverlay.gd")
+const ChapterSectorOverlay = preload("res://scripts/interactive/ChapterSectorOverlay.gd")
 
 @onready var room_bg: Sprite2D = $RoomBackground
 @onready var survivor_sprite: Sprite2D = $SurvivorCharacter/CharSprite
@@ -331,6 +339,25 @@ var handheld_console_scene: Control = null
 var craft_assembly_scene: Control = null
 var barricade_hammer_scene: Control = null
 var shelf_closeup_scene: Control = null
+var title_menu_backdrop: Control = null
+var window_view_scene: Control = null
+var room_lamp_overlay: Control = null
+var btn_click_lamp: Button = null
+var room_event_action_scene: Control = null
+var splash_screen_scene: Control = null
+var chapter_select_scene: Control = null
+var chapter_backdrop_overlay: Control = null
+var door_sector_overlay: Control = null
+var explore_sector_overlay: Control = null
+var peep_sector_overlay: Control = null
+var btn_click_chapter_prop: Button = null
+var chapter_prop_check_day: int = 0
+var pending_chapter_num: int = 1
+var btn_title_chapters: Button = null
+var ambient_bed_player: AudioStreamPlayer = null
+var ambient_bed_streams: Dictionary = {}
+var ambient_bed_chapter: int = 0
+var last_thunder_cycle: int = -1
 var explore_time_left: float = 26.0
 const EXPLORE_MAX_TIME: float = 26.0
 var explore_timer_active: bool = false
@@ -376,7 +403,12 @@ var scav_buttons: Array[Button] = []
 var encounter_time_left: float = 7.0
 var encounter_timer_resolved: bool = false
 var night_flicker_time: float = 0.0
+var radio_was_locked: bool = false
+var radio_last_static_ms: int = 0
 var last_known_health: int = 100
+var last_known_night: bool = false
+var last_locked_end: bool = false
+var last_known_level: int = 1
 var active_tooltip_getter: Callable = Callable()
 
 const SCAVENGE_DURATION: float = 15.0
@@ -430,6 +462,8 @@ func _apply_audio_settings() -> void:
 	var sfx_db := _vol_to_db(GameState.sfx_volume)
 	if bgm_audio_player != null:
 		bgm_audio_player.volume_db = bgm_db
+	if ambient_bed_player != null:
+		ambient_bed_player.volume_db = _vol_to_db(GameState.bgm_volume * 0.22)
 	if opening_audio_player != null:
 		opening_audio_player.volume_db = bgm_db
 	if sfx_audio_player != null:
@@ -455,7 +489,7 @@ func _play_sfx(sfx_key: String) -> void:
 func _ensure_bgm_playing() -> void:
 	if bgm_audio_player == null or bgm_stream == null:
 		return
-	if is_playing_frame_video or (opening_video_layer != null and opening_video_layer.visible):
+	if is_playing_frame_video or (opening_video_layer != null and opening_video_layer.visible) or (splash_screen_scene != null and splash_screen_scene.visible):
 		return
 	bgm_audio_player.volume_db = _vol_to_db(GameState.bgm_volume)
 	if bgm_audio_player.stream != bgm_stream:
@@ -530,7 +564,15 @@ func _ready() -> void:
 		"stressed": _load_svg_safe("res://assets/characters/char_raka_stressed.svg"),
 		"injured": _load_svg_safe("res://assets/characters/char_raka_injured.svg"),
 		"siska": _load_svg_safe("res://assets/characters/char_siska.svg"),
-		"bima": _load_svg_safe("res://assets/characters/char_bima.svg")
+		"siska_normal": _load_svg_safe("res://assets/characters/char_siska.svg"),
+		"siska_hungry": _load_svg_safe("res://assets/characters/char_siska_hungry.svg"),
+		"siska_stressed": _load_svg_safe("res://assets/characters/char_siska_stressed.svg"),
+		"siska_injured": _load_svg_safe("res://assets/characters/char_siska_injured.svg"),
+		"bima": _load_svg_safe("res://assets/characters/char_bima.svg"),
+		"bima_normal": _load_svg_safe("res://assets/characters/char_bima.svg"),
+		"bima_hungry": _load_svg_safe("res://assets/characters/char_bima_hungry.svg"),
+		"bima_stressed": _load_svg_safe("res://assets/characters/char_bima_stressed.svg"),
+		"bima_injured": _load_svg_safe("res://assets/characters/char_bima_injured.svg")
 	}
 	scav_buttons = [
 		btn_scav_1, btn_scav_2, btn_scav_3, btn_scav_4,
@@ -573,6 +615,7 @@ func _ready() -> void:
 	if win_outside_bg != null and win_outside_tex != null:
 		win_outside_bg.texture = win_outside_tex
 	_init_procedural_voice_blips()
+	_init_ambient_bed_player()
 
 	bgm_stream = _load_audio_safe("res://assets/audio/bgm_ambient.wav")
 	sfx_streams = {
@@ -633,7 +676,77 @@ func _enforce_all_ui_text_bounds() -> void:
 		if pn is Control:
 			(pn as Control).clip_contents = true
 
-	# 2. Lebarkan KnockVisualIcon & BottomIconsLabel agar tidak sesak di bahasa Inggris/Indonesia
+	# 2. Lebarkan KnockVisualIcon, BottomIconsLabel, DayHeaderLabel & perbaiki tata letak modal agar 0% tumpang tindih
+	var confirm_card := get_node_or_null("CanvasLayerUI/ConfirmActionModal/ConfirmCard") as Control
+	if confirm_card != null:
+		confirm_card.position = Vector2(380.0, 205.0)
+		confirm_card.size = Vector2(520.0, 300.0)
+		confirm_card.clip_contents = true
+	if confirm_icon_label != null:
+		confirm_icon_label.position = Vector2(20.0, 14.0)
+		confirm_icon_label.size = Vector2(480.0, 56.0)
+	if confirm_desc_label != null:
+		confirm_desc_label.position = Vector2(28.0, 74.0)
+		confirm_desc_label.size = Vector2(464.0, 140.0)
+		confirm_desc_label.add_theme_font_size_override("font_size", 16)
+		confirm_desc_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		confirm_desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		confirm_desc_label.clip_text = true
+	if btn_confirm_yes != null:
+		btn_confirm_yes.position = Vector2(52.0, 228.0)
+		btn_confirm_yes.size = Vector2(190.0, 50.0)
+	if btn_confirm_no != null:
+		btn_confirm_no.position = Vector2(278.0, 228.0)
+		btn_confirm_no.size = Vector2(190.0, 50.0)
+
+	if day_intro_title != null:
+		day_intro_title.position = Vector2(0.0, 275.0)
+		day_intro_title.size = Vector2(1280.0, 90.0)
+	if day_intro_sub != null:
+		day_intro_sub.position = Vector2(200.0, 378.0)
+		day_intro_sub.size = Vector2(880.0, 66.0)
+		day_intro_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+	if peep_sub_label != null:
+		peep_sub_label.position = Vector2(190.0, 590.0)
+		peep_sub_label.size = Vector2(900.0, 48.0)
+		peep_sub_label.add_theme_font_size_override("font_size", 14)
+		peep_sub_label.clip_text = true
+	if btn_close_peephole != null:
+		btn_close_peephole.position = Vector2(470.0, 646.0)
+		btn_close_peephole.size = Vector2(340.0, 52.0)
+
+	if door_sub_label != null:
+		door_sub_label.position = Vector2(170.0, 61.0)
+		door_sub_label.size = Vector2(680.0, 26.0)
+		door_sub_label.add_theme_font_size_override("font_size", 12)
+		door_sub_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		door_sub_label.clip_text = true
+		door_sub_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if craft_toolkit_count != null:
+		craft_toolkit_count.add_theme_font_size_override("font_size", 15)
+		craft_toolkit_count.size.y = 38.0
+		craft_toolkit_count.clip_text = true
+	if btn_toggle_scavenge_mode != null:
+		btn_toggle_scavenge_mode.add_theme_font_size_override("font_size", 14)
+	if btn_lock_use_tool != null:
+		btn_lock_use_tool.add_theme_font_size_override("font_size", 13)
+	if btn_enc_pipe != null:
+		btn_enc_pipe.add_theme_font_size_override("font_size", 14)
+	if btn_title_endings != null:
+		btn_title_endings.add_theme_font_size_override("font_size", 17)
+
+	if lock_desc_lbl != null:
+		lock_desc_lbl.position = Vector2(24.0, 54.0)
+		lock_desc_lbl.size = Vector2(472.0, 52.0)
+		lock_desc_lbl.add_theme_font_size_override("font_size", 14)
+		lock_desc_lbl.clip_text = true
+	if char_bonus_desc != null:
+		char_bonus_desc.add_theme_font_size_override("font_size", 14)
+		char_bonus_desc.clip_text = true
+	if window_obs_label != null:
+		window_obs_label.add_theme_font_size_override("normal_font_size", 15)
+
 	if knock_visual_icon != null:
 		knock_visual_icon.position.x = 30.0
 		knock_visual_icon.size.x = 700.0
@@ -728,13 +841,14 @@ func _enforce_all_ui_text_bounds() -> void:
 	for sp in clip_single_paths:
 		var sb := get_node_or_null(sp) as Button
 		if sb != null:
+			if sp.ends_with("/BtnTitlePlay"):
+				sb.add_theme_font_size_override("font_size", 22)
 			sb.set_meta("_locked_sz", sb.size)
 			sb.clip_text = true
 			sb.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			locked_ui_controls.append(sb)
 
 	var wrap_label_paths := [
-		"CanvasLayerUI/DoorActionModal/DoorCard/DoorSub",
 		"CanvasLayerUI/GameConsoleModal/ConsoleBody/ConsoleSub",
 		"CanvasLayerUI/GameConsoleModal/ConsoleBody/ConResultLbl",
 		"CanvasLayerUI/CraftingModal/CraftCard/CraftToolkitCount",
@@ -794,12 +908,336 @@ func _init_interactive_scenes() -> void:
 	shelf_closeup_scene.shelf_closed.connect(_on_shelf_closeup_closed)
 	shelf_closeup_scene.open_pest_event_requested.connect(_on_btn_click_hazard_pressed)
 
+	room_event_action_scene = RoomEventActionScene.new()
+	canvas_ui.add_child(room_event_action_scene)
+	canvas_ui.move_child(room_event_action_scene, insert_idx)
+	room_event_action_scene.action_anim_finished.connect(_on_room_event_action_anim_finished)
+
+	splash_screen_scene = SplashScreenScene.new()
+	canvas_ui.add_child(splash_screen_scene)
+	canvas_ui.move_child(splash_screen_scene, canvas_ui.get_child_count() - 1)
+	splash_screen_scene.splash_finished.connect(_on_splash_finished)
+	splash_screen_scene.play_splash()
+
+	chapter_select_scene = ChapterSelectScene.new()
+	canvas_ui.add_child(chapter_select_scene)
+	canvas_ui.move_child(chapter_select_scene, insert_idx)
+	chapter_select_scene.chapter_selected.connect(_on_chapter_selected)
+	chapter_select_scene.cancelled.connect(func(): pass)
+
 	# Pastikan ConfirmActionModal selalu tampil di atas seluruh modal & scene interaktif!
 	if confirm_action_modal != null and floating_text_layer != null:
 		canvas_ui.move_child(confirm_action_modal, floating_text_layer.get_index())
 
+	if room_bg_sprite != null:
+		chapter_backdrop_overlay = ChapterBackdropOverlay.new()
+		chapter_backdrop_overlay.visible = false
+		add_child(chapter_backdrop_overlay)
+		move_child(chapter_backdrop_overlay, room_bg_sprite.get_index() + 1)
+
+	if room_hotspots != null:
+		room_lamp_overlay = RoomLampOverlay.new()
+		room_lamp_overlay.visible = false
+		canvas_ui.add_child(room_lamp_overlay)
+		canvas_ui.move_child(room_lamp_overlay, room_hotspots.get_index())
+
+		btn_click_lamp = Button.new()
+		btn_click_lamp.name = "BtnClickLamp"
+		btn_click_lamp.position = Vector2(576.0, 0.0)
+		btn_click_lamp.size = Vector2(128.0, 126.0)
+		btn_click_lamp.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var lamp_empty := StyleBoxEmpty.new()
+		var lamp_hover := StyleBoxFlat.new()
+		lamp_hover.bg_color = Color(1.0, 0.90, 0.45, 0.16)
+		lamp_hover.border_color = Color(1.0, 0.88, 0.40, 0.72)
+		lamp_hover.set_border_width_all(2)
+		lamp_hover.set_corner_radius_all(10)
+		btn_click_lamp.add_theme_stylebox_override("normal", lamp_empty)
+		btn_click_lamp.add_theme_stylebox_override("disabled", lamp_empty)
+		btn_click_lamp.add_theme_stylebox_override("focus", lamp_empty)
+		btn_click_lamp.add_theme_stylebox_override("hover", lamp_hover)
+		btn_click_lamp.add_theme_stylebox_override("pressed", lamp_hover)
+		btn_click_lamp.pressed.connect(_on_btn_click_lamp_pressed)
+		room_hotspots.add_child(btn_click_lamp)
+
+		btn_click_chapter_prop = Button.new()
+		btn_click_chapter_prop.name = "BtnClickChapterProp"
+		btn_click_chapter_prop.position = Vector2(745.0, 124.0)
+		btn_click_chapter_prop.size = Vector2(176.0, 78.0)
+		btn_click_chapter_prop.visible = false
+		btn_click_chapter_prop.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		btn_click_chapter_prop.add_theme_stylebox_override("normal", lamp_empty)
+		btn_click_chapter_prop.add_theme_stylebox_override("disabled", lamp_empty)
+		btn_click_chapter_prop.add_theme_stylebox_override("focus", lamp_empty)
+		btn_click_chapter_prop.add_theme_stylebox_override("hover", lamp_hover)
+		btn_click_chapter_prop.add_theme_stylebox_override("pressed", lamp_hover)
+		btn_click_chapter_prop.pressed.connect(_on_btn_click_chapter_prop_pressed)
+		room_hotspots.add_child(btn_click_chapter_prop)
+
+	if title_screen_layer != null:
+		title_menu_backdrop = TitleMenuBackdrop.new()
+		title_screen_layer.add_child(title_menu_backdrop)
+		title_screen_layer.move_child(title_menu_backdrop, 1)
+
+		var signpost := title_screen_layer.get_node_or_null("SignpostContainer") as Control
+		if signpost != null:
+			signpost.size.y = 420.0
+			var b_play := signpost.get_node_or_null("BtnTitlePlay") as Button
+			if b_play != null:
+				b_play.position = Vector2(8.0, 6.0)
+				b_play.size = Vector2(254.0, 80.0)
+			if btn_title_continue != null:
+				btn_title_continue.position = Vector2(14.0, 92.0)
+				btn_title_continue.size = Vector2(232.0, 44.0)
+
+			btn_title_chapters = Button.new()
+			btn_title_chapters.name = "BtnTitleChapters"
+			btn_title_chapters.position = Vector2(14.0, 142.0)
+			btn_title_chapters.size = Vector2(232.0, 44.0)
+			btn_title_chapters.alignment = HORIZONTAL_ALIGNMENT_CENTER
+			btn_title_chapters.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			btn_title_chapters.add_theme_font_size_override("font_size", 19)
+			if btn_title_endings != null:
+				btn_title_chapters.add_theme_color_override("font_color", Color(0.12, 0.11, 0.10, 1.0))
+				btn_title_chapters.add_theme_color_override("font_hover_color", Color(0.10, 0.42, 0.18, 1.0))
+				var plank_st := btn_title_endings.get_theme_stylebox("normal")
+				if plank_st != null:
+					btn_title_chapters.add_theme_stylebox_override("normal", plank_st)
+					btn_title_chapters.add_theme_stylebox_override("hover", plank_st)
+					btn_title_chapters.add_theme_stylebox_override("pressed", plank_st)
+			btn_title_chapters.pressed.connect(_on_btn_title_play_pressed)
+			signpost.add_child(btn_title_chapters)
+
+			var shifted_names := [
+				["BtnTitleEndings", 194.0],
+				["BtnTitleOptions", 246.0],
+				["BtnTitleCredits", 298.0],
+				["BtnTitleQuit", 350.0]
+			]
+			for sb_pair in shifted_names:
+				var sb := signpost.get_node_or_null(str(sb_pair[0])) as Button
+				if sb != null:
+					sb.position = Vector2(14.0, float(sb_pair[1]))
+					sb.size = Vector2(232.0, 44.0)
+		_refresh_title_chapter_card()
+	if window_viewport != null:
+		window_view_scene = WindowViewScene.new()
+		window_viewport.add_child(window_view_scene)
+		if win_rain_badge != null:
+			window_viewport.move_child(window_view_scene, win_rain_badge.get_index())
+		window_view_scene.spot_reported.connect(func(msg: String) -> void:
+			if window_obs_label != null:
+				window_obs_label.text = msg
+		)
+
+	if door_card_rect != null:
+		door_sector_overlay = ChapterSectorOverlay.new()
+		door_sector_overlay.set("overlay_mode", "door_map")
+		door_card_rect.add_child(door_sector_overlay)
+		door_card_rect.move_child(door_sector_overlay, 0)
+
+	if explore_viewport != null and explore_room_bg != null:
+		explore_sector_overlay = ChapterSectorOverlay.new()
+		explore_sector_overlay.set("overlay_mode", "explore_room")
+		explore_viewport.add_child(explore_sector_overlay)
+		explore_viewport.move_child(explore_sector_overlay, explore_room_bg.get_index() + 1)
+
+	if peep_viewport != null and peep_corridor_bg != null:
+		peep_sector_overlay = ChapterSectorOverlay.new()
+		peep_sector_overlay.set("overlay_mode", "peephole")
+		peep_viewport.add_child(peep_sector_overlay)
+		peep_viewport.move_child(peep_sector_overlay, peep_corridor_bg.get_index() + 1)
+
 	explore_tick_player = AudioStreamPlayer.new()
 	add_child(explore_tick_player)
+
+func _build_chapter_ambient_wav(ch_num: int) -> AudioStreamWAV:
+	var c: int = clampi(ch_num, 1, 5)
+	if ambient_bed_streams.has(c):
+		return ambient_bed_streams[c] as AudioStreamWAV
+	var sr: int = 22050
+	var count: int = sr * 6
+	var pcm := PackedByteArray()
+	pcm.resize(count * 2)
+	var brown: float = 0.0
+	var rng_s: int = 40499 + c * 173
+	for i in range(count):
+		var t: float = float(i) / float(sr)
+		rng_s = (rng_s * 1103515245 + 12345) & 0x7fffffff
+		var wn: float = (float(rng_s) / 1073741824.0) - 1.0
+		var sig: float = 0.0
+		if c == 2:
+			# Lobi Bawah: dengung listrik 60Hz/180Hz & detak relai CCTV ganda tak kaku
+			brown = clampf(brown * 0.94 + wn * 0.06, -1.0, 1.0)
+			var grid_hum: float = sin(TAU * 60.0 * t) * 0.22 + sin(TAU * 180.0 * t) * 0.11
+			var cyc2: float = fmod(t, 1.5)
+			var relay_tick: float = (exp(-pow((cyc2 - 0.15) * 42.0, 2.0)) + exp(-pow((cyc2 - 0.92) * 38.0, 2.0)) * 0.7) * 0.12
+			sig = (brown * 0.44 + grid_hum + relay_tick) * 0.34
+		elif c == 3:
+			# Basement: resonansi pipa 44Hz & tetesan air berjarak alami (bukan metronom 2 detik)
+			brown = clampf(brown * 0.96 + wn * 0.04, -1.0, 1.0)
+			var pipe_drone: float = sin(TAU * 44.0 * t) * 0.25 + sin(TAU * 88.0 * t) * 0.10
+			var drop_a: float = fmod(t, 1.37)
+			var drop_b: float = fmod(t + 0.52, 2.11)
+			var drip_a: float = sin(TAU * lerpf(600.0, 960.0, minf(drop_a * 14.0, 1.0)) * drop_a) * exp(-drop_a * 24.0) * 0.20
+			var drip_b: float = sin(TAU * lerpf(740.0, 1120.0, minf(drop_b * 16.0, 1.0)) * drop_b) * exp(-drop_b * 28.0) * 0.14
+			sig = (brown * 0.48 + pipe_drone + drip_a + drip_b) * 0.35
+		elif c == 4:
+			# Atap Terbuka: derau angin bertiup bergelombang lambat & rintik hujan alami
+			brown = clampf(brown * 0.90 + wn * 0.10, -1.0, 1.0)
+			var gust: float = 0.52 + 0.32 * sin(TAU * (1.0 / 6.0) * t) + 0.16 * sin(TAU * (2.0 / 6.0) * t + 1.1)
+			var rain_tex: float = wn * 0.19 + brown * 0.62
+			sig = (rain_tex * gust + sin(TAU * 68.0 * t) * 0.07) * 0.36
+		elif c == 5:
+			# Zona Karantina: bunker drone & bunyi radar sonar tiap 1.5 detik
+			brown = clampf(brown * 0.95 + wn * 0.05, -1.0, 1.0)
+			var b_hum: float = sin(TAU * 72.0 * t) * 0.22 + sin(TAU * 108.0 * t) * 0.10
+			var sonar_t: float = fmod(t, 1.5)
+			var ping: float = sin(TAU * 520.0 * sonar_t) * exp(-sonar_t * 10.0) * 0.15
+			sig = (brown * 0.44 + b_hum + ping) * 0.34
+		else:
+			# Chapter 1: Kamar 404 malam/siang klasik
+			brown = clampf(brown * 0.96 + wn * 0.04, -1.0, 1.0)
+			var drone: float = sin(TAU * 55.0 * t) * 0.22 + sin(TAU * 82.5 * t) * 0.14 + sin(TAU * 110.0 * t) * 0.08
+			var env: float = 0.85 + 0.15 * sin(TAU * (1.0 / 6.0) * t)
+			sig = (brown * 0.55 + drone * 0.45) * env * 0.35
+		var samp: int = clampi(int(round(sig * 32767.0)), -32767, 32767)
+		pcm[i * 2] = samp & 0xFF
+		pcm[i * 2 + 1] = (samp >> 8) & 0xFF
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
+	wav.stereo = false
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = count
+	wav.data = pcm
+	ambient_bed_streams[c] = wav
+	return wav
+
+func _init_ambient_bed_player() -> void:
+	ambient_bed_player = AudioStreamPlayer.new()
+	add_child(ambient_bed_player)
+	ambient_bed_chapter = clampi(GameState.current_chapter, 1, 5)
+	ambient_bed_player.stream = _build_chapter_ambient_wav(ambient_bed_chapter)
+	ambient_bed_player.volume_db = _vol_to_db(GameState.bgm_volume * 0.22)
+
+func _update_adaptive_backsound(delta: float) -> void:
+	if ambient_bed_player == null:
+		return
+	var in_cutscene: bool = is_playing_frame_video or (opening_video_layer != null and opening_video_layer.visible) or (splash_screen_scene != null and splash_screen_scene.visible)
+	if in_cutscene or GameState.bgm_volume <= 0.001:
+		if ambient_bed_player.playing:
+			ambient_bed_player.stop()
+		return
+	var tgt_ch: int = clampi(GameState.current_chapter, 1, 5)
+	if ambient_bed_chapter != tgt_ch:
+		ambient_bed_chapter = tgt_ch
+		ambient_bed_player.stream = _build_chapter_ambient_wav(tgt_ch)
+		ambient_bed_player.play()
+	elif not ambient_bed_player.playing:
+		ambient_bed_player.play()
+
+	if tgt_ch == 4 and chapter_backdrop_overlay != null and chapter_backdrop_overlay.visible:
+		var bk_t: float = float(chapter_backdrop_overlay.get("anim_t"))
+		var th_cyc: int = int(floor(bk_t / 7.5))
+		if th_cyc != last_thunder_cycle and fmod(bk_t, 7.5) < 0.28 and bk_t > 0.08:
+			last_thunder_cycle = th_cyc
+			if sfx_audio_player != null and not sfx_audio_player.playing and GameState.sfx_volume > 0.01:
+				SynthAudio.play(sfx_audio_player, "thunder_distant", GameState.sfx_volume * 0.58)
+	else:
+		last_thunder_cycle = -1
+
+	var ch_pitches := [1.0, 1.0, 0.94, 0.88, 1.04, 0.92]
+	var base_p: float = ch_pitches[clampi(GameState.current_chapter, 1, 5)]
+	var target_bgm_mul: float = 1.0
+	var target_bgm_pitch: float = base_p
+	var target_bed_mul: float = 0.20
+	var target_bed_pitch: float = 0.95
+
+	if title_screen_layer != null and title_screen_layer.visible:
+		if chapter_select_scene != null and chapter_select_scene.visible:
+			target_bgm_mul = 0.82
+			target_bgm_pitch = 0.96
+			target_bed_mul = 0.26
+			target_bed_pitch = 1.06
+		elif endings_gallery_modal != null and endings_gallery_modal.visible:
+			target_bgm_mul = 0.78
+			target_bgm_pitch = 0.92
+			target_bed_mul = 0.24
+			target_bed_pitch = 0.88
+		else:
+			target_bgm_mul = 0.92
+			target_bgm_pitch = 0.98
+			target_bed_mul = 0.22
+			target_bed_pitch = 0.96
+	elif corridor_walk_scene != null and corridor_walk_scene.visible:
+		target_bgm_mul = 0.65
+		target_bgm_pitch = 1.08
+		target_bed_mul = 0.34
+		target_bed_pitch = 1.24
+	elif room_explore_modal != null and room_explore_modal.visible:
+		target_bgm_mul = 0.70
+		target_bgm_pitch = 1.06
+		target_bed_mul = 0.30
+		target_bed_pitch = 1.18
+	elif peephole_modal != null and peephole_modal.visible:
+		target_bgm_mul = 0.55
+		target_bgm_pitch = 0.86
+		target_bed_mul = 0.32
+		target_bed_pitch = 0.78
+	elif window_modal != null and window_modal.visible:
+		target_bgm_mul = 0.72
+		target_bgm_pitch = base_p * 0.96
+		target_bed_mul = 0.34
+		target_bed_pitch = 1.32
+	elif handheld_console_scene != null and handheld_console_scene.visible:
+		target_bgm_mul = 0.42
+		target_bgm_pitch = 1.02
+		target_bed_mul = 0.14
+		target_bed_pitch = 1.15
+	elif craft_assembly_scene != null and craft_assembly_scene.visible:
+		target_bgm_mul = 0.76
+		target_bgm_pitch = 1.00
+		target_bed_mul = 0.24
+		target_bed_pitch = 1.04
+	elif sleep_pov_scene != null and sleep_pov_scene.visible:
+		target_bgm_mul = 0.45
+		target_bgm_pitch = 0.82
+		target_bed_mul = 0.18
+		target_bed_pitch = 0.74
+	elif vn_dialogue_layer != null and vn_dialogue_layer.visible:
+		target_bgm_mul = 0.56
+		target_bgm_pitch = base_p * 0.90
+		target_bed_mul = 0.30
+		target_bed_pitch = 0.92
+	elif room_event_action_scene != null and room_event_action_scene.visible:
+		target_bgm_mul = 0.68
+		target_bgm_pitch = base_p * 1.04
+		target_bed_mul = 0.30
+		target_bed_pitch = 1.12
+	elif notebook_modal != null and notebook_modal.visible:
+		target_bgm_mul = 0.66
+		target_bgm_pitch = base_p * 0.97
+		target_bed_mul = 0.14
+		target_bed_pitch = 0.94
+	elif GameState.is_night_time:
+		target_bgm_mul = 0.80
+		target_bgm_pitch = base_p * 0.90
+		target_bed_mul = 0.26
+		target_bed_pitch = 0.82
+	else:
+		target_bgm_mul = 0.95
+		target_bgm_pitch = base_p
+		target_bed_mul = 0.18
+		target_bed_pitch = 1.00 if GameState.current_chapter != 4 else 1.25
+
+	var sp: float = clampf(delta * 4.5, 0.0, 1.0)
+	ambient_bed_player.volume_db = lerpf(ambient_bed_player.volume_db, _vol_to_db(GameState.bgm_volume * target_bed_mul), sp)
+	ambient_bed_player.pitch_scale = lerpf(ambient_bed_player.pitch_scale, target_bed_pitch, sp)
+	if bgm_audio_player != null and bgm_audio_player.playing:
+		bgm_audio_player.volume_db = lerpf(bgm_audio_player.volume_db, _vol_to_db(GameState.bgm_volume * target_bgm_mul), sp)
+		bgm_audio_player.pitch_scale = lerpf(bgm_audio_player.pitch_scale, target_bgm_pitch, sp)
 
 	if explore_viewport != null:
 		explore_timer_bg = Panel.new()
@@ -831,6 +1269,11 @@ func _init_interactive_scenes() -> void:
 		explore_timer_lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
 		explore_timer_lbl.add_theme_constant_override("outline_size", 4)
 		explore_timer_bg.add_child(explore_timer_lbl)
+
+func _on_splash_finished() -> void:
+	_ensure_bgm_playing()
+	if title_screen_layer != null:
+		_animate_modal_open(title_screen_layer)
 
 func _hide_all_interactive_scenes() -> void:
 	explore_timer_active = false
@@ -959,7 +1402,12 @@ func _apply_language_ui() -> void:
 	_set_node_text("CanvasLayerUI/TitleScreenLayer/SignpostContainer/BtnTitleOptions", GameState.T("menu_options"))
 	_set_node_text("CanvasLayerUI/TitleScreenLayer/SignpostContainer/BtnTitleCredits", GameState.T("menu_credits"))
 	_set_node_text("CanvasLayerUI/TitleScreenLayer/SignpostContainer/BtnTitleQuit", GameState.T("menu_exit"))
-	_set_node_text("CanvasLayerUI/NameInputModal/NameBox/Title", GameState.T("prep_title"))
+	if pending_chapter_num >= 2 or (name_input_modal != null and name_input_modal.visible):
+		var p_cfg: Dictionary = GameState.get_chapter_config(pending_chapter_num)
+		var p_loc: String = str(p_cfg.get("location_en" if GameState.language == "en" else "location", "")).to_upper()
+		_set_node_text("CanvasLayerUI/NameInputModal/NameBox/Title", GameState.L("PERSIAPAN CHAPTER %d — %s", "CHAPTER %d PREP — %s") % [pending_chapter_num, p_loc])
+	else:
+		_set_node_text("CanvasLayerUI/NameInputModal/NameBox/Title", GameState.adapt_text_for_chapter(GameState.T("prep_title")))
 	_set_node_text("CanvasLayerUI/NameInputModal/NameBox/Sub", GameState.T("prep_sub"))
 	_set_node_text("CanvasLayerUI/NameInputModal/NameBox/CharSelectLabel", GameState.T("prep_choose_char"))
 	if name_line_edit != null:
@@ -984,27 +1432,27 @@ func _apply_language_ui() -> void:
 	_set_node_tooltip("CanvasLayerUI/TopHUD/BtnBackToTitle", GameState.T("hud_home_tip"))
 	_set_node_tooltip("CanvasLayerUI/BtnOpenJournal", GameState.T("hud_book_tip"))
 
-	_set_node_text("CanvasLayerUI/DoorActionModal/DoorCard/DoorTitle", GameState.T("door_title"))
-	_set_node_text("CanvasLayerUI/DoorActionModal/DoorCard/DoorSub", GameState.T("door_sub"))
+	_set_node_text("CanvasLayerUI/DoorActionModal/DoorCard/DoorTitle", GameState.get_corridor_title())
+	_set_node_text("CanvasLayerUI/DoorActionModal/DoorCard/DoorSub", GameState.get_corridor_sub())
 	_set_node_tooltip("CanvasLayerUI/DoorActionModal/DoorCard/BtnCloseDoorModal", GameState.T("door_close_tip"))
-	_set_node_text("CanvasLayerUI/DoorActionModal/DoorCard/BtnDoorLoot/LootBadgeLbl", GameState.T("door_corridor_btn"))
-	_set_node_text("CanvasLayerUI/DoorActionModal/DoorCard/BtnDoorReinforce", GameState.T("door_reinforce"))
+	_set_node_text("CanvasLayerUI/DoorActionModal/DoorCard/BtnDoorLoot/LootBadgeLbl", GameState.get_slot_code("corridor"))
+	_set_node_text("CanvasLayerUI/DoorActionModal/DoorCard/BtnDoorReinforce", GameState.adapt_text_for_chapter(GameState.T("door_reinforce")))
 
 	if btn_flashlight_toggle != null:
 		btn_flashlight_toggle.text = GameState.T("exp_flash_on") if flashlight_enabled else GameState.T("exp_flash_off")
-	_set_node_text("CanvasLayerUI/RoomExploreModal/ExploreViewport/ExploreBottomBar/BtnExploreLeave", GameState.T("exp_leave"))
+	_set_node_text("CanvasLayerUI/RoomExploreModal/ExploreViewport/ExploreBottomBar/BtnExploreLeave", GameState.adapt_text_for_chapter(GameState.T("exp_leave")))
 	_set_node_text("CanvasLayerUI/RoomExploreModal/ExploreViewport/LockChoicePopup/LockDescLbl", GameState.T("exp_lock_desc"))
 	_set_node_text("CanvasLayerUI/RoomExploreModal/ExploreViewport/LockChoicePopup/BtnLockCancel", GameState.T("exp_lock_cancel"))
-	_set_node_text("CanvasLayerUI/RoomExploreModal/ExploreViewport/EncounterOverlay/EncounterBox/BtnEncDistract", GameState.T("exp_enc_distract"))
+	_set_node_text("CanvasLayerUI/RoomExploreModal/ExploreViewport/EncounterOverlay/EncounterBox/BtnEncDistract", GameState.adapt_text_for_chapter(GameState.T("exp_enc_distract")))
 	_set_node_text("CanvasLayerUI/RoomExploreModal/ExploreViewport/EncounterOverlay/EncounterBox/BtnEncForce", GameState.T("exp_enc_force"))
 
 	_set_node_tooltip("CanvasLayerUI/NotebookModal/BookGraphic/BtnTab1", GameState.L("1. Catatan Harian & Kondisi", "1. Daily Notes & Status"))
 	_set_node_tooltip("CanvasLayerUI/NotebookModal/BookGraphic/BtnTab2", GameState.L("2. Logistik (Game, Radio, Senjata, Stok)", "2. Supplies (Game, Radio, Weapon, Stock)"))
 	_set_node_text("CanvasLayerUI/NotebookModal/BtnCloseJournal", GameState.T("book_close"))
 	_set_node_text("CanvasLayerUI/SleepEventModal/SleepBox/BtnKnockKeepClosed", GameState.T("sleep_keep_closed"))
-	_set_node_text("CanvasLayerUI/ScavengeOverlay/ScavengeBanner/ScavengeSubLbl", GameState.T("scav_sub"))
+	_set_node_text("CanvasLayerUI/ScavengeOverlay/ScavengeBanner/ScavengeSubLbl", GameState.adapt_text_for_chapter(GameState.T("scav_sub")))
 
-	_set_node_text("CanvasLayerUI/CraftingModal/CraftCard/CraftTitle", GameState.T("craft_title"))
+	_set_node_text("CanvasLayerUI/CraftingModal/CraftCard/CraftTitle", GameState.adapt_text_for_chapter(GameState.T("craft_title")))
 	_set_node_text("CanvasLayerUI/CraftingModal/CraftCard/BtnCloseCrafting", GameState.T("craft_close"))
 	_set_node_text("CanvasLayerUI/CreditsModal/CreditsCard/CreditsTitle", GameState.T("cred_title"))
 	_set_node_text("CanvasLayerUI/CreditsModal/CreditsCard/CreditsBody", GameState.T("cred_body"))
@@ -1015,13 +1463,37 @@ func _apply_language_ui() -> void:
 	_set_node_text("CanvasLayerUI/EndGameModal/EndCard/BtnEndMenu", GameState.T("end_menu"))
 
 	if peep_title != null:
-		peep_title.text = GameState.T("peep_title")
+		if GameState.current_chapter == 4:
+			peep_title.text = GameState.L("👁️ MENGINTIP DARI CELAH TERPAL TENDA", "👁️ PEEKING THROUGH TENT TARP SLIT")
+		elif GameState.current_chapter == 3:
+			peep_title.text = GameState.L("👁️ MENGINTIP CELAH PALKA BASEMENT", "👁️ PEEKING THROUGH BASEMENT HATCH SLIT")
+		elif GameState.current_chapter == 2:
+			peep_title.text = GameState.L("👁️ MENGINTIP DARI PINTU POS LOBI", "👁️ PEEKING OUT LOBBY SECURITY DOOR")
+		elif GameState.current_chapter >= 5:
+			peep_title.text = GameState.L("👁️ MENGINTIP CELAH PINTU KARANTINA", "👁️ PEEKING THROUGH QUARANTINE SLIT")
+		else:
+			peep_title.text = GameState.adapt_text_for_chapter(GameState.T("peep_title"))
+	if peep_sector_overlay != null:
+		peep_sector_overlay.visible = (GameState.current_chapter >= 2)
+		peep_sector_overlay.queue_redraw()
+	if peep_bezel_mask != null:
+		if GameState.current_chapter == 4:
+			peep_bezel_mask.modulate = Color(0.25, 0.30, 0.25, 0.32)
+		else:
+			peep_bezel_mask.modulate = Color.WHITE
 	if peep_sub_label != null and (peephole_modal == null or not peephole_modal.visible):
 		peep_sub_label.text = GameState.T("peep_sub")
 	if btn_close_peephole != null:
 		btn_close_peephole.text = GameState.T("peep_close")
 	if window_title != null:
-		window_title.text = GameState.T("win_title")
+		var w_titles := {
+			1: GameState.T("win_title"),
+			2: GameState.L("🪟 KACA DEPAN LOBI — LANTAI 1", "🪟 LOBBY GLASS FRONT — 1ST FLOOR"),
+			3: GameState.L("🕳️ KISI VENTILASI BASEMENT", "🕳️ BASEMENT VENTILATION GRATE"),
+			4: GameState.L("🗼 PENGAWASAN ATAP GEDUNG", "🗼 ROOFTOP LOOKOUT"),
+			5: GameState.L("🚨 POS PENGAWAS KARANTINA", "🚨 QUARANTINE CHECKPOINT")
+		}
+		window_title.text = str(w_titles.get(GameState.current_chapter, GameState.T("win_title")))
 	if win_rain_badge != null:
 		win_rain_badge.text = GameState.T("win_rain_active")
 	if btn_close_window != null:
@@ -1128,20 +1600,24 @@ func _setup_room_tooltips() -> void:
 	_bind_room_tooltip(btn_click_soup, func() -> String:
 		var n: int = int(GameState.inventory["food"])
 		var half_s: String = GameState.L(" + 1/2 Terbuka", " + 1/2 Open") if GameState.half_soup_open else ""
-		return GameState.L("🍲 Lemari Makanan — Kaleng Sup (x%d%s)\nKlik untuk buka Pintu Lemari & atur Jatah Porsi (0 AP)", "🍲 Supply Cabinet — Soup Cans (x%d%s)\nClick to open Cabinet & pick Full/Half Ration (0 AP)") % [n, half_s]
+		var storage_word := GameState.L("Tas Ekspedisi Atas", "Upper Expedition Pack") if GameState.current_chapter == 4 else (GameState.L("Loker", "Locker") if GameState.current_chapter in [2, 5] else (GameState.L("Rak Besi", "Steel Rack") if GameState.current_chapter == 3 else GameState.L("Lemari", "Cabinet")))
+		return GameState.L("🍲 %s — Kaleng Sup (x%d%s)\nKlik untuk buka & atur Jatah Porsi (0 AP)", "🍲 %s — Soup Cans (x%d%s)\nClick to open & pick Full/Half Ration (0 AP)") % [storage_word, n, half_s]
 	)
 	_bind_room_tooltip(btn_click_water, func() -> String:
 		var n: int = int(GameState.inventory["water"])
 		var bonus := GameState.L(" (+Bonus Medis Siska!)", " (+Siska Nurse Bonus!)") if GameState.selected_character == "siska" else ""
-		return GameState.L("💧 Lemari Minuman — Air Bersih (x%d)\nKlik untuk buka Lemari & teguk air terukur%s (0 AP)", "💧 Supply Cabinet — Clean Water (x%d)\nClick to open Cabinet & drink carefully%s (0 AP)") % [n, bonus]
+		var water_loc := GameState.L("Tas Ekspedisi Atas", "Upper Expedition Pack") if GameState.current_chapter == 4 else GameState.L("Penyimpanan Minuman", "Hydration Pack")
+		return GameState.L("💧 %s — Air Bersih (x%d)\nKlik untuk teguk air terukur%s (0 AP)", "💧 %s — Clean Water (x%d)\nClick to open & drink carefully%s (0 AP)") % [water_loc, n, bonus]
 	)
 	_bind_room_tooltip(btn_click_medkit, func() -> String:
 		var n: int = int(GameState.inventory["medkit"])
 		var bonus := GameState.L(" (+Bonus Medis Siska!)", " (+Siska Nurse Bonus!)") if GameState.selected_character == "siska" else ""
-		return GameState.L("➕ Lemari Medis — Kotak P3K (x%d)\nKlik untuk buka Lemari & perban luka%s (0 AP)", "➕ Medical Shelf — First-Aid Kit (x%d)\nClick to open Cabinet & bandage wounds%s (0 AP)") % [n, bonus]
+		var med_loc := GameState.L("Peti Airdrop Bawah", "Lower Airdrop Crate") if GameState.current_chapter == 4 else GameState.L("Peti Medis", "Medical Compartment")
+		return GameState.L("➕ %s — Kotak P3K (x%d)\nKlik untuk mengobati & perban luka%s (0 AP)", "➕ %s — First-Aid Kit (x%d)\nClick to open & bandage wounds%s (0 AP)") % [med_loc, n, bonus]
 	)
 	_bind_room_tooltip(btn_click_poison, func() -> String:
-		return GameState.L("🧪 Rak Utilitas — Racun Hama (x%d) & Baterai (x%d)\nKlik untuk buka Rak Bawah Lemari Logistik", "🧪 Utility Shelf — Rat Poison (x%d) & Cells (x%d)\nClick to inspect Bottom Cabinet Shelf") % [int(GameState.inventory.get("rat_poison", 0)), int(GameState.inventory.get("power_cell", 0))]
+		var util_loc := GameState.L("Peti Airdrop Bawah", "Lower Airdrop Crate") if GameState.current_chapter == 4 else GameState.L("Slot Utilitas", "Utility Compartment")
+		return GameState.L("🧪 %s — Racun Hama (x%d) & Baterai (x%d)\nKlik untuk cek kompartemen bawah", "🧪 %s — Rat Poison (x%d) & Cells (x%d)\nClick to inspect lower storage") % [util_loc, int(GameState.inventory.get("rat_poison", 0)), int(GameState.inventory.get("power_cell", 0))]
 	)
 	_bind_room_tooltip(btn_click_pipe, func() -> String:
 		var dur_str: String = ("%d/%d" % [GameState.weapon_durability, GameState.max_weapon_durability]) if GameState.inventory["weapon"] else (GameState.L("Patah (0/%d)", "Broken (0/%d)") % GameState.max_weapon_durability)
@@ -1157,39 +1633,137 @@ func _setup_room_tooltips() -> void:
 	_bind_room_tooltip(btn_click_game, func() -> String:
 		var bat: int = GameState.console_battery
 		var ap_tag: String = GameState.L("Latihan Bebas 0 AP", "Free-Play 0 AP") if GameState.game_played_today else GameState.L("+20..+40% Waras • 1 AP", "+20..+40% Sanity • 1 AP")
-		return GameState.L("🎮 Konsol ROOM-BOY 404 (Baterai: %d%%)\n3 Kaset: SKY RAID, ZOMBIE HUNT, 404 DODGE (%s)", "🎮 ROOM-BOY 404 Console (Battery: %d%%)\n3 Games: SKY RAID, ZOMBIE HUNT, 404 DODGE (%s)") % [bat, ap_tag]
+		return GameState.L("🎮 Konsol ROOM-BOY 404 (Baterai: %d%%)\n10 Kaset Game Retro (%s)", "🎮 ROOM-BOY 404 Console (Battery: %d%%)\n10 Retro Cartridge Games (%s)") % [bat, ap_tag]
 	)
 	_bind_room_tooltip(btn_click_toolkit, func() -> String:
 		var tl: int = int(GameState.inventory.get("toolkit", 0))
 		var rp: int = int(GameState.inventory.get("radio_parts", 0))
 		var rad_note: String = GameState.L("Radio Terpasang", "Radio Built") if bool(GameState.inventory.get("has_radio", false)) else (GameState.L("Part Radio %d/3", "Radio Parts %d/3") % rp)
-		return GameState.L("🧰 Meja Rakit & Cetak Biru (Alat: x%d • %s)\nKlik untuk merakit Radio & Instalasi Kamar 404 (1 AP)", "🧰 Workbench & Blueprints (Tools: x%d • %s)\nClick to assemble Radio & Room 404 Upgrades (1 AP)") % [tl, rad_note]
+		var hm := GameState.get_home_name()
+		return GameState.L("🧰 Meja Rakit & Cetak Biru — %s (Alat: x%d • %s)\nKlik untuk merakit Radio & 8 Instalasi Pertahanan (1 AP)", "🧰 Workbench & Blueprints — %s (Tools: x%d • %s)\nClick to assemble Radio & 8 Defense Upgrades (1 AP)") % [hm, tl, rad_note]
 	)
 	_bind_room_tooltip(btn_click_door, func() -> String:
-		var status := ""
+		var status: String = ""
 		if GameState.is_night_time:
-			status = GameState.L("Sudah malam (Terlalu berbahaya keluar) — klik Kasur untuk tidur", "Night has fallen (Too dangerous outside) — click Bed to sleep")
+			var rest_w := GameState.L("Tenda Atap", "Rooftop Tent") if GameState.current_chapter == 4 else (GameState.L("Velbed", "Cot") if GameState.current_chapter in [2, 5] else GameState.L("Kasur", "Bed"))
+			status = GameState.L("Sudah malam (Terlalu berbahaya keluar) — klik %s untuk istirahat", "Night has fallen (Too dangerous outside) — click %s to rest") % rest_w
 		elif GameState.door_used_today:
 			status = GameState.L("Sudah dipakai hari ini — tunggu besok", "Already used today — wait until tomorrow")
 		else:
-			status = GameState.L("Klik untuk Jelajah Lorong Berwaktu atau Paku Papan Barikade (1 AP)", "Click for Timed Hallway Scavenging or Hammer Barricade (1 AP)")
-		return GameState.L("🚪 Pintu Kamar 404 (Barikade: %d%%)\n%s", "🚪 Room 404 Door (Barricade: %d%%)\n%s") % [GameState.barricade, status]
+			status = GameState.L("Klik untuk Jelajah %s atau Perkuat Barikade (1 AP)", "Click to Scavenge %s or Hammer Barricade (1 AP)") % GameState.get_corridor_title()
+		var door_nm := GameState.L("Akses Tangga %s", "%s Access Hatch") % GameState.get_home_name() if GameState.current_chapter == 4 else (GameState.L("Gerbang %s", "%s Gate") % GameState.get_home_name() if GameState.current_chapter >= 2 else GameState.L("Pintu Kamar 404", "Room 404 Door"))
+		return GameState.L("🚪 %s (Barikade: %d%%)\n%s", "🚪 %s (Barricade: %d%%)\n%s") % [door_nm, GameState.barricade, status]
 	)
 	_bind_room_tooltip(btn_click_window, func() -> String:
-		return GameState.L("🪟 Jendela Lantai 4\nKlik untuk mengintip kondisi kota & cuaca luar (0 AP)", "🪟 4th Floor Window\nClick to look outside at the street & weather (0 AP)")
+		var win_names := {
+			1: GameState.L("🪟 Jendela Lantai 4", "🪟 4th Floor Window"),
+			2: GameState.L("🪟 Kaca Depan Lobi (Lantai 1)", "🪟 Front Lobby Glass (1st Floor)"),
+			3: GameState.L("🕳️ Kisi Ventilasi Basement", "🕳️ Basement Vent Grate"),
+			4: GameState.L("🗼 Tepi Pengawasan Atap", "🗼 Rooftop Lookout Edge"),
+			5: GameState.L("🚨 Celah Pengawas Karantina", "🚨 Quarantine Watch Slit")
+		}
+		var w_lbl: String = str(win_names.get(GameState.current_chapter, win_names[1]))
+		return GameState.L("%s\nKlik untuk mengintip kondisi luar & cuaca (0 AP)", "%s\nClick to check outside conditions & weather (0 AP)") % w_lbl
 	)
 	_bind_room_tooltip(btn_click_bed, func() -> String:
-		var warn := GameState.L("\n⚠️ Masih ada Event Kamar belum diselesaikan!", "\n⚠️ Unresolved Room Event in Tab 3!") if GameState.has_unresolved_room_event() else ""
-		return GameState.L("🛏️ Kasur Kamar 404\nPilih Tidur Lelap atau Berjaga Semalaman (POV Matikan Lampu)%s", "🛏️ Room 404 Bed\nChoose Deep Sleep or Night Watch (Lamp-Off Ceiling POV)%s") % warn
+		var warn := GameState.L("\n⚠️ Masih ada Event belum diselesaikan!", "\n⚠️ Unresolved Event in Notebook Tab 3!") if GameState.has_unresolved_room_event() else ""
+		var bed_nm := GameState.L("Tenda Shelter Atap", "Rooftop Shelter Tent") if GameState.current_chapter == 4 else (GameState.L("Velbed %s", "%s Folding Cot") % GameState.get_home_name() if GameState.current_chapter in [2, 5] else (GameState.L("Matras %s", "%s Utility Bunk") % GameState.get_home_name() if GameState.current_chapter == 3 else GameState.L("Kasur Kamar 404", "Room 404 Bed")))
+		return GameState.L("🛏️ %s\nPilih Istirahat Lelap atau Berjaga Semalaman (POV Matikan Lampu)%s", "🛏️ %s\nChoose Deep Sleep or Night Watch (Lamp-Off POV)%s") % [bed_nm, warn]
 	)
 	_bind_room_tooltip(btn_click_character, func() -> String:
 		var prof := GameState.get_character_profile(GameState.selected_character)
 		return GameState.L("👤 %s (%s)\nKlik untuk mendengar kondisi & keluhannya (0 AP)", "👤 %s (%s)\nClick to hear how they are holding up (0 AP)") % [GameState.player_name, str(prof.get("role", "Survivor"))]
 	)
 	_bind_room_tooltip(btn_click_hazard, func() -> String:
-		var ev_title := str(GameState.current_room_event.get("title", GameState.L("Gangguan Kamar", "Room Hazard")))
+		var ev_title := str(GameState.current_room_event.get("title", GameState.L("Gangguan Lokasi", "Site Hazard")))
 		return GameState.L("⚠️ %s\nKlik langsung untuk menangani Event di Buku Catatan!", "⚠️ %s\nClick to handle this Event in the Notebook!") % ev_title
 	)
+	_bind_room_tooltip(btn_click_lamp, func() -> String:
+		var state_txt := GameState.L("MENYALA", "ON") if GameState.room_lamp_on else GameState.L("MATI (Mode Gelap)", "OFF (Dark Stealth)")
+		var lamp_names := {
+			1: GameState.L("💡 Lampu Gantung Kamar 404", "💡 Room 404 Hanging Lamp"),
+			2: GameState.L("💡 Lampu Neon Lobi", "💡 Lobby Fluorescent Tube"),
+			3: GameState.L("💡 Lampu Sangkar Basement", "💡 Basement Cage Lamp"),
+			4: GameState.L("🏮 Lentera Tenda Atap", "🏮 Rooftop Tent Lantern"),
+			5: GameState.L("🚨 Lampu Darurat Karantina", "🚨 Quarantine Emergency Strip")
+		}
+		var l_lbl: String = str(lamp_names.get(GameState.current_chapter, lamp_names[1]))
+		return GameState.L("%s [%s]\nKlik untuk menyalakan / mematikan lampu & mengayunkan sakelar (0 AP)", "%s [%s]\nClick to toggle light & switch (0 AP)") % [l_lbl, state_txt]
+	)
+	if btn_click_chapter_prop != null:
+		_bind_room_tooltip(btn_click_chapter_prop, func() -> String:
+			match GameState.current_chapter:
+				2:
+					return GameState.L("📹 Monitor CCTV Keamanan Lobi\nKlik untuk memantau pergerakan luar gerbang (0 AP)", "📹 Lobby Security CCTV\nClick to check exterior gate activity (0 AP)")
+				3:
+					return GameState.L("⚙️ Boiler & Katup Pipa Basement\nKlik untuk mengecek tekanan uap & kondisi lorong (0 AP)", "⚙️ Basement Boiler & Pipe Valve\nClick to inspect steam pressure & tunnel safety (0 AP)")
+				4:
+					return GameState.L("🗼 Menara Sinyal & Radar Atap\nKlik untuk memantau sinyal helikopter & badai (0 AP)", "🗼 Rooftop Signal Tower\nClick to check chopper radar & storm watch (0 AP)")
+				5:
+					return GameState.L("🧬 Layar Penganalisis Serum Karantina\nKlik untuk memantau perimeter & progres vaksin (0 AP)", "🧬 Quarantine Serum Analyzer\nClick to check perimeter & vaccine status (0 AP)")
+				_:
+					return ""
+		)
+
+func _on_btn_click_chapter_prop_pressed() -> void:
+	if GameState.is_game_over or GameState.is_victory or GameState.current_chapter <= 1:
+		return
+	var ch: int = GameState.current_chapter
+	var report := ""
+	var pop_txt := ""
+	var pop_col := Color(0.45, 0.92, 1.0, 1.0)
+	var first_today: bool = (chapter_prop_check_day != GameState.day)
+	match ch:
+		2:
+			SynthAudio.play(sfx_audio_player, "keycard_beep", GameState.sfx_volume * 0.7)
+			pop_txt = GameState.L("📹 CCTV Lobi", "📹 Lobby CCTV")
+			var threat_lv: String = GameState.L("TINGGI (Waspadai Pelari Malam!)", "HIGH (Watch for Fast Runners!)") if GameState.barricade < 70 else GameState.L("Terkendali", "Steady")
+			report = GameState.L("📹 [CCTV] %d+ pelari malam terpantau di sekitar %s & %s. Status gerbang: %s.", "📹 [CCTV] %d+ fast infected spotted near %s & %s. Gate status: %s.") % [5 + GameState.get_current_level() * 2, GameState.get_slot_name("405"), GameState.get_slot_name("401"), threat_lv]
+		3:
+			SynthAudio.play(sfx_audio_player, "steam_hiss", GameState.sfx_volume * 0.70)
+			pop_txt = GameState.L("⚙️ Lepas Uap Boiler", "⚙️ Steam Venting")
+			pop_col = Color(0.45, 0.96, 0.58, 1.0)
+			if first_today:
+				GameState.barricade = clampi(GameState.barricade + 4, 0, 100)
+			var filt_txt: String = GameState.L("Filter Ventilasi AKTIF!", "Vent Filter ACTIVE!") if bool(GameState.crafted_upgrades.get("vent_filter", false)) else GameState.L("Rakit Filter Ventilasi agar aman dari gas.", "Craft a Vent Filter against fumes.")
+			report = GameState.L("⚙️ [Boiler] Tekanan uap dilepas! Palka Basement kini %d%%. %s", "⚙️ [Boiler] Steam vented! Hatch integrity now %d%%. %s") % [GameState.barricade, filt_txt]
+		4:
+			SynthAudio.play(sfx_audio_player, "radio_static", GameState.sfx_volume * 0.65)
+			pop_txt = GameState.L("🗼 Radar Atap", "🗼 Roof Radar")
+			pop_col = Color(0.98, 0.85, 0.34, 1.0)
+			var roof_st: String = GameState.L("Sinyal helikopter SIAP dipancarkan lewat Radio!", "Chopper signal READY on Radio!") if GameState.stage >= 5 else GameState.L("Helikopter masuk radar mulai Day 5!", "Chopper enters radar Day 5+!")
+			report = GameState.L("🗼 [Menara Atap] %s (Day %d)", "🗼 [Roof Tower] %s (Day %d)") % [roof_st, GameState.day]
+		5:
+			SynthAudio.play(sfx_audio_player, "keycard_beep", GameState.sfx_volume * 0.75)
+			pop_txt = GameState.L("🧬 Kalibrasi Sensor", "🧬 Bio-Sensor Scan")
+			pop_col = Color(0.98, 0.45, 0.45, 1.0)
+			if first_today:
+				GameState.barricade = clampi(GameState.barricade + 5, 0, 100)
+			var vac_ok: bool = bool(GameState.quest_flags.get("has_vaccine_case", false))
+			report = GameState.L("🧬 [Sensor Karantina] Segel +%d%%! Koper Vaksin %s!", "🧬 [Bio-Sensor] Seal at %d%%! Vaccine Case %s!") % [GameState.barricade, GameState.L("SUDAH DIAMANKAN", "SECURED") if vac_ok else GameState.L("belum ditemukan di %s", "still inside %s") % GameState.get_slot_name("405")]
+	if first_today:
+		chapter_prop_check_day = GameState.day
+		GameState.sanity = clampi(GameState.sanity + (3 if ch == 4 else 2), 0, 100)
+		GameState.state_updated.emit()
+		pop_txt += (" (+3%)" if ch == 4 else " (+2%)")
+	_spawn_floating_text(pop_txt, btn_click_chapter_prop.position + btn_click_chapter_prop.size * 0.5, pop_col)
+	_show_toast(report)
+	_show_speech_bubble(report)
+
+func _on_btn_click_lamp_pressed() -> void:
+	var msg: String = GameState.toggle_room_lamp()
+	SynthAudio.play(sfx_audio_player, "light_click", GameState.sfx_volume)
+	if GameState.room_lamp_on:
+		SynthAudio.play(sfx_audio_player, "lamp_buzz", GameState.sfx_volume * 0.35)
+	if room_lamp_overlay != null:
+		room_lamp_overlay.trigger_swing(0.18)
+	_spawn_floating_text(
+		GameState.L("💡 LAMPU ON" if GameState.room_lamp_on else "🌑 LAMPU OFF", "💡 LAMP ON" if GameState.room_lamp_on else "🌑 LAMP OFF"),
+		Vector2(640.0, 128.0),
+		Color(1.0, 0.92, 0.45, 1.0) if GameState.room_lamp_on else Color(0.66, 0.78, 0.96, 1.0)
+	)
+	_show_toast(msg)
+	_refresh_tooltip_content_and_pos()
 
 func _refresh_tooltip_content_and_pos() -> void:
 	if room_tooltip == null or tooltip_label == null or not active_tooltip_getter.is_valid():
@@ -1229,6 +1803,17 @@ func _is_any_modal_open() -> bool:
 		or (title_screen_layer != null and title_screen_layer.visible)
 		or (opening_video_layer != null and opening_video_layer.visible)
 	)
+
+func _animate_modal_open(ctrl: Control) -> void:
+	if ctrl == null:
+		return
+	ctrl.visible = true
+	ctrl.pivot_offset = ctrl.size * 0.5
+	ctrl.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	ctrl.scale = Vector2(0.94, 0.94)
+	var tw := create_tween()
+	tw.tween_property(ctrl, "modulate:a", 1.0, 0.16)
+	tw.parallel().tween_property(ctrl, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _flash_screen(flash_color: Color, peak_alpha: float = 0.28, duration: float = 0.35) -> void:
 	if screen_flash_overlay == null:
@@ -1277,7 +1862,7 @@ func _setup_corridor_door_hover_hints() -> void:
 			)
 			b.mouse_exited.connect(func():
 				if door_sub_label != null:
-					door_sub_label.text = GameState.T("door_sub")
+					door_sub_label.text = GameState.get_corridor_sub()
 			)
 
 	if btn_toggle_weapon != null:
@@ -1287,16 +1872,17 @@ func _setup_corridor_door_hover_hints() -> void:
 		)
 		btn_toggle_weapon.mouse_exited.connect(func():
 			if door_sub_label != null:
-				door_sub_label.text = GameState.T("door_sub")
+				door_sub_label.text = GameState.get_corridor_sub()
 		)
 	if btn_door_reinforce != null:
 		btn_door_reinforce.mouse_entered.connect(func():
 			if door_sub_label != null:
-				door_sub_label.text = GameState.L("🔨 Tidak keluar — Paku papan tambahan di Pintu 404 (+30% Barikade & perbaiki Pipa).", "🔨 Stay inside — Board up Door 404 (+30% Barricade & repair Pipe).")
+				var home_nm := GameState.get_slot_name("404")
+				door_sub_label.text = GameState.L("🔨 Tidak keluar — Paku papan tambahan di %s (+30%% Barikade & perbaiki Pipa).", "🔨 Stay inside — Board up %s (+30%% Barricade & repair Pipe).") % home_nm
 		)
 		btn_door_reinforce.mouse_exited.connect(func():
 			if door_sub_label != null:
-				door_sub_label.text = GameState.T("door_sub")
+				door_sub_label.text = GameState.get_corridor_sub()
 		)
 
 	var spot_btns := [btn_explore_spot_1, btn_explore_spot_2, btn_explore_spot_3, btn_explore_spot_4]
@@ -1401,14 +1987,14 @@ func _process(delta: float) -> void:
 						explore_timer_bar.color = Color(0.24, 0.86, 0.48, 0.92)
 				if explore_timer_lbl != null:
 					if explore_time_left <= 8.0:
-						explore_timer_lbl.text = GameState.L("⚠️ ZOMBIE MENDEKATI RUANGAN: %.1fs! SEGERA KLIK [KEMBALI KE KAMAR 404]!", "⚠️ ZOMBIES CLOSING IN: %.1fs! CLICK [RETURN TO ROOM 404] IMMEDIATELY!") % explore_time_left
+						explore_timer_lbl.text = GameState.L("⚠️ ZOMBIE MENDEKATI RUANGAN: %.1fs! SEGERA KLIK [KEMBALI KE %s]!", "⚠️ ZOMBIES CLOSING IN: %.1fs! CLICK [RETURN TO %s] IMMEDIATELY!") % [explore_time_left, GameState.get_home_name().to_upper()]
 					else:
 						explore_timer_lbl.text = GameState.L("⏱️ BATAS WAKTU AMAN MENGGELEDAH: %.1fs", "⏱️ SAFE SCAVENGE TIME LIMIT: %.1fs") % explore_time_left
 				if btn_explore_leave != null:
 					if explore_time_left <= 8.0:
 						btn_explore_leave.text = GameState.L("🏃 KEMBALI SEGERA SEBELUM TERKEPUNG! (%.0fs)", "🏃 RETURN IMMEDIATELY BEFORE AMBUSH! (%.0fs)") % ceil(explore_time_left)
 					else:
-						btn_explore_leave.text = GameState.T("exp_leave")
+						btn_explore_leave.text = GameState.adapt_text_for_chapter(GameState.T("exp_leave"))
 				if explore_time_left <= 8.0:
 					explore_tick_cd -= delta
 					if explore_tick_cd <= 0.0:
@@ -1465,6 +2051,7 @@ func _process(delta: float) -> void:
 		_update_radio_tuner_readout()
 
 	# Mini-game Konsol Genggam "404 DODGE"
+	_update_adaptive_backsound(delta)
 	if game_console_modal != null and game_console_modal.visible and con_running and not con_finished:
 		con_time_left = maxf(0.0, con_time_left - delta)
 		if con_timer_lbl != null:
@@ -1691,7 +2278,13 @@ func _unhandled_input(event: InputEvent) -> void:
 # =====================================================================
 # 1. HALAMAN MENU AWAL & CONTINUE / LOAD GAME
 # =====================================================================
+func _refresh_title_chapter_card() -> void:
+	if btn_title_chapters == null:
+		return
+	btn_title_chapters.text = GameState.L("Chapter (%d/5)", "Chapter (%d/5)") % GameState.highest_unlocked_chapter
+
 func _refresh_continue_button() -> void:
+	_refresh_title_chapter_card()
 	if btn_title_continue == null:
 		return
 	if GameState.has_save_game():
@@ -1837,6 +2430,10 @@ func _play_phase_transition(title_str: String, sub_str: String = "", title_col: 
 		day_intro_tween.kill()
 
 	day_intro_title.text = title_str
+	day_intro_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	day_intro_title.position = Vector2(80.0, 265.0)
+	day_intro_title.size = Vector2(1120.0, 125.0)
+	day_intro_title.add_theme_font_size_override("font_size", 32 if title_str.length() > 18 else 54)
 	day_intro_title.add_theme_color_override("font_color", title_col)
 	if day_intro_sub != null:
 		var clean_sub := sub_str.strip_edges()
@@ -1864,7 +2461,17 @@ func _play_day_intro_transition(day_num: int, skip_subtitle: String = "", on_fin
 
 func _on_btn_title_play_pressed() -> void:
 	_play_sfx("click")
+	if chapter_select_scene != null:
+		chapter_select_scene.open_chapter_select()
+		return
+	_on_chapter_selected(1)
+
+func _on_chapter_selected(ch_num: int) -> void:
+	pending_chapter_num = clampi(ch_num, 1, 5)
 	if name_input_modal != null:
+		var ch_cfg: Dictionary = GameState.get_chapter_config(pending_chapter_num)
+		var loc_s: String = str(ch_cfg["location_en"] if GameState.language == "en" else ch_cfg["location"]).to_upper()
+		_set_node_text("CanvasLayerUI/NameInputModal/NameBox/Title", GameState.L("PERSIAPAN CHAPTER %d — %s", "CHAPTER %d PREP — %s") % [pending_chapter_num, loc_s])
 		pending_char_id = GameState.selected_character if GameState.CHARACTER_PROFILES.has(GameState.selected_character) else "raka"
 		_select_start_character(pending_char_id, false)
 		var cur_name: String = GameState.player_name if not GameState.player_name.is_empty() else "Raka"
@@ -1873,7 +2480,7 @@ func _on_btn_title_play_pressed() -> void:
 		name_input_modal.visible = true
 		name_line_edit.grab_focus()
 		return
-	GameState.start_new_game("Raka", true, "raka", false)
+	GameState.start_new_game("Raka", true, "raka", false, pending_chapter_num)
 	title_screen_layer.visible = false
 	_start_opening_video()
 
@@ -1980,7 +2587,7 @@ func _render_gallery_tab(tab_idx: int) -> void:
 
 	var tab_btns := [btn_gal_tab_1, btn_gal_tab_2, btn_gal_tab_3, btn_gal_tab_4, btn_gal_tab_5]
 	var ui_tbl: Dictionary = LocaleData.UI.get(GameState.language, LocaleData.UI["id"])
-	var short_names: Array = ui_tbl.get("gal_tabs", ["1. Helikopter", "2. Vaksin Hazmat", "3. Terowongan", "4. Day 30", "5. Bad Ending"])
+	var short_names: Array = ui_tbl.get("gal_tabs", ["1. Helikopter (Ch.4)", "2. Karantina (Ch.5)", "3. Terowongan (Ch.3)", "4. Day 10 (Ch.1–2)", "5. Bad Ending"])
 	for i in range(tab_btns.size()):
 		var tb: Button = tab_btns[i]
 		if tb == null:
@@ -2033,10 +2640,50 @@ func _on_btn_confirm_start_video_pressed() -> void:
 	var chosen_name := name_line_edit.text.strip_edges()
 	if chosen_name.is_empty():
 		chosen_name = str(GameState.CHARACTER_PROFILES.get(pending_char_id, {}).get("name", "Raka"))
-	GameState.start_new_game(chosen_name, true, pending_char_id, pending_scavenge_mode)
-	name_input_modal.visible = false
-	title_screen_layer.visible = false
-	_start_opening_video()
+	GameState.start_new_game(chosen_name, true, pending_char_id, pending_scavenge_mode, pending_chapter_num)
+	if GameState.current_chapter <= 1:
+		name_input_modal.visible = false
+		title_screen_layer.visible = false
+		_start_opening_video()
+	else:
+		# Tutup layar dulu dengan tirai hitam penuh sebelum melepas TitleScreenLayer agar visual Chapter 1 tidak pernah bocor 1 frame pun!
+		if day_transition_layer != null:
+			day_transition_layer.visible = true
+			day_transition_layer.modulate = Color(1.0, 1.0, 1.0, 1.0)
+		name_input_modal.visible = false
+		title_screen_layer.visible = false
+		opening_video_layer.visible = false
+		day1_onboarding_shown = false
+		last_known_health = GameState.health
+		room_hotspots.visible = true
+		top_hud.visible = true
+		btn_open_journal.visible = true
+		notebook_modal.visible = false
+		_ensure_bgm_playing()
+		_on_state_updated()
+		if chapter_backdrop_overlay != null:
+			chapter_backdrop_overlay.visible = true
+			chapter_backdrop_overlay.queue_redraw()
+		if room_lamp_overlay != null:
+			room_lamp_overlay.visible = true
+			room_lamp_overlay.queue_redraw()
+
+		var ch_cfg: Dictionary = GameState.get_chapter_config(GameState.current_chapter)
+		var ch_title: String = str(ch_cfg["title_en"] if GameState.language == "en" else ch_cfg["title"])
+		var ch_loc_only: String = str(ch_cfg["location_en"] if GameState.language == "en" else ch_cfg["location"])
+		var ch_hook: String = str(ch_cfg["desc_en"] if GameState.language == "en" else ch_cfg["desc"])
+		var ch_loc: String = "%s • Day 1\n%s" % [ch_loc_only, ch_hook]
+		var intro_sfx: String = "thunder_distant" if GameState.current_chapter == 4 else ("steam_hiss" if GameState.current_chapter == 3 else "keycard_beep")
+		if sfx_audio_player != null:
+			SynthAudio.play(sfx_audio_player, intro_sfx, GameState.sfx_volume * 0.85)
+		_play_phase_transition(ch_title, ch_loc, Color(0.98, 0.85, 0.34, 1.0), func():
+			if GameState.is_scavenge_mode and GameState.stage == 1:
+				_start_scavenge_phase()
+			else:
+				GameState.notebook_page = 0
+				_render_notebook_page()
+				notebook_modal.visible = true
+		)
 
 func _on_btn_cancel_name_pressed() -> void:
 	_play_sfx("click")
@@ -2103,13 +2750,6 @@ func _start_opening_video() -> void:
 	if btn_skip_video != null:
 		btn_skip_video.visible = false
 	opening_video_layer.visible = true
-	if ResourceLoader.exists("res://assets/video/opening_404.ogv"):
-		video_frame_rect.visible = false
-		native_ogv_player.visible = true
-		native_ogv_player.stream = load("res://assets/video/opening_404.ogv")
-		native_ogv_player.play()
-		return
-
 	native_ogv_player.visible = false
 	video_frame_rect.visible = true
 	current_video_frame = 0
@@ -2165,9 +2805,19 @@ func _start_scavenge_phase() -> void:
 		"medkit": "res://assets/props/medkit.svg",
 		"rat_poison": "res://assets/props/prop_poison.svg",
 		"toolkit": "res://assets/props/prop_toolkit.svg",
+		"power_cell": "res://assets/props/prop_game.svg",
 		"has_radio": "res://assets/props/prop_radio.svg"
 	}
-	scavenge_slot_keys = ["food", "water", "medkit", "rat_poison", "toolkit", "food", "water", "has_radio"]
+	if GameState.current_chapter == 2:
+		scavenge_slot_keys = ["food", "water", "toolkit", "power_cell", "toolkit", "medkit", "power_cell", "has_radio"]
+	elif GameState.current_chapter == 3:
+		scavenge_slot_keys = ["food", "water", "rat_poison", "toolkit", "water", "medkit", "rat_poison", "has_radio"]
+	elif GameState.current_chapter == 4:
+		scavenge_slot_keys = ["food", "water", "toolkit", "power_cell", "medkit", "toolkit", "water", "has_radio"]
+	elif GameState.current_chapter >= 5:
+		scavenge_slot_keys = ["food", "water", "medkit", "medkit", "toolkit", "rat_poison", "power_cell", "has_radio"]
+	else:
+		scavenge_slot_keys = ["food", "water", "medkit", "rat_poison", "toolkit", "food", "water", "has_radio"]
 	scavenge_slot_keys.shuffle()
 	for i in range(scav_buttons.size()):
 		var btn: Button = scav_buttons[i]
@@ -2182,9 +2832,10 @@ func _start_scavenge_phase() -> void:
 	scavenge_active = true
 	room_hotspots.visible = false
 	btn_open_journal.visible = false
+	_set_node_text("CanvasLayerUI/ScavengeOverlay/ScavengeBanner/ScavengeSubLbl", GameState.adapt_text_for_chapter(GameState.T("scav_sub")))
 	scavenge_overlay.visible = true
 	_play_sfx("unlock")
-	_show_toast(GameState.L("⚡ FASE PANIK 15 DETIK! Klik barang berkilau untuk diamankan ke Kamar 404!", "⚡ 15-SECOND PANIC RUSH! Click shining items to secure them for Room 404!"))
+	_show_toast(GameState.L("⚡ FASE PANIK 15 DETIK! Klik barang berkilau untuk diamankan ke %s!", "⚡ 15-SECOND PANIC RUSH! Click shining items to secure them for %s!") % GameState.get_home_name())
 
 func _collect_scavenge_item(slot_idx: int) -> void:
 	if not scavenge_active or slot_idx < 0 or slot_idx >= scav_buttons.size():
@@ -2338,6 +2989,62 @@ func _on_state_updated() -> void:
 	var locked_end := GameState.is_game_over or GameState.is_victory
 	var in_vn := vn_dialogue_layer != null and vn_dialogue_layer.visible
 	room_hotspots.visible = (not title_screen_layer.visible) and (not opening_video_layer.visible) and (not locked_end) and (not scavenge_active) and (not in_vn)
+	if room_lamp_overlay != null:
+		room_lamp_overlay.visible = (not title_screen_layer.visible) and (not opening_video_layer.visible)
+		if room_lamp_overlay.visible:
+			room_lamp_overlay.queue_redraw()
+	if chapter_backdrop_overlay != null:
+		chapter_backdrop_overlay.visible = (not title_screen_layer.visible) and (not opening_video_layer.visible)
+		if chapter_backdrop_overlay.visible:
+			var bk_dusk: Color = Color(0.97, 0.89, 0.82, 1.0) if (not GameState.is_night_time and GameState.action_points == 1) else Color(1.0, 1.0, 1.0, 1.0)
+			chapter_backdrop_overlay.modulate = bk_dusk
+			chapter_backdrop_overlay.queue_redraw()
+	var is_ch4_props: bool = (GameState.current_chapter == 4)
+	if soup_sprite_1 != null and soup_sprite_2 != null and soup_sprite_3 != null:
+		var sy_p: float = 220.0 if is_ch4_props else 224.0
+		soup_sprite_1.position = Vector2(258.0 if is_ch4_props else 256.0, sy_p)
+		soup_sprite_2.position = Vector2(303.0 if is_ch4_props else 302.0, sy_p)
+		soup_sprite_3.position = Vector2(348.0, sy_p)
+	if water_sprite_1 != null and water_sprite_2 != null:
+		var wy_p: float = 314.0 if is_ch4_props else 312.0
+		water_sprite_1.position = Vector2(258.0 if is_ch4_props else 256.0, wy_p)
+		water_sprite_2.position = Vector2(303.0 if is_ch4_props else 302.0, wy_p)
+		if water_sprite_3 != null:
+			water_sprite_3.position = Vector2(348.0, wy_p)
+	if medkit_sprite != null:
+		medkit_sprite.position = Vector2(264.0, 404.0) if is_ch4_props else Vector2(272.0, 402.0)
+	if poison_sprite != null:
+		poison_sprite.position = Vector2(341.0, 404.0) if is_ch4_props else Vector2(342.0, 402.0)
+	if btn_click_medkit != null:
+		btn_click_medkit.position = Vector2(226.0, 366.0) if is_ch4_props else Vector2(228.0, 362.0)
+		btn_click_medkit.size = Vector2(76.0, 74.0) if is_ch4_props else Vector2(80.0, 78.0)
+	if btn_click_poison != null:
+		btn_click_poison.position = Vector2(304.0, 366.0) if is_ch4_props else Vector2(312.0, 362.0)
+		btn_click_poison.size = Vector2(76.0, 74.0) if is_ch4_props else Vector2(64.0, 78.0)
+	if btn_click_bed != null:
+		btn_click_bed.position = Vector2(898.0, 260.0) if is_ch4_props else Vector2(918.0, 350.0)
+		btn_click_bed.size = Vector2(358.0, 266.0) if is_ch4_props else Vector2(324.0, 155.0)
+	if btn_click_chapter_prop != null:
+		var ch_p: int = GameState.current_chapter
+		btn_click_chapter_prop.visible = (ch_p >= 2) and (not locked_end)
+		if ch_p == 2:
+			btn_click_chapter_prop.position = Vector2(745.0, 124.0)
+			btn_click_chapter_prop.size = Vector2(176.0, 78.0)
+		elif ch_p == 3:
+			btn_click_chapter_prop.position = Vector2(835.0, 150.0)
+			btn_click_chapter_prop.size = Vector2(148.0, 190.0)
+		elif ch_p == 4:
+			btn_click_chapter_prop.position = Vector2(692.0, 86.0)
+			btn_click_chapter_prop.size = Vector2(108.0, 224.0)
+		elif ch_p == 5:
+			btn_click_chapter_prop.position = Vector2(790.0, 145.0)
+			btn_click_chapter_prop.size = Vector2(170.0, 108.0)
+	if room_tooltip != null and room_tooltip.visible:
+		_refresh_tooltip_content_and_pos()
+	_set_node_text("CanvasLayerUI/DoorActionModal/DoorCard/BtnDoorReinforce", GameState.adapt_text_for_chapter(GameState.T("door_reinforce")))
+	if bgm_audio_player != null:
+		var pitches := [1.0, 1.0, 0.94, 0.88, 1.04, 0.92]
+		bgm_audio_player.pitch_scale = pitches[clampi(GameState.current_chapter, 1, 5)]
 
 	# 1. Visibilitas Aset Visual Logistik di Kamar (3 Sup & 3 Air Seimbang!)
 	var lang_key := "en" if GameState.language == "en" else "id"
@@ -2393,14 +3100,18 @@ func _on_state_updated() -> void:
 	if cutter_sprite != null:
 		cutter_sprite.visible = bool(GameState.quest_flags.get("has_bolt_cutter", false))
 
+	var bar_tint: Color = Color(0.55, 0.64, 0.74, 1.0) if GameState.current_chapter >= 2 else Color(1.0, 1.0, 1.0, 1.0)
 	if barricade_strong_sprite != null:
 		barricade_strong_sprite.visible = (GameState.barricade >= 55)
+		barricade_strong_sprite.modulate = bar_tint
 	if barricade_broken_sprite != null:
 		barricade_broken_sprite.visible = (GameState.barricade < 55)
+		barricade_broken_sprite.modulate = bar_tint
 	if tin_alarm_sprite != null:
 		tin_alarm_sprite.visible = bool(GameState.crafted_upgrades.get("tin_alarm", false))
 	if rain_catcher_sprite != null:
-		rain_catcher_sprite.visible = bool(GameState.crafted_upgrades.get("rain_catcher", false))
+		rain_catcher_sprite.visible = bool(GameState.crafted_upgrades.get("rain_catcher", false)) and (GameState.current_chapter != 3)
+		rain_catcher_sprite.position = Vector2(705.0, 412.0) if GameState.current_chapter == 4 else Vector2(656.0, 282.0)
 
 	if survivor_sprite != null:
 		survivor_sprite.visible = (not in_vn)
@@ -2408,27 +3119,40 @@ func _on_state_updated() -> void:
 		var vis_state := GameState.get_character_visual_state()
 		var char_tex: Texture2D = null
 		if char_id == "siska":
-			char_tex = char_state_textures.get("siska", char_state_textures.get("normal"))
+			char_tex = char_state_textures.get("siska_%s" % vis_state, char_state_textures.get("siska"))
 		elif char_id == "bima":
-			char_tex = char_state_textures.get("bima", char_state_textures.get("normal"))
+			char_tex = char_state_textures.get("bima_%s" % vis_state, char_state_textures.get("bima"))
 		else:
 			char_tex = char_state_textures.get(vis_state, char_state_textures.get("normal"))
 		if char_tex != null:
 			survivor_sprite.texture = char_tex
 		match vis_state:
 			"injured":
-				survivor_sprite.modulate = Color(1.0, 0.72, 0.72, 1.0) if char_id != "raka" else Color(1.0, 0.9, 0.9, 1.0)
+				survivor_sprite.modulate = Color(1.0, 0.90, 0.90, 1.0)
 			"stressed":
-				survivor_sprite.modulate = Color(0.78, 0.85, 1.0, 1.0) if char_id != "raka" else Color(0.92, 0.94, 1.0, 1.0)
-			"hungry":
-				survivor_sprite.modulate = Color(0.95, 0.92, 0.76, 1.0) if char_id != "raka" else Color(1.0, 1.0, 1.0, 1.0)
+				survivor_sprite.modulate = Color(0.92, 0.94, 1.0, 1.0)
 			_:
 				survivor_sprite.modulate = Color(1.0, 1.0, 1.0, 1.0)
 
-	if not title_screen_layer.visible and not opening_video_layer.visible and GameState.stage > 0 and GameState.health < last_known_health:
-		_flash_screen(Color(0.95, 0.14, 0.14, 1.0), 0.34, 0.42)
-		_shake_camera()
+	if not title_screen_layer.visible and not opening_video_layer.visible and GameState.stage > 0:
+		if GameState.health < last_known_health:
+			_flash_screen(Color(0.95, 0.14, 0.14, 1.0), 0.34, 0.42)
+			_shake_camera()
+		if GameState.is_night_time and not last_known_night:
+			_flash_screen(Color(0.95, 0.48, 0.18, 1.0), 0.26, 0.65)
+			SynthAudio.play(sfx_audio_player, "light_click", GameState.sfx_volume)
+			if room_lamp_overlay != null:
+				room_lamp_overlay.trigger_swing(0.12)
+		if locked_end and not last_locked_end:
+			_flash_screen(Color(0.85, 0.08, 0.08, 1.0) if GameState.is_game_over else Color(1.0, 0.96, 0.80, 1.0), 0.46, 0.60)
+		var cur_lvl: int = GameState.get_current_level()
+		if cur_lvl > last_known_level:
+			_spawn_floating_text(GameState.L("⬆️ ANCAMAN NAIK: LVL %d/5!", "⬆️ THREAT LEVEL UP: LVL %d/5!") % cur_lvl, Vector2(640.0, 148.0), GameState.get_level_color())
+			_show_toast(GameState.L("☣ Level Ancaman naik ke LVL %d/5! Zombie lebih ganas & loot lebih langka.", "☣ Threat Level increased to LVL %d/5! Zombies are fiercer & loot is scarcer.") % cur_lvl)
+		last_known_level = cur_lvl
 	last_known_health = GameState.health
+	last_known_night = GameState.is_night_time
+	last_locked_end = locked_end
 
 	_update_room_hazard_visual()
 
@@ -2443,10 +3167,27 @@ func _on_state_updated() -> void:
 
 	# 3. Indikator Waktu Pagi/Siang/Sore/Malam + Sisa Action Points (AP) + Hari
 	var time_symbol := "🌙" if GameState.is_night_time else ("🌆" if GameState.action_points == 1 else "☀️")
-	day_big_label.text = "%s DAY %d" % [time_symbol, GameState.day]
+	day_big_label.text = "%s CH%d • DAY %d/10" % [time_symbol, GameState.current_chapter, GameState.day]
+	if room_bg_sprite != null:
+		room_bg_sprite.modulate = GameState.get_chapter_config().get("tint", Color(1.0, 1.0, 1.0, 1.0))
 	if level_sub_label != null:
-		level_sub_label.text = GameState.get_level_name()
+		var cur_l: int = GameState.get_current_level()
+		var tier_tag: String = ""
+		match cur_l:
+			1:
+				tier_tag = GameState.L("AMAN", "SAFE")
+			2:
+				tier_tag = GameState.L("WASPADA", "ALERT")
+			3:
+				tier_tag = GameState.L("BAHAYA", "DANGER")
+			4:
+				tier_tag = GameState.L("KRITIS", "CRITICAL")
+			_:
+				tier_tag = GameState.L("PUNCAK", "PEAK")
+		level_sub_label.text = "%s/5 • %s" % [GameState.get_level_name(), tier_tag]
 		level_sub_label.add_theme_color_override("font_color", GameState.get_level_color())
+		level_sub_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
+		level_sub_label.add_theme_constant_override("outline_size", 4)
 	if time_phase_label != null:
 		time_phase_label.text = GameState.get_day_phase_label()
 		if GameState.is_night_time or GameState.action_points <= 0:
@@ -2504,13 +3245,15 @@ func _open_confirm_modal(action_id: String, icon_str: String, desc_str: String, 
 	confirm_desc_label.text = desc_str
 	if is_info_only:
 		btn_confirm_yes.text = GameState.T("confirm_ok")
-		btn_confirm_yes.position.x = 134.0
+		btn_confirm_yes.position.x = 165.0
 		btn_confirm_no.visible = false
 	else:
 		btn_confirm_yes.text = yes_label if not yes_label.is_empty() else GameState.T("confirm_yes")
-		btn_confirm_yes.position.x = 45.0
+		btn_confirm_yes.position.x = 52.0
 		btn_confirm_no.visible = true
+		btn_confirm_no.position.x = 278.0
 		btn_confirm_no.text = no_label if not no_label.is_empty() else GameState.T("confirm_no")
+	_restore_locked_ui_sizes()
 	confirm_action_modal.visible = true
 
 func _on_btn_confirm_yes_pressed() -> void:
@@ -2618,6 +3361,11 @@ func _on_shelf_closeup_closed(consumed_item: String) -> void:
 
 func _on_btn_click_pipe_pressed() -> void:
 	_play_sfx("click")
+	if pipe_sprite != null:
+		var tw := create_tween()
+		tw.tween_property(pipe_sprite, "rotation_degrees", -18.0, 0.08)
+		tw.tween_property(pipe_sprite, "rotation_degrees", 14.0, 0.10)
+		tw.tween_property(pipe_sprite, "rotation_degrees", 0.0, 0.12).set_trans(Tween.TRANS_BACK)
 	var pipe_txt: String = (GameState.L("Ketahanan Pipa Besi: %d/%d", "Iron Pipe Durability: %d/%d") % [GameState.weapon_durability, GameState.max_weapon_durability]) if GameState.inventory["weapon"] else (GameState.L("Pipa Besi Patah (0/%d)", "Iron Pipe Broken (0/%d)") % GameState.max_weapon_durability)
 	_open_confirm_modal("info", "🔧", pipe_txt, true)
 
@@ -2680,13 +3428,33 @@ func _open_peephole_scene(peek_res: Dictionary) -> void:
 	var ctex: Texture2D = corridor_textures.get("en" if GameState.language == "en" else "id", corridor_textures.get("id"))
 	if peep_corridor_bg != null and ctex != null:
 		peep_corridor_bg.texture = ctex
+	if peep_title != null:
+		if GameState.current_chapter == 4:
+			peep_title.text = GameState.L("👁️ MENGINTIP DARI CELAH TERPAL TENDA", "👁️ PEEKING THROUGH TENT TARP SLIT")
+		elif GameState.current_chapter == 3:
+			peep_title.text = GameState.L("👁️ MENGINTIP CELAH PALKA BASEMENT", "👁️ PEEKING THROUGH BASEMENT HATCH SLIT")
+		elif GameState.current_chapter == 2:
+			peep_title.text = GameState.L("👁️ MENGINTIP DARI PINTU POS LOBI", "👁️ PEEKING OUT LOBBY SECURITY DOOR")
+		elif GameState.current_chapter >= 5:
+			peep_title.text = GameState.L("👁️ MENGINTIP CELAH PINTU KARANTINA", "👁️ PEEKING THROUGH QUARANTINE SLIT")
+		else:
+			peep_title.text = GameState.adapt_text_for_chapter(GameState.T("peep_title"))
+	if peep_sector_overlay != null:
+		peep_sector_overlay.visible = (GameState.current_chapter >= 2)
+		peep_sector_overlay.queue_redraw()
+	if peep_bezel_mask != null:
+		if GameState.current_chapter == 4:
+			peep_bezel_mask.modulate = Color(0.25, 0.30, 0.25, 0.32)
+		else:
+			peep_bezel_mask.modulate = Color.WHITE
 	if active_peep_visual == "note":
 		if peep_npc_sprite != null:
 			peep_npc_sprite.visible = false
 		if peep_floor_note != null:
 			peep_floor_note.visible = true
 		if peep_corridor_bg != null:
-			peep_corridor_bg.modulate = Color(0.62, 0.68, 0.84, 1.0)
+			var ch_t: Color = GameState.get_chapter_config().get("tint", Color.WHITE) as Color
+			peep_corridor_bg.modulate = Color(0.62, 0.68, 0.84, 1.0) * ch_t
 	else:
 		if peep_floor_note != null:
 			peep_floor_note.visible = false
@@ -2695,12 +3463,16 @@ func _open_peephole_scene(peek_res: Dictionary) -> void:
 			peep_npc_sprite.modulate = Color(0.95, 0.97, 1.0, 1.0)
 			peep_npc_sprite.visible = true
 		if peep_corridor_bg != null:
-			peep_corridor_bg.modulate = Color(0.74, 0.36, 0.36, 1.0) if active_peep_visual == "zombie" else Color(0.62, 0.68, 0.84, 1.0)
+			var ch_t2: Color = GameState.get_chapter_config().get("tint", Color.WHITE) as Color
+			peep_corridor_bg.modulate = (Color(0.74, 0.36, 0.36, 1.0) if active_peep_visual == "zombie" else Color(0.62, 0.68, 0.84, 1.0)) * ch_t2
 	if peep_sub_label != null:
-		var clean_msg: String = _strip_bbcode(str(peek_res.get("msg", "")))
-		peep_sub_label.text = clean_msg if not clean_msg.is_empty() else GameState.L("Geser kursor untuk menggerakkan sudut pandang lensa lubang intip...", "Move cursor to tilt the peephole fisheye lens...")
+		var clean_msg: String = GameState.adapt_text_for_chapter(_strip_bbcode(str(peek_res.get("msg", ""))))
+		peep_sub_label.text = clean_msg if not clean_msg.is_empty() else GameState.L("Geser kursor untuk menggerakkan sudut pandang lensa pengintai...", "Move cursor to tilt the viewing lens angle...")
 	_restore_locked_ui_sizes()
-	peephole_modal.visible = true
+	_animate_modal_open(peephole_modal)
+	if active_peep_visual in ["zombie", "bandit"]:
+		_flash_screen(Color(0.85, 0.15, 0.15, 1.0), 0.16, 0.25)
+		_shake_camera()
 
 func _on_btn_close_peephole_pressed() -> void:
 	_play_sfx("click")
@@ -2723,18 +3495,33 @@ func _open_window_scene() -> void:
 			win_outside_bg.modulate = Color(0.86, 0.42, 0.35, 1.0)
 		else:
 			win_outside_bg.modulate = Color(0.58, 0.78, 0.96, 1.0)
+	var use_rich_win: bool = (window_view_scene != null)
+	if win_outside_bg != null and use_rich_win:
+		win_outside_bg.visible = false
 	var z_nodes := [win_zombie_1, win_zombie_2, win_zombie_3, win_zombie_4]
 	for i in range(z_nodes.size()):
 		var zn: Label = z_nodes[i]
 		if zn != null:
-			zn.visible = (i < lvl)
+			zn.visible = (not use_rich_win) and (i < lvl)
 	if win_chopper_beam != null:
-		win_chopper_beam.visible = (lvl >= 5) or bool(GameState.quest_flags.get("roof_chopper_called", false))
+		win_chopper_beam.visible = (not use_rich_win) and ((lvl >= 5) or bool(GameState.quest_flags.get("heli_signal_sent", false)))
 	if win_rain_badge != null:
 		win_rain_badge.visible = bool(GameState.crafted_upgrades.get("rain_catcher", false))
+		if GameState.current_chapter == 3:
+			win_rain_badge.text = GameState.L("🧪 FILTER KONDENSASI PIPA AKTIF", "🧪 PIPE CONDENSER FILTER ACTIVE")
+		else:
+			win_rain_badge.text = GameState.T("win_rain_active")
 	if window_obs_label != null:
 		window_obs_label.text = GameState.inspect_window()
-	window_modal.visible = true
+	var win_titles := {
+		1: GameState.L("🪟 JENDELA KAMAR 404 — LANTAI 4", "🪟 ROOM 404 WINDOW — 4TH FLOOR"),
+		2: GameState.L("🪟 KACA DEPAN LOBI — LANTAI 1", "🪟 LOBBY GLASS FRONT — 1ST FLOOR"),
+		3: GameState.L("🕳️ KISI VENTILASI BASEMENT", "🕳️ BASEMENT VENTILATION GRATE"),
+		4: GameState.L("🗼 PENGAWASAN ATAP GEDUNG", "🗼 ROOFTOP LOOKOUT"),
+		5: GameState.L("🚨 POS PENGAWAS KARANTINA", "🚨 QUARANTINE CHECKPOINT")
+	}
+	_set_node_text("CanvasLayerUI/WindowModal/WindowCard/WindowTitle", str(win_titles.get(GameState.current_chapter, win_titles[1])))
+	_animate_modal_open(window_modal)
 
 func _on_btn_close_window_pressed() -> void:
 	_play_sfx("click")
@@ -2746,6 +3533,8 @@ func _open_radio_tuner() -> void:
 		return
 	radio_target_freq = snappedf(randf_range(89.2, 107.2), 0.2)
 	radio_scanning = false
+	radio_was_locked = false
+	radio_last_static_ms = 0
 	var dual := GameState.has_dual_radio_routes()
 	if btn_radio_route_a != null:
 		btn_radio_route_a.visible = dual
@@ -2780,6 +3569,10 @@ func _update_radio_tuner_readout() -> void:
 	var dist := absf(cur - radio_target_freq)
 	var strength := clampf(1.0 - (dist / 8.0), 0.05, 1.0)
 	var locked := dist <= 0.65
+	if locked and not radio_was_locked and sfx_audio_player != null:
+		SynthAudio.play(sfx_audio_player, "keycard_beep", GameState.sfx_volume * 0.65)
+	radio_was_locked = locked
+	var ch_band: String = GameState.L("Relai Lobi", "Lobby Relay") if GameState.current_chapter == 2 else (GameState.L("Saluran Basement", "Basement Band") if GameState.current_chapter == 3 else (GameState.L("Menara Atap", "Roof Tower") if GameState.current_chapter == 4 else (GameState.L("Kanal Karantina", "Quarantine Band") if GameState.current_chapter >= 5 else GameState.L("Gelombang Darurat", "Emergency Band"))))
 	if radio_signal_fill != null:
 		radio_signal_fill.size.x = maxf(16.0, 574.0 * strength)
 		if locked:
@@ -2792,7 +3585,7 @@ func _update_radio_tuner_readout() -> void:
 		var state_txt := GameState.L("SINYAL JELAS!", "SIGNAL LOCKED!") if locked else GameState.L("MENCARI...", "SEARCHING...")
 		radio_freq_lcd.text = "📻 %.1f MHz  •  %s" % [cur, state_txt]
 	if radio_target_lbl != null:
-		radio_target_lbl.text = GameState.L("🎯 Gelombang Siaran Darurat: %.1f MHz", "🎯 Emergency Broadcast Target: %.1f MHz") % radio_target_freq
+		radio_target_lbl.text = GameState.L("🎯 Target %s: %.1f MHz", "🎯 %s Target: %.1f MHz") % [ch_band, radio_target_freq]
 	if btn_radio_lock != null:
 		btn_radio_lock.disabled = (not locked) or GameState.radio_used_today
 	if radio_info_text != null:
@@ -2803,10 +3596,15 @@ func _update_radio_tuner_readout() -> void:
 
 func _on_radio_slider_value_changed(_val: float) -> void:
 	radio_scanning = false
+	var now_ms: int = Time.get_ticks_msec()
+	if now_ms - radio_last_static_ms >= 135:
+		radio_last_static_ms = now_ms
+		if sfx_audio_player != null:
+			SynthAudio.play(sfx_audio_player, "radio_static", GameState.sfx_volume * 0.28, 0.92, 1.12)
 	_update_radio_tuner_readout()
 
 func _on_btn_radio_scan_pressed() -> void:
-	_play_sfx("radio")
+	SynthAudio.play(sfx_audio_player, "radio_static", GameState.sfx_volume * 0.72)
 	radio_scanning = true
 
 func _on_btn_radio_lock_pressed() -> void:
@@ -3000,20 +3798,61 @@ func _on_btn_click_door_pressed() -> void:
 	if GameState.is_game_over or GameState.is_victory:
 		return
 	if GameState.is_night_time or GameState.door_used_today:
-		_show_toast(GameState.L("🌙 Sudah malam / Pintu sudah dipakai! Klik Tempat Tidur untuk melewati malam.", "🌙 It's night / Door already used today! Click the Bed to sleep."))
+		var rest_word: String = GameState.L("Tenda Atap", "Rooftop Tent") if GameState.current_chapter == 4 else (GameState.L("Velbed", "Cot") if GameState.current_chapter in [2, 5] else GameState.L("Tempat Tidur", "Bed"))
+		var exit_word: String = GameState.L("Akses Atap", "Roof Deck") if GameState.current_chapter == 4 else (GameState.L("Palka Basement", "Basement Hatch") if GameState.current_chapter == 3 else (GameState.L("Pintu", "Door") if GameState.current_chapter == 1 else GameState.L("Gerbang", "Gate")))
+		_show_toast(GameState.L("🌙 Sudah malam / %s sudah dipakai! Klik %s untuk melewati malam.", "🌙 It's night / %s already used today! Click the %s to sleep.") % [exit_word, rest_word])
 		_shake_camera()
 		return
 	_update_weapon_toggle_button()
 	_update_corridor_visited_badges()
+	_set_node_text("CanvasLayerUI/DoorActionModal/DoorCard/DoorTitle", GameState.get_corridor_title())
+	_set_node_text("CanvasLayerUI/DoorActionModal/DoorCard/BtnDoorLoot/LootBadgeLbl", GameState.get_slot_code("corridor"))
+	if door_card_rect != null:
+		door_card_rect.modulate = GameState.get_chapter_config().get("tint", Color(1.0, 1.0, 1.0, 1.0))
+	if door_sector_overlay != null:
+		door_sector_overlay.visible = (GameState.current_chapter >= 2)
+		door_sector_overlay.queue_redraw()
 	if door_sub_label != null:
-		door_sub_label.text = GameState.T("door_sub")
-	door_action_modal.visible = true
+		door_sub_label.text = GameState.get_corridor_sub()
+	_animate_modal_open(door_action_modal)
+
+func _ensure_door_plate_tag(btn: Button, slot_id: String) -> void:
+	if btn == null:
+		return
+	var plate := btn.get_node_or_null("ChapterPlateTag") as ColorRect
+	if plate == null:
+		plate = ColorRect.new()
+		plate.name = "ChapterPlateTag"
+		plate.position = Vector2(btn.size.x * 0.5 - 32.0, 32.0)
+		plate.size = Vector2(64.0, 24.0)
+		plate.color = Color(0.88, 0.70, 0.24, 1.0)
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn.add_child(plate)
+
+		var lbl := Label.new()
+		lbl.name = "PlateTxt"
+		lbl.position = Vector2.ZERO
+		lbl.size = Vector2(64.0, 24.0)
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lbl.add_theme_color_override("font_color", Color(0.10, 0.08, 0.06, 1.0))
+		lbl.add_theme_font_size_override("font_size", 14)
+		plate.add_child(lbl)
+	plate.visible = (GameState.current_chapter >= 2)
+	var t_lbl := plate.get_node_or_null("PlateTxt") as Label
+	if t_lbl != null:
+		t_lbl.text = GameState.get_slot_code(slot_id)
 
 func _update_corridor_visited_badges() -> void:
 	btn_room_401.text = GameState.get_corridor_door_badge("401")
 	btn_room_402.text = GameState.get_corridor_door_badge("402")
 	btn_room_403.text = GameState.get_corridor_door_badge("403")
 	btn_room_405.text = GameState.get_corridor_door_badge("405")
+	_ensure_door_plate_tag(btn_room_401, "401")
+	_ensure_door_plate_tag(btn_room_402, "402")
+	_ensure_door_plate_tag(btn_room_403, "403")
+	_ensure_door_plate_tag(btn_room_405, "405")
 
 func _update_weapon_toggle_button() -> void:
 	if not GameState.inventory["weapon"]:
@@ -3029,7 +3868,7 @@ func _update_weapon_toggle_button() -> void:
 			btn_toggle_weapon.add_theme_stylebox_override("pressed", style_weapon_on)
 			weapon_card_icon.modulate = Color(1.0, 1.0, 1.0, 1.0)
 		else:
-			btn_toggle_weapon.text = GameState.L("      ○ TANGAN KOSONG (Simpan Pipa di Kamar)", "      ○ EMPTY-HANDED (Leave Pipe in Room)")
+			btn_toggle_weapon.text = GameState.L("      ○ TANGAN KOSONG (Simpan di %s)", "      ○ EMPTY-HANDED (Leave at %s)") % GameState.get_home_name()
 			btn_toggle_weapon.add_theme_stylebox_override("normal", style_weapon_off)
 			btn_toggle_weapon.add_theme_stylebox_override("pressed", style_weapon_off)
 			weapon_card_icon.modulate = Color(0.55, 0.55, 0.55, 0.75)
@@ -3056,16 +3895,19 @@ func _on_btn_room_405_pressed() -> void:
 
 func _handle_neighbor_room_visit(room_no: String) -> void:
 	door_action_modal.visible = false
+	var had_405_lock: bool = (room_no == "405" and not bool(GameState.quest_flags.get("unlocked_405", false)))
 	var res := GameState.try_open_corridor_target(room_no, GameState.use_weapon_on_loot)
 	if GameState.is_game_over or GameState.is_victory:
 		return
 	var mode: String = str(res.get("mode", ""))
+	if had_405_lock and mode != "locked_405":
+		SynthAudio.play(sfx_audio_player, "keycard_beep", GameState.sfx_volume * 0.85)
 	if mode == "locked_405":
 		if bool(res.get("can_force", false)):
 			_open_confirm_modal(
 				"force_405",
 				"🔒",
-				GameState.L("Pintu Kamar 405 disegel magnetik Karantina!\nBobol paksa pakai 2 Perkakas sekarang?\n(Atau klik TIDAK & cari Kartu Akses gratis di Kamar 401)", "Room 405 is Quarantine Mag-Locked!\nBreak in using 2 Toolkits right now?\n(Or click NO & search Room 401 for a free Keycard)")
+				GameState.L("Pintu %s disegel magnetik!\nBobol paksa pakai 2 Perkakas sekarang?\n(Atau klik TIDAK & cari Kartu Akses gratis di %s)", "%s Gate is Mag-Locked!\nBreak in using 2 Toolkits right now?\n(Or click NO & search %s for a free Keycard)") % [GameState.get_slot_name("405"), GameState.get_slot_name("401")]
 			)
 		else:
 			_open_confirm_modal("reopen_corridor", "🔒", str(res.get("msg", "")), true)
@@ -3132,6 +3974,12 @@ func _open_room_explore_modal() -> void:
 	if exp_data.is_empty():
 		return
 	explore_room_bg.texture = _load_svg_safe(str(exp_data.get("bg_path", "res://assets/backgrounds/explore_room_401.svg")))
+	var ch_tint: Color = GameState.get_chapter_config().get("tint", Color.WHITE) as Color
+	explore_room_bg.modulate = ch_tint
+	if explore_sector_overlay != null:
+		explore_sector_overlay.visible = (GameState.current_chapter >= 2)
+		explore_sector_overlay.set("active_room_id", str(exp_data.get("room_id", "401")))
+		explore_sector_overlay.queue_redraw()
 	lock_choice_popup.visible = false
 	encounter_overlay.visible = false
 	encounter_timer_resolved = true
@@ -3141,7 +3989,7 @@ func _open_room_explore_modal() -> void:
 	explore_timer_active = true
 	explore_tick_cd = 0.0
 	if btn_explore_leave != null:
-		btn_explore_leave.text = GameState.T("exp_leave")
+		btn_explore_leave.text = GameState.adapt_text_for_chapter(GameState.T("exp_leave"))
 	btn_flashlight_toggle.text = GameState.T("exp_flash_on") if flashlight_enabled else GameState.T("exp_flash_off")
 	if stealth_dark_mask != null:
 		stealth_dark_mask.visible = false
@@ -3177,7 +4025,8 @@ func _update_explore_stealth_spots() -> void:
 			btn.text = ("🔒 " if bool(sp.get("locked", false)) else "🔍 ") + str(sp.get("name", GameState.L("Geledah", "Search")))
 			btn.modulate = Color(1.0, 1.0, 1.0, 1.0)
 		else:
-			btn.text = GameState.L("🌒 ??? (Raba)", "🌒 ??? (Feel)")
+			var dark_feel := GameState.L("🌒 ??? (Raba Terpal/Peti)", "🌒 ??? (Feel Tarp/Crate)") if GameState.current_chapter == 4 else (GameState.L("🌒 ??? (Raba Pipa/Rak)", "🌒 ??? (Feel Pipe/Rack)") if GameState.current_chapter == 3 else GameState.L("🌒 ??? (Raba)", "🌒 ??? (Feel)"))
+			btn.text = dark_feel
 			btn.modulate = Color(0.68, 0.72, 0.82, 0.45)
 
 func _refresh_explore_ui() -> void:
@@ -3200,7 +4049,8 @@ func _refresh_explore_ui() -> void:
 
 	var pipe_ready: bool = bool(exp_data.get("with_weapon", true)) and bool(GameState.inventory.get("weapon", false))
 	var pipe_info: String = (GameState.L("Siap (%d/%d)", "Ready (%d/%d)") % [GameState.weapon_durability, GameState.max_weapon_durability]) if pipe_ready else GameState.L("Tidak Dibawa / Patah", "Not Carried / Broken")
-	explore_equip_lbl.text = GameState.L("🔧 Pipa Besi: %s   |   🧰 Perkakas: x%d", "🔧 Iron Pipe: %s   |   🧰 Toolkits: x%d") % [pipe_info, int(GameState.inventory.get("toolkit", 0))]
+	var perk_tag: String = GameState.L("  [🤫 Raka: Bising -25%]", "  [🤫 Raka: -25% Noise]") if GameState.selected_character == "raka" else (GameState.L("  [🛡️ Bima: Dmg -25%]", "  [🛡️ Bima: -25% Dmg]") if GameState.selected_character == "bima" else GameState.L("  [➕ Siska: P3K+]", "  [➕ Siska: Medkit+]"))
+	explore_equip_lbl.text = (GameState.L("🔧 Pipa Besi: %s   |   🧰 Perkakas: x%d", "🔧 Iron Pipe: %s   |   🧰 Toolkits: x%d") % [pipe_info, int(GameState.inventory.get("toolkit", 0))]) + perk_tag
 
 	_update_explore_stealth_spots()
 
@@ -3276,7 +4126,15 @@ func _on_btn_lock_cancel_pressed() -> void:
 	pending_locked_spot_idx = -1
 
 func _execute_explore_spot_search(spot_idx: int, use_tool: bool) -> void:
-	_play_sfx("unlock" if use_tool else "click")
+	var exp_before: Dictionary = GameState.active_explore
+	var spots_before: Array = exp_before.get("spots", [])
+	var was_locked: bool = (spot_idx >= 0 and spot_idx < spots_before.size() and bool((spots_before[spot_idx] as Dictionary).get("locked", false)))
+	if was_locked and not use_tool:
+		if sfx_audio_player != null:
+			SynthAudio.play(sfx_audio_player, "crate_pry", GameState.sfx_volume)
+		_shake_camera()
+	else:
+		_play_sfx("unlock" if use_tool else "click")
 	var res := GameState.search_explore_spot(spot_idx, use_tool, flashlight_enabled)
 	_refresh_explore_ui()
 	if str(res.get("status", "")) == "encounter":
@@ -3331,12 +4189,19 @@ func _resolve_explore_encounter_action(tactic: String) -> void:
 		_refresh_explore_ui()
 
 func _on_btn_enc_pipe_pressed() -> void:
+	SynthAudio.play(sfx_audio_player, "hammer_hit", GameState.sfx_volume)
+	_flash_screen(Color(0.98, 0.84, 0.32, 1.0), 0.22, 0.24)
+	_shake_camera()
 	_resolve_explore_encounter_action("pipe")
 
 func _on_btn_enc_distract_pressed() -> void:
+	SynthAudio.play(sfx_audio_player, "snap_part", GameState.sfx_volume)
+	_flash_screen(Color(0.42, 0.86, 1.0, 1.0), 0.16, 0.22)
 	_resolve_explore_encounter_action("distract_run")
 
 func _on_btn_enc_force_pressed() -> void:
+	_flash_screen(Color(0.95, 0.25, 0.22, 1.0), 0.22, 0.25)
+	_shake_camera()
 	_resolve_explore_encounter_action("force_escape")
 
 func _on_btn_flashlight_toggle_pressed() -> void:
@@ -3386,6 +4251,7 @@ func _on_btn_close_door_modal_pressed() -> void:
 func _on_btn_open_journal_pressed() -> void:
 	if GameState.is_game_over or GameState.is_victory:
 		return
+	SynthAudio.play(sfx_audio_player, "page_flip", GameState.sfx_volume * 0.75)
 	_render_notebook_page()
 	notebook_modal.visible = true
 
@@ -3405,10 +4271,12 @@ func _on_notebook_modal_gui_input(event: InputEvent) -> void:
 				_on_btn_close_journal_pressed()
 
 func _on_btn_prev_page_pressed() -> void:
+	SynthAudio.play(sfx_audio_player, "page_flip", GameState.sfx_volume * 0.75)
 	GameState.notebook_page = maxi(0, GameState.notebook_page - 1)
 	_render_notebook_page()
 
 func _on_btn_next_page_pressed() -> void:
+	SynthAudio.play(sfx_audio_player, "page_flip", GameState.sfx_volume * 0.75)
 	if GameState.notebook_page < 2:
 		GameState.notebook_page += 1
 		_render_notebook_page()
@@ -3416,24 +4284,63 @@ func _on_btn_next_page_pressed() -> void:
 		notebook_modal.visible = false
 
 func _on_btn_tab_1_pressed() -> void:
+	SynthAudio.play(sfx_audio_player, "page_flip", GameState.sfx_volume * 0.75)
 	GameState.notebook_page = 0
 	_animate_book_tab_click(btn_tab_1)
 	_render_notebook_page()
 
 func _on_btn_tab_2_pressed() -> void:
+	SynthAudio.play(sfx_audio_player, "page_flip", GameState.sfx_volume * 0.75)
 	GameState.notebook_page = 1
 	_animate_book_tab_click(btn_tab_2)
 	_render_notebook_page()
 
 func _on_btn_tab_3_pressed() -> void:
+	SynthAudio.play(sfx_audio_player, "page_flip", GameState.sfx_volume * 0.75)
 	GameState.notebook_page = 2
 	_animate_book_tab_click(btn_tab_3)
+	_render_notebook_page()
+
+func _can_run_room_event_choice(ev_id: String, choice_idx: int) -> bool:
+	if choice_idx == 1:
+		if ev_id in ["rat_shelf", "roach_bed", "rat_pack", "mutant_rat", "toxic_mold", "final_quake"]:
+			return int(GameState.inventory.get("rat_poison", 0)) > 0
+		return int(GameState.inventory.get("toolkit", 0)) > 0
+	else:
+		if ev_id in ["rat_shelf", "rat_pack", "mutant_rat"]:
+			return bool(GameState.inventory.get("weapon", false))
+		elif ev_id in ["roach_bed", "final_quake"]:
+			return int(GameState.inventory.get("toolkit", 0)) > 0
+		elif ev_id == "green_pipe":
+			return int(GameState.inventory.get("water", 0)) > 0
+		elif ev_id == "gas_vent":
+			return true
+		return int(GameState.inventory.get("rat_poison", 0)) > 0
+
+func _on_room_event_action_anim_finished(_ev_id: String, choice_idx: int) -> void:
+	_play_sfx("unlock")
+	GameState.resolve_room_event(choice_idx)
+	if choice_idx == 2:
+		_shake_camera()
+	_spawn_floating_text(
+		GameState.L("✓ EVENT DITANGANI!", "✓ EVENT HANDLED!"),
+		Vector2(640, 220),
+		Color(0.45, 0.96, 0.58, 1.0) if choice_idx == 1 else Color(0.98, 0.85, 0.35, 1.0)
+	)
+	if notebook_modal != null:
+		_animate_modal_open(notebook_modal)
 	_render_notebook_page()
 
 func _on_btn_book_action_1_pressed() -> void:
 	if GameState.is_game_over or GameState.is_victory:
 		return
 	if GameState.notebook_page == 2:
+		var ev_id: String = str(GameState.current_room_event.get("id", "rat_shelf"))
+		if not GameState.room_event_resolved and room_event_action_scene != null and _can_run_room_event_choice(ev_id, 1):
+			if notebook_modal != null:
+				notebook_modal.visible = false
+			room_event_action_scene.play_event_action(ev_id, 1)
+			return
 		_play_sfx("unlock")
 		GameState.resolve_room_event(1)
 		_spawn_floating_text(GameState.L("✓ EVENT DITANGANI!", "✓ EVENT HANDLED!"), Vector2(640, 220), Color(0.45, 0.96, 0.58, 1.0))
@@ -3443,6 +4350,12 @@ func _on_btn_book_action_2_pressed() -> void:
 	if GameState.is_game_over or GameState.is_victory:
 		return
 	if GameState.notebook_page == 2:
+		var ev_id: String = str(GameState.current_room_event.get("id", "rat_shelf"))
+		if not GameState.room_event_resolved and room_event_action_scene != null and _can_run_room_event_choice(ev_id, 2):
+			if notebook_modal != null:
+				notebook_modal.visible = false
+			room_event_action_scene.play_event_action(ev_id, 2)
+			return
 		_play_sfx("unlock")
 		GameState.resolve_room_event(2)
 		_spawn_floating_text(GameState.L("✓ EVENT DITANGANI!", "✓ EVENT HANDLED!"), Vector2(640, 220), Color(0.98, 0.85, 0.35, 1.0))
@@ -3489,12 +4402,12 @@ func _render_notebook_page() -> void:
 	if page == 0:
 		btn_book_action_1.visible = false
 		btn_book_action_2.visible = false
-		book_day_header.text = "%s DAY %d  (%s)" % [time_sym, GameState.day, GameState.get_day_phase_label()]
+		book_day_header.text = "%s CH.%d • DAY %d  (%s • LVL %d/5)" % [time_sym, GameState.current_chapter, GameState.day, GameState.get_day_phase_label(), GameState.get_current_level()]
 		var qual_status := GameState.get_qualitative_status_bb()
 		var alert_banner := ""
 		if GameState.has_unresolved_room_event():
 			var col := "#b91c1c" if GameState.get_room_event_severity() == "danger" else "#b45309"
-			alert_banner = GameState.L("\n\n[color=%s][b]⚠️ PERHATIAN: Ada gangguan di kamar! Buka Tab 3 (EVENT) di kanan![/b][/color]", "\n\n[color=%s][b]⚠️ WARNING: Active room hazard! Open Tab 3 (EVENTS) on the right![/b][/color]") % col
+			alert_banner = GameState.L("\n\n[color=%s][b]⚠️ PERHATIAN: Ada gangguan di %s! Buka Tab 3 (EVENT) di kanan![/b][/color]", "\n\n[color=%s][b]⚠️ WARNING: Active hazard at %s! Open Tab 3 (EVENTS) on the right![/b][/color]") % [col, GameState.get_home_name()]
 		var changes_str := GameState.get_daily_changes_summary()
 		if changes_str.is_empty() or changes_str == "—":
 			book_page_body.text = "%s\n\n%s%s" % [GameState.morning_diary_text, qual_status, alert_banner]
@@ -3514,8 +4427,25 @@ func _render_notebook_page() -> void:
 		var pipe_lbl: String = ("%d/%d" % [GameState.weapon_durability, GameState.max_weapon_durability]) if GameState.inventory["weapon"] else GameState.L("Patah", "Broken")
 		var rad_lbl: String = GameState.L("Siap", "Ready") if GameState.inventory.get("has_radio", false) else (GameState.L("Part %d/3", "Parts %d/3") % int(GameState.inventory.get("radio_parts", 0)))
 		var soup_extra: String = " (+1/2)" if GameState.half_soup_open else ""
-		book_page_body.text = GameState.L("%s[b]Logistik Kamar 404:[/b]  (🎮 Baterai: [b]%d%%[/b])\n• %s Pipa: [b]%s[/b]  |  %s Radio: [b]%s[/b]\n• %s Racun: [b]x%d[/b]  |  %s Alat: [b]x%d[/b]  |  Barikade: [b]%d%%[/b]\n• %s Sup: [b]x%d%s[/b]  |  %s Air: [b]x%d[/b]  |  %s P3K: [b]x%d[/b]\n\n%s", "%s[b]Room 404 Supplies:[/b]  (🎮 Battery: [b]%d%%[/b])\n• %s Pipe: [b]%s[/b]  |  %s Radio: [b]%s[/b]\n• %s Poison: [b]x%d[/b]  |  %s Tools: [b]x%d[/b]  |  Barricade: [b]%d%%[/b]\n• %s Soup: [b]x%d%s[/b]  |  %s Water: [b]x%d[/b]  |  %s Medkit: [b]x%d[/b]\n\n%s") % [
+		var active_upg: Array[String] = []
+		if bool(GameState.crafted_upgrades.get("rain_catcher", false)):
+			active_upg.append(GameState.L("Kondensor Air" if GameState.current_chapter == 3 else "Penadah Hujan", "Pipe Condenser" if GameState.current_chapter == 3 else "Rain Catcher"))
+		if bool(GameState.crafted_upgrades.get("tin_alarm", false)):
+			active_upg.append(GameState.L("Alarm", "Alarm"))
+		if bool(GameState.crafted_upgrades.get("pipe_reinforced", false)):
+			active_upg.append(GameState.L("Pipa 5/5", "5/5 Pipe"))
+		if bool(GameState.crafted_upgrades.get("rat_trap", false)):
+			active_upg.append(GameState.L("Perangkap", "Rat Trap"))
+		if bool(GameState.crafted_upgrades.get("vent_filter", false)):
+			active_upg.append(GameState.L("Filter Udara", "Air Filter"))
+		if bool(GameState.crafted_upgrades.get("steel_barricade", false)):
+			active_upg.append(GameState.L("Kunci Baja", "Steel Lock"))
+		if bool(GameState.crafted_upgrades.get("solar_booster", false)):
+			active_upg.append(GameState.L("Dinamo" if GameState.current_chapter == 3 else "Panel Surya", "Dynamo" if GameState.current_chapter == 3 else "Solar"))
+		var upg_line: String = GameState.L("• Terakit: [color=#15803d][b]%s[/b][/color]\n\n", "• Crafted: [color=#15803d][b]%s[/b][/color]\n\n") % (", ".join(active_upg) if not active_upg.is_empty() else GameState.L("Belum ada", "None yet"))
+		book_page_body.text = GameState.L("%s[b]Logistik %s:[/b]  (🎮 Baterai: [b]%d%%[/b])\n• %s Pipa: [b]%s[/b]  |  %s Radio: [b]%s[/b]\n• %s Racun: [b]x%d[/b]  |  %s Alat: [b]x%d[/b]  |  Barikade: [b]%d%%[/b]\n• %s Sup: [b]x%d%s[/b]  |  %s Air: [b]x%d[/b]  |  %s P3K: [b]x%d[/b]\n%s%s", "%s[b]%s Supplies:[/b]  (🎮 Battery: [b]%d%%[/b])\n• %s Pipe: [b]%s[/b]  |  %s Radio: [b]%s[/b]\n• %s Poison: [b]x%d[/b]  |  %s Tools: [b]x%d[/b]  |  Barricade: [b]%d%%[/b]\n• %s Soup: [b]x%d%s[/b]  |  %s Water: [b]x%d[/b]  |  %s Medkit: [b]x%d[/b]\n%s%s") % [
 			char_header,
+			GameState.get_home_name(),
 			GameState.console_battery,
 			GameState.ico("pipe", 16), pipe_lbl,
 			GameState.ico("radio", 16), rad_lbl,
@@ -3525,6 +4455,7 @@ func _render_notebook_page() -> void:
 			GameState.ico("food", 16), GameState.inventory["food"], soup_extra,
 			GameState.ico("water", 16), GameState.inventory["water"],
 			GameState.ico("medkit", 16), GameState.inventory["medkit"],
+			upg_line,
 			GameState.get_ending_routes_progress_bb()
 		]
 	else:
@@ -3569,34 +4500,52 @@ func _on_btn_click_bed_pressed() -> void:
 
 func _execute_bed_sleep(guard_mode: bool = false) -> void:
 	if GameState.health <= 0:
-		GameState.trigger_game_over_state(GameState.L("Luka parah dan kelelahan membuatmu tak sadarkan diri di Kamar 404.", "Severe wounds and exhaustion knocked you unconscious in Room 404."))
+		GameState.trigger_game_over_state(GameState.L("Luka parah dan kelelahan membuatmu tak sadarkan diri di %s.", "Severe wounds and exhaustion knocked you unconscious in %s.") % GameState.get_home_name())
 		return
 	if GameState.check_pending_victory_on_sleep():
 		return
 
 	current_night_event = GameState.prepare_sleep_night_event_mode(guard_mode)
 	if GameState.health <= 0:
-		GameState.trigger_game_over_state(GameState.L("Tubuhmu tidak kuat melewati malam akibat luka dan kekurangan logistik di Kamar 404.", "Your body couldn't survive the night from injuries and lack of supplies in Room 404."))
+		GameState.trigger_game_over_state(GameState.L("Tubuhmu tidak kuat melewati malam akibat luka dan kekurangan logistik di %s.", "Your body couldn't survive the night from injuries and lack of supplies in %s.") % GameState.get_home_name())
 		return
 
-	sleep_title_label.text = str(current_night_event.get("title", GameState.L("🌙 SUARA DI PINTU KAMAR 404", "🌙 SOUND AT ROOM 404 DOOR")))
+	sleep_title_label.text = str(current_night_event.get("title", GameState.L("🌙 SUARA DI GERBANG %s", "🌙 SOUND AT %s GATE") % GameState.get_home_code()))
 	sleep_desc_label.text = str(current_night_event.get("knock_desc", ""))
 
 	var ev_type: String = str(current_night_event.get("type", "knock_vn"))
+	var ch: int = GameState.current_chapter
 	if ev_type == "under_door_note":
-		btn_knock_open.text = GameState.T("sleep_open_note")
+		btn_knock_open.text = GameState.L("⛺ Buka Ritsleting & Ambil Bingkisan", "⛺ Unzip & Grab Parcel") if ch == 4 else GameState.T("sleep_open_note")
 	else:
-		btn_knock_open.text = GameState.T("sleep_open_door")
+		if ch == 4:
+			btn_knock_open.text = GameState.L("⛺ Buka Ritsleting Tenda & Cek", "⛺ Unzip Tent Flap & Check")
+		elif ch == 3:
+			btn_knock_open.text = GameState.L("🔓 Buka Palka Besi & Cek", "🔓 Open Iron Hatch & Check")
+		else:
+			btn_knock_open.text = GameState.T("sleep_open_door")
 
 	if btn_knock_peek != null:
 		btn_knock_peek.disabled = false
 		btn_knock_peek.visible = true
-		btn_knock_peek.text = GameState.T("sleep_peek_ready")
+		if ch == 4:
+			btn_knock_peek.text = GameState.L("👁️ Mengintip Lewat Celah Terpal", "👁️ Peek Through Tarp Slit")
+		elif ch == 3:
+			btn_knock_peek.text = GameState.L("👁️ Mengintip Lewat Celah Palka", "👁️ Peek Through Hatch Slit")
+		else:
+			btn_knock_peek.text = GameState.T("sleep_peek_ready")
+	if btn_knock_keep_closed != null:
+		if ch == 4:
+			btn_knock_keep_closed.text = GameState.L("⛺ Rapatkan & Kunci Ritsleting Tenda", "⛺ Zip & Seal Tent Shut")
+		elif ch == 3:
+			btn_knock_keep_closed.text = GameState.L("🔒 Kunci Rapat Palka Besi", "🔒 Keep Iron Hatch Bolted")
+		else:
+			btn_knock_keep_closed.text = GameState.T("sleep_keep_closed")
 
 	# Masuk Malam Hari N lebih dulu sebelum ketukan tengah malam; baru Transisi Dawn Day N+1 saat bangun pagi!
 	_play_phase_transition(
 		GameState.L("🌙 Malam Hari ke-%d", "🌙 Night of Day %d") % GameState.day,
-		GameState.L("Mengunci pintu Kamar 404 & mencoba terlelap...", "Locking Room 404 & trying to fall asleep..."),
+		GameState.L("Mengunci %s & mencoba terlelap...", "Securing %s & trying to fall asleep...") % GameState.get_home_name(),
 		Color(0.58, 0.78, 1.0, 1.0),
 		func():
 			sleep_event_modal.visible = true
@@ -3605,12 +4554,20 @@ func _execute_bed_sleep(guard_mode: bool = false) -> void:
 
 func _play_door_knock_sound_and_visual() -> void:
 	var is_heavy: bool = bool(current_night_event.get("heavy_knock", false))
+	var ch: int = GameState.current_chapter
 
-	# 1. Visual Animasi Ketukan Pintu
+	# 1. Visual Animasi Ketukan Pintu / Guncangan Tenda
 	if knock_visual_icon != null:
 		if knock_visual_tween != null and knock_visual_tween.is_valid():
 			knock_visual_tween.kill()
-		if is_heavy:
+		if ch == 4:
+			if is_heavy:
+				knock_visual_icon.text = GameState.L("⛺⚠️  (( KRESEK!! / KLANK!! ))", "⛺⚠️  (( RUSTLE!! / CLANG!! ))")
+				knock_visual_icon.add_theme_color_override("font_color", Color(1.0, 0.32, 0.28, 1.0))
+			else:
+				knock_visual_icon.text = GameState.L("⛺  (( SSSS... KRESEK... ))", "⛺  (( SHHH... ZIPPER... ))")
+				knock_visual_icon.add_theme_color_override("font_color", Color(1.0, 0.85, 0.32, 1.0))
+		elif is_heavy:
 			knock_visual_icon.text = GameState.L("🚪💥  (( BRUAK!! BRUAK!! ))", "🚪💥  (( BAM!! BAM!! ))")
 			knock_visual_icon.add_theme_color_override("font_color", Color(1.0, 0.32, 0.28, 1.0))
 		else:
@@ -3631,8 +4588,11 @@ func _play_door_knock_sound_and_visual() -> void:
 			knock_visual_tween.parallel().tween_property(sleep_box, "position", orig_box_pos, 0.06)
 			knock_visual_tween.tween_interval(0.10)
 
-	# 2. Backsound Audio Ketukan
+	# 2. Backsound Audio Ketukan / Ritsleting Tenda
 	if knock_audio_player == null:
+		return
+	if ch == 4:
+		SynthAudio.play(knock_audio_player, "crate_pry" if is_heavy else "zipper_open", GameState.sfx_volume, 0.90, 1.05)
 		return
 	var wav_res := "res://assets/audio/door_pound.wav" if is_heavy else "res://assets/audio/door_knock.wav"
 	var stream := _load_audio_safe(wav_res)
@@ -3640,6 +4600,10 @@ func _play_door_knock_sound_and_visual() -> void:
 		knock_audio_player.stream = stream
 		knock_audio_player.volume_db = _vol_to_db(GameState.sfx_volume)
 		knock_audio_player.play()
+	if ch == 2 and sfx_audio_player != null:
+		SynthAudio.play(sfx_audio_player, "glass_rattle", GameState.sfx_volume * 0.72, 0.94, 1.08)
+	elif ch >= 5 and is_heavy and sfx_audio_player != null:
+		SynthAudio.play(sfx_audio_player, "keycard_beep", GameState.sfx_volume * 0.60, 0.86, 0.94)
 
 func _on_btn_knock_peek_pressed() -> void:
 	if btn_knock_peek == null:
@@ -3648,7 +4612,12 @@ func _on_btn_knock_peek_pressed() -> void:
 	var was_first := not GameState.peeked_this_night
 	var peek_res := GameState.peek_night_door(current_night_event)
 	btn_knock_peek.disabled = false
-	btn_knock_peek.text = GameState.T("sleep_peek_done")
+	if GameState.current_chapter == 4:
+		btn_knock_peek.text = GameState.L("👁️ Celah Terpal Sudah Diintip", "👁️ Tarp Slit Checked")
+	elif GameState.current_chapter == 3:
+		btn_knock_peek.text = GameState.L("👁️ Celah Palka Sudah Diintip", "👁️ Hatch Slit Checked")
+	else:
+		btn_knock_peek.text = GameState.T("sleep_peek_done")
 	var peek_msg := str(peek_res.get("msg", ""))
 	if int(peek_res.get("sanity_hit", 0)) > 0:
 		_flash_screen(Color(0.65, 0.18, 0.82, 1.0), 0.22, 0.3)
@@ -3676,14 +4645,14 @@ func _on_btn_knock_open_pressed() -> void:
 			GameState.record_item_change("%s %s +1" % [GameState.ico("food"), GameState.L("Sup", "Soup")])
 			GameState.record_item_change("%s %s +1" % [GameState.ico("water"), GameState.L("Air", "Water")])
 			GameState.record_item_change("%s %s +1" % [GameState.ico("toolkit"), GameState.L("Perkakas", "Toolkit")])
-			_finish_night_and_wake_up(GameState.L("Saat pintu dibuka ternyata seekor Zombie Kurir! Kamu melumpuhkannya dengan Pipa Besi (+1 Sup, +1 Air, +1 Perkakas)%s", "A Courier Zombie lurked behind the door! You downed it with the Iron Pipe (+1 Soup, +1 Water, +1 Toolkit)%s") % wear)
+			_finish_night_and_wake_up(GameState.adapt_text_for_chapter(GameState.L("Saat pintu dibuka ternyata seekor Zombie Kurir! Kamu melumpuhkannya dengan Pipa Besi (+1 Sup, +1 Air, +1 Perkakas)%s", "A Courier Zombie lurked behind the door! You downed it with the Iron Pipe (+1 Soup, +1 Water, +1 Toolkit)%s") % wear))
 		else:
 			var final_dmg := GameState.apply_combat_damage(26)
 			_flash_screen(Color(0.95, 0.15, 0.15, 1.0), 0.36, 0.42)
 			GameState.health = clampi(GameState.health - final_dmg, 0, 100)
 			GameState.is_injured = true
 			GameState.record_item_change("%s %s (-%d%% HP)" % [GameState.ico("medkit"), GameState.L("Terluka", "Injured"), final_dmg])
-			_finish_night_and_wake_up(GameState.L("Saat pintu dibuka ternyata Zombie! Kamu terluka (-%d%% HP) karena tidak memegang Pipa Besi!", "A Zombie attacked when you opened the door! Injured (-%d%% HP) without the Iron Pipe!") % final_dmg)
+			_finish_night_and_wake_up(GameState.adapt_text_for_chapter(GameState.L("Saat pintu dibuka ternyata Zombie! Kamu terluka (-%d%% HP) karena tidak memegang Pipa Besi!", "A Zombie attacked when you opened the door! Injured (-%d%% HP) without the Iron Pipe!") % final_dmg))
 	else:
 		GameState.sanity = clampi(GameState.sanity + 15, 0, 100)
 		GameState._refresh_status_flags()
@@ -3692,19 +4661,20 @@ func _on_btn_knock_open_pressed() -> void:
 			GameState.inventory["water"] += 1
 			GameState.record_item_change("%s P3K +1" % GameState.ico("medkit"))
 			GameState.record_item_change("%s %s +1" % [GameState.ico("water"), GameState.L("Air", "Water")])
-			_finish_night_and_wake_up(GameState.L("Selebaran militer & paket darurat diambil (+1 P3K & +1 Air).", "Retrieved military leaflet & emergency kit (+1 Medkit & +1 Water)."))
+			_finish_night_and_wake_up(GameState.adapt_text_for_chapter(GameState.L("Selebaran militer & paket darurat diambil (+1 P3K & +1 Air).", "Retrieved military leaflet & emergency kit (+1 Medkit & +1 Water).")))
 		else:
 			GameState.inventory["food"] += 1
 			GameState.inventory["rat_poison"] += 1
 			GameState.record_item_change("%s %s +1" % [GameState.ico("food"), GameState.L("Sup", "Soup")])
 			GameState.record_item_change("%s %s +1" % [GameState.ico("poison"), GameState.L("Racun", "Poison")])
-			_finish_night_and_wake_up(GameState.L("Paket darurat di bawah pintu diambil (+1 Sup & +1 Racun Tikus).", "Retrieved parcel under the door (+1 Soup & +1 Rat Poison)."))
+			_finish_night_and_wake_up(GameState.adapt_text_for_chapter(GameState.L("Paket darurat di bawah pintu diambil (+1 Sup & +1 Racun Tikus).", "Retrieved parcel under the door (+1 Soup & +1 Rat Poison).")))
 
 func _on_btn_knock_keep_closed_pressed() -> void:
 	sleep_event_modal.visible = false
 	if peephole_modal != null:
 		peephole_modal.visible = false
-	var closed_msg: String = str(current_night_event.get("closed_outcome", GameState.L("🔒 Pintu tetap dikunci.", "🔒 Door kept locked.")))
+	var fallback_closed := GameState.L("⛺ Tenda tetap dirapatkan.", "⛺ Tent kept zipped shut.") if GameState.current_chapter == 4 else (GameState.L("🔒 Palka tetap dikunci.", "🔒 Hatch kept bolted.") if GameState.current_chapter == 3 else (GameState.L("🔒 Pintu tetap dikunci.", "🔒 Door kept locked.") if GameState.current_chapter == 1 else GameState.L("🔒 Gerbang tetap dikunci.", "🔒 Gate kept locked.")))
+	var closed_msg: String = GameState.adapt_text_for_chapter(str(current_night_event.get("closed_outcome", fallback_closed)))
 	var ev_type: String = str(current_night_event.get("type", ""))
 	if ev_type == "zombie_door":
 		GameState.barricade = clampi(GameState.barricade - 10, 0, 100)
@@ -3746,7 +4716,7 @@ func _resolve_vn_voice_key(npc_id: String, speaker_str: String) -> String:
 	elif npc_id == "zombie":
 		return "zombie"
 	var sp_l := speaker_str.to_lower()
-	if sp_l.contains("rina") or sp_l.contains("sari") or sp_l.contains("ibu") or sp_l.contains("mrs") or sp_l.contains("bu "):
+	if sp_l.contains("rina") or sp_l.contains("sari") or sp_l.contains("siska") or sp_l.contains("dina") or sp_l.contains("ratna") or sp_l.contains("nadia") or sp_l.contains("ibu") or sp_l.contains("mrs") or sp_l.contains("bu ") or sp_l.contains("perawat") or sp_l.contains("nurse"):
 		return "neighbor_f"
 	return "neighbor_m"
 
@@ -3854,13 +4824,14 @@ func _handle_vn_choice(choice_idx: int) -> void:
 	vn_outcome_pending = true
 	_start_vn_typewriter("[color=#fde047]" + outcome_text + "[/color]")
 	btn_vn_choice_1.visible = true
-	btn_vn_choice_1.text = GameState.T("vn_close_door") if vn_from_sleep else GameState.T("vn_back_room")
+	var vn_close_lbl: String = GameState.L("▸ [TUTUP TERPAL TENDA]", "▸ [ZIP TENT SHUT]") if GameState.current_chapter == 4 else (GameState.L("▸ [TUTUP PALKA BESI]", "▸ [CLOSE IRON HATCH]") if GameState.current_chapter == 3 else (GameState.L("▸ [TUTUP GERBANG]", "▸ [CLOSE GATE]") if GameState.current_chapter >= 2 else GameState.T("vn_close_door")))
+	btn_vn_choice_1.text = vn_close_lbl if vn_from_sleep else GameState.adapt_text_for_chapter(GameState.T("vn_back_room"))
 	btn_vn_choice_2.visible = false
 	btn_vn_choice_3.visible = false
 
 func _finish_night_and_wake_up(night_summary: String) -> void:
 	if GameState.health <= 0:
-		GameState.trigger_game_over_state(GameState.L("Kamu tidak berhasil bertahan melewati malam di Kamar 404. (", "You didn't survive the night in Room 404. (") + night_summary + ")")
+		GameState.trigger_game_over_state(GameState.L("Kamu tidak berhasil bertahan melewati malam di %s. (", "You didn't survive the night at %s. (") % GameState.get_home_name() + night_summary + ")")
 		return
 	if GameState.check_pending_victory_on_sleep():
 		return
@@ -3918,12 +4889,17 @@ func _on_game_ended(is_win: bool, title_str: String, summary_str: String) -> voi
 	room_hotspots.visible = false
 	_play_sfx("victory" if is_win else "gameover")
 
+	var ch_info: Dictionary = GameState.get_chapter_config()
 	if end_scene_art != null:
 		end_scene_art.texture = _load_svg_safe(GameState.get_ending_scene_svg_path())
+		end_scene_art.modulate = ch_info.get("tint", Color.WHITE) as Color
 	if end_badge_label != null:
-		end_badge_label.text = GameState.end_badge if not GameState.end_badge.is_empty() else (GameState.L("VICTORY • ROOM 404", "VICTORY • ROOM 404") if is_win else GameState.L("BAD ENDING • ROOM 404", "BAD ENDING • ROOM 404"))
+		var ch_tag: String = "CHAPTER %d — %s" % [GameState.current_chapter, str(ch_info.get("location_en" if GameState.language == "en" else "location", "ROOM 404")).to_upper()]
+		var base_badge: String = GameState.end_badge if not GameState.end_badge.is_empty() else (GameState.L("VICTORY • ROOM 404", "VICTORY • ROOM 404") if is_win else GameState.L("BAD ENDING • ROOM 404", "BAD ENDING • ROOM 404"))
+		end_badge_label.text = "%s  |  %s" % [ch_tag, base_badge]
 	if end_steps_panel != null:
-		end_steps_panel.text = "[center]" + GameState.end_steps_bb + "[/center]"
+		var finale_prefix := GameState.L("[color=#fde047][b]🏆 TRUE FINALE — SELURUH 5 CHAPTER TAMAT![/b][/color]\n", "[color=#fde047][b]🏆 TRUE FINALE — ALL 5 CHAPTERS CLEARED![/b][/color]\n") if (is_win and GameState.current_chapter >= 5) else ""
+		end_steps_panel.text = "[center]" + finale_prefix + GameState.end_steps_bb + "[/center]"
 
 	end_title_label.text = title_str
 	if is_win:
@@ -3958,7 +4934,8 @@ func _on_game_ended(is_win: bool, title_str: String, summary_str: String) -> voi
 func _on_btn_end_restart_pressed() -> void:
 	_play_sfx("click")
 	end_game_modal.visible = false
-	GameState.start_new_game(GameState.player_name, true, GameState.selected_character, GameState.is_scavenge_mode)
+	var restart_ch: int = clampi(GameState.current_chapter, 1, 5)
+	GameState.start_new_game(GameState.player_name, true, GameState.selected_character, GameState.is_scavenge_mode, restart_ch)
 	_start_gameplay_room(true, GameState.is_scavenge_mode)
 
 func _on_btn_end_menu_pressed() -> void:
