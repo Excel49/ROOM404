@@ -29,6 +29,7 @@ const SplashScreenScene = preload("res://scripts/interactive/SplashScreenScene.g
 const ChapterSelectScene = preload("res://scripts/interactive/ChapterSelectScene.gd")
 const ChapterBackdropOverlay = preload("res://scripts/interactive/ChapterBackdropOverlay.gd")
 const ChapterSectorOverlay = preload("res://scripts/interactive/ChapterSectorOverlay.gd")
+const BgmComposer = preload("res://scripts/interactive/BgmComposer.gd")
 
 @onready var room_bg: Sprite2D = $RoomBackground
 @onready var survivor_character: Node2D = $SurvivorCharacter
@@ -343,6 +344,7 @@ var char_state_textures: Dictionary = {}
 var ending_textures: Dictionary = {}
 var sfx_streams: Dictionary = {}
 var bgm_stream: AudioStream = null
+var current_bgm_theme: String = ""
 var active_gallery_tab: int = 0
 var room_tex_morning: Texture2D = null
 var room_tex_night: Texture2D = null
@@ -643,7 +645,10 @@ func _ready() -> void:
 	_init_procedural_voice_blips()
 	_init_ambient_bed_player()
 
-	bgm_stream = _load_audio_safe("res://assets/audio/bgm_ambient.wav")
+	bgm_stream = BgmComposer.get_theme_stream("menu")
+	current_bgm_theme = "menu"
+	if bgm_stream == null:
+		bgm_stream = _load_audio_safe("res://assets/audio/bgm_ambient.wav")
 	sfx_streams = {
 		"click": _load_audio_safe("res://assets/audio/sfx_click.wav"),
 		"consume": _load_audio_safe("res://assets/audio/sfx_consume.wav"),
@@ -1195,40 +1200,40 @@ func _build_chapter_ambient_wav(ch_num: int) -> AudioStreamWAV:
 		var wn: float = (float(rng_s) / 1073741824.0) - 1.0
 		var sig: float = 0.0
 		if c == 2:
-			# Lobi Bawah: dengung listrik 60Hz/180Hz & detak relai CCTV ganda tak kaku
+			# Lobi Bawah: dengung listrik 60Hz/180Hz/300Hz & detak relai CCTV ganda yang terdengar jelas
 			brown = clampf(brown * 0.94 + wn * 0.06, -1.0, 1.0)
-			var grid_hum: float = sin(TAU * 60.0 * t) * 0.22 + sin(TAU * 180.0 * t) * 0.11
+			var grid_hum: float = sin(TAU * 60.0 * t) * 0.20 + sin(TAU * 180.0 * t) * 0.14 + sin(TAU * 300.0 * t) * 0.07
 			var cyc2: float = fmod(t, 1.5)
-			var relay_tick: float = (exp(-pow((cyc2 - 0.15) * 42.0, 2.0)) + exp(-pow((cyc2 - 0.92) * 38.0, 2.0)) * 0.7) * 0.12
-			sig = (brown * 0.44 + grid_hum + relay_tick) * 0.34
+			var relay_tick: float = (exp(-pow((cyc2 - 0.15) * 42.0, 2.0)) + exp(-pow((cyc2 - 0.92) * 38.0, 2.0)) * 0.7) * 0.18
+			sig = (brown * 0.44 + grid_hum + relay_tick) * 0.46
 		elif c == 3:
-			# Basement: resonansi pipa 44Hz & tetesan air berjarak alami (bukan metronom 2 detik)
+			# Basement: resonansi pipa 88Hz/176Hz & tetesan air jelas di speaker laptop
 			brown = clampf(brown * 0.96 + wn * 0.04, -1.0, 1.0)
-			var pipe_drone: float = sin(TAU * 44.0 * t) * 0.25 + sin(TAU * 88.0 * t) * 0.10
+			var pipe_drone: float = sin(TAU * 88.0 * t) * 0.20 + sin(TAU * 176.0 * t) * 0.12
 			var drop_a: float = fmod(t, 1.37)
 			var drop_b: float = fmod(t + 0.52, 2.11)
-			var drip_a: float = sin(TAU * lerpf(600.0, 960.0, minf(drop_a * 14.0, 1.0)) * drop_a) * exp(-drop_a * 24.0) * 0.20
-			var drip_b: float = sin(TAU * lerpf(740.0, 1120.0, minf(drop_b * 16.0, 1.0)) * drop_b) * exp(-drop_b * 28.0) * 0.14
-			sig = (brown * 0.48 + pipe_drone + drip_a + drip_b) * 0.35
+			var drip_a: float = sin(TAU * lerpf(620.0, 980.0, minf(drop_a * 14.0, 1.0)) * drop_a) * exp(-drop_a * 22.0) * 0.28
+			var drip_b: float = sin(TAU * lerpf(760.0, 1140.0, minf(drop_b * 16.0, 1.0)) * drop_b) * exp(-drop_b * 26.0) * 0.20
+			sig = (brown * 0.45 + pipe_drone + drip_a + drip_b) * 0.48
 		elif c == 4:
-			# Atap Terbuka: derau angin bertiup bergelombang lambat & rintik hujan alami
+			# Atap Terbuka: derau angin bertiup bergelombang & rintik hujan jelas
 			brown = clampf(brown * 0.90 + wn * 0.10, -1.0, 1.0)
 			var gust: float = 0.52 + 0.32 * sin(TAU * (1.0 / 6.0) * t) + 0.16 * sin(TAU * (2.0 / 6.0) * t + 1.1)
-			var rain_tex: float = wn * 0.19 + brown * 0.62
-			sig = (rain_tex * gust + sin(TAU * 68.0 * t) * 0.07) * 0.36
+			var rain_tex: float = wn * 0.26 + brown * 0.58 + sin(TAU * 260.0 * t) * 0.05
+			sig = (rain_tex * gust + sin(TAU * 136.0 * t) * 0.08) * 0.48
 		elif c == 5:
-			# Zona Karantina: bunker drone & bunyi radar sonar tiap 1.5 detik
+			# Zona Karantina: bunker drone + ping sonar 540Hz yang jelas
 			brown = clampf(brown * 0.95 + wn * 0.05, -1.0, 1.0)
-			var b_hum: float = sin(TAU * 72.0 * t) * 0.22 + sin(TAU * 108.0 * t) * 0.10
+			var b_hum: float = sin(TAU * 108.0 * t) * 0.18 + sin(TAU * 216.0 * t) * 0.11
 			var sonar_t: float = fmod(t, 1.5)
-			var ping: float = sin(TAU * 520.0 * sonar_t) * exp(-sonar_t * 10.0) * 0.15
-			sig = (brown * 0.44 + b_hum + ping) * 0.34
+			var ping: float = sin(TAU * 540.0 * sonar_t) * exp(-sonar_t * 9.0) * 0.24
+			sig = (brown * 0.42 + b_hum + ping) * 0.46
 		else:
-			# Chapter 1: Kamar 404 malam/siang klasik
+			# Chapter 1: Kamar 404 malam/siang hangat dengan harmonik mid-range terdengar jelas
 			brown = clampf(brown * 0.96 + wn * 0.04, -1.0, 1.0)
-			var drone: float = sin(TAU * 55.0 * t) * 0.22 + sin(TAU * 82.5 * t) * 0.14 + sin(TAU * 110.0 * t) * 0.08
+			var drone: float = sin(TAU * 110.0 * t) * 0.18 + sin(TAU * 220.0 * t) * 0.12 + sin(TAU * 330.0 * t) * 0.06
 			var env: float = 0.85 + 0.15 * sin(TAU * (1.0 / 6.0) * t)
-			sig = (brown * 0.55 + drone * 0.45) * env * 0.35
+			sig = (brown * 0.50 + drone * 0.50) * env * 0.46
 		var samp: int = clampi(int(round(sig * 32767.0)), -32767, 32767)
 		pcm[i * 2] = samp & 0xFF
 		pcm[i * 2 + 1] = (samp >> 8) & 0xFF
@@ -1253,6 +1258,45 @@ func _init_ambient_bed_player() -> void:
 	var amb_idx := AudioServer.get_bus_index(&"Ambience")
 	ambient_bed_player.volume_db = _vol_to_db(0.22) if amb_idx >= 0 else _vol_to_db(GameState.bgm_volume * 0.22)
 
+func _pick_active_bgm_theme() -> String:
+	if title_screen_layer != null and title_screen_layer.visible:
+		if chapter_select_scene != null and chapter_select_scene.visible:
+			return "tension"
+		if endings_gallery_modal != null and endings_gallery_modal.visible:
+			return "calm_sleep"
+		if credits_modal != null and credits_modal.visible:
+			return "calm_sleep"
+		return "menu"
+	if corridor_walk_scene != null and corridor_walk_scene.visible:
+		return "tension"
+	if room_explore_modal != null and room_explore_modal.visible:
+		return "tension"
+	if window_modal != null and window_modal.visible:
+		return "tension"
+	if barricade_hammer_scene != null and barricade_hammer_scene.visible:
+		return "tension"
+	if room_event_action_scene != null and room_event_action_scene.visible:
+		return "tension"
+	if handheld_console_scene != null and handheld_console_scene.visible:
+		return "console"
+	if craft_assembly_scene != null and craft_assembly_scene.visible:
+		return "workshop"
+	if shelf_closeup_scene != null and shelf_closeup_scene.visible:
+		return "workshop"
+	if notebook_modal != null and notebook_modal.visible:
+		return "workshop"
+	if sleep_pov_scene != null and sleep_pov_scene.visible:
+		return "calm_sleep"
+	if sleep_event_modal != null and sleep_event_modal.visible:
+		return "night"
+	if peephole_modal != null and peephole_modal.visible:
+		return "night"
+	if vn_dialogue_layer != null and vn_dialogue_layer.visible:
+		return "calm_sleep"
+	if GameState.is_night_time:
+		return "night"
+	return "day_ch%d" % clampi(GameState.current_chapter, 1, 5)
+
 func _update_adaptive_backsound(delta: float) -> void:
 	var cur_haz_block: bool = _is_any_modal_open() or scavenge_active
 	if cur_haz_block != last_hazard_modal_block:
@@ -1264,7 +1308,22 @@ func _update_adaptive_backsound(delta: float) -> void:
 	if in_cutscene or GameState.bgm_volume <= 0.001:
 		if ambient_bed_player.playing:
 			ambient_bed_player.stop()
+		if GameState.bgm_volume <= 0.001 and bgm_audio_player != null and bgm_audio_player.playing:
+			bgm_audio_player.stop()
 		return
+
+	var want_theme: String = _pick_active_bgm_theme()
+	if want_theme != current_bgm_theme:
+		var theme_stream: AudioStream = BgmComposer.get_theme_stream(want_theme)
+		if theme_stream != null:
+			current_bgm_theme = want_theme
+			bgm_stream = theme_stream
+			if bgm_audio_player != null:
+				bgm_audio_player.stream = bgm_stream
+				bgm_audio_player.play()
+	elif bgm_audio_player != null and not bgm_audio_player.playing:
+		_ensure_bgm_playing()
+
 	var tgt_ch: int = clampi(GameState.current_chapter, 1, 5)
 	if ambient_bed_chapter != tgt_ch:
 		ambient_bed_chapter = tgt_ch
@@ -1284,89 +1343,77 @@ func _update_adaptive_backsound(delta: float) -> void:
 	else:
 		last_thunder_cycle = -1
 
-	var ch_pitches := [1.0, 1.0, 0.94, 0.88, 1.04, 0.92]
-	var base_p: float = ch_pitches[clampi(GameState.current_chapter, 1, 5)]
-	var target_bgm_mul: float = 1.0
-	var target_bgm_pitch: float = base_p
-	var target_bed_mul: float = 0.20
-	var target_bed_pitch: float = 0.95
+	var target_bgm_mul: float = 0.78
+	var target_bgm_pitch: float = 1.0
+	var target_bed_mul: float = 0.30
+	var target_bed_pitch: float = 1.00
 
 	if title_screen_layer != null and title_screen_layer.visible:
 		if chapter_select_scene != null and chapter_select_scene.visible:
-			target_bgm_mul = 0.82
-			target_bgm_pitch = 0.96
-			target_bed_mul = 0.26
-			target_bed_pitch = 1.06
+			target_bgm_mul = 0.80
+			target_bed_mul = 0.34
+			target_bed_pitch = 1.04
 		elif endings_gallery_modal != null and endings_gallery_modal.visible:
-			target_bgm_mul = 0.78
-			target_bgm_pitch = 0.92
-			target_bed_mul = 0.24
-			target_bed_pitch = 0.88
+			target_bgm_mul = 0.72
+			target_bed_mul = 0.28
+			target_bed_pitch = 0.94
 		else:
-			target_bgm_mul = 0.92
-			target_bgm_pitch = 0.98
-			target_bed_mul = 0.22
-			target_bed_pitch = 0.96
+			target_bgm_mul = 0.86
+			target_bed_mul = 0.28
+			target_bed_pitch = 0.98
 	elif corridor_walk_scene != null and corridor_walk_scene.visible:
-		target_bgm_mul = 0.65
-		target_bgm_pitch = 1.08
-		target_bed_mul = 0.34
-		target_bed_pitch = 1.24
-	elif room_explore_modal != null and room_explore_modal.visible:
-		target_bgm_mul = 0.70
-		target_bgm_pitch = 1.06
-		target_bed_mul = 0.30
-		target_bed_pitch = 1.18
-	elif peephole_modal != null and peephole_modal.visible:
-		target_bgm_mul = 0.55
-		target_bgm_pitch = 0.86
-		target_bed_mul = 0.32
-		target_bed_pitch = 0.78
-	elif window_modal != null and window_modal.visible:
-		target_bgm_mul = 0.72
-		target_bgm_pitch = base_p * 0.96
-		target_bed_mul = 0.34
-		target_bed_pitch = 1.32
-	elif handheld_console_scene != null and handheld_console_scene.visible:
-		target_bgm_mul = 0.42
-		target_bgm_pitch = 1.02
-		target_bed_mul = 0.14
+		target_bgm_mul = 0.74
+		target_bgm_pitch = 1.03
+		target_bed_mul = 0.40
 		target_bed_pitch = 1.15
-	elif craft_assembly_scene != null and craft_assembly_scene.visible:
-		target_bgm_mul = 0.76
-		target_bgm_pitch = 1.00
-		target_bed_mul = 0.24
-		target_bed_pitch = 1.04
-	elif sleep_pov_scene != null and sleep_pov_scene.visible:
-		target_bgm_mul = 0.45
-		target_bgm_pitch = 0.82
-		target_bed_mul = 0.18
-		target_bed_pitch = 0.74
-	elif vn_dialogue_layer != null and vn_dialogue_layer.visible:
+	elif room_explore_modal != null and room_explore_modal.visible:
+		target_bgm_mul = 0.72
+		target_bgm_pitch = 1.02
+		target_bed_mul = 0.38
+		target_bed_pitch = 1.10
+	elif peephole_modal != null and peephole_modal.visible:
+		target_bgm_mul = 0.64
+		target_bgm_pitch = 0.97
+		target_bed_mul = 0.40
+		target_bed_pitch = 0.88
+	elif window_modal != null and window_modal.visible:
+		target_bgm_mul = 0.70
+		target_bed_mul = 0.42
+		target_bed_pitch = 1.18
+	elif handheld_console_scene != null and handheld_console_scene.visible:
 		target_bgm_mul = 0.56
-		target_bgm_pitch = base_p * 0.90
-		target_bed_mul = 0.30
-		target_bed_pitch = 0.92
+		target_bed_mul = 0.16
+		target_bed_pitch = 1.08
+	elif craft_assembly_scene != null and craft_assembly_scene.visible:
+		target_bgm_mul = 0.74
+		target_bed_mul = 0.28
+		target_bed_pitch = 1.02
+	elif sleep_pov_scene != null and sleep_pov_scene.visible:
+		target_bgm_mul = 0.58
+		target_bgm_pitch = 0.96
+		target_bed_mul = 0.26
+		target_bed_pitch = 0.86
+	elif vn_dialogue_layer != null and vn_dialogue_layer.visible:
+		target_bgm_mul = 0.58
+		target_bed_mul = 0.34
+		target_bed_pitch = 0.96
 	elif room_event_action_scene != null and room_event_action_scene.visible:
-		target_bgm_mul = 0.68
-		target_bgm_pitch = base_p * 1.04
-		target_bed_mul = 0.30
-		target_bed_pitch = 1.12
+		target_bgm_mul = 0.72
+		target_bgm_pitch = 1.02
+		target_bed_mul = 0.38
+		target_bed_pitch = 1.08
 	elif notebook_modal != null and notebook_modal.visible:
 		target_bgm_mul = 0.66
-		target_bgm_pitch = base_p * 0.97
-		target_bed_mul = 0.14
-		target_bed_pitch = 0.94
+		target_bed_mul = 0.22
+		target_bed_pitch = 0.96
 	elif GameState.is_night_time:
-		target_bgm_mul = 0.80
-		target_bgm_pitch = base_p * 0.90
-		target_bed_mul = 0.26
-		target_bed_pitch = 0.82
+		target_bgm_mul = 0.78
+		target_bed_mul = 0.34
+		target_bed_pitch = 0.90
 	else:
-		target_bgm_mul = 0.95
-		target_bgm_pitch = base_p
-		target_bed_mul = 0.18
-		target_bed_pitch = 1.00 if GameState.current_chapter != 4 else 1.25
+		target_bgm_mul = 0.82
+		target_bed_mul = 0.28
+		target_bed_pitch = 1.00 if GameState.current_chapter != 4 else 1.14
 
 	var sp: float = clampf(delta * 4.5, 0.0, 1.0)
 	var amb_idx := AudioServer.get_bus_index(&"Ambience")
@@ -3124,8 +3171,7 @@ func _on_state_updated() -> void:
 		_refresh_tooltip_content_and_pos()
 	_set_node_text("CanvasLayerUI/DoorActionModal/DoorCard/BtnDoorReinforce", GameState.adapt_text_for_chapter(GameState.T("door_reinforce")))
 	if bgm_audio_player != null:
-		var pitches := [1.0, 1.0, 0.94, 0.88, 1.04, 0.92]
-		bgm_audio_player.pitch_scale = pitches[clampi(GameState.current_chapter, 1, 5)]
+		bgm_audio_player.pitch_scale = 1.0
 
 	# 1. Visibilitas Aset Visual Logistik di Kamar (3 Sup & 3 Air Seimbang!)
 	var lang_key := "en" if GameState.language == "en" else "id"

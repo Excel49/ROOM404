@@ -147,3 +147,18 @@ Catatan riwayat audit profesional dan perubahan baseline proyek **ROOM 404** unt
   - `verify_room404_audit.gd`: **`passed=112, failed=0`** (termasuk verifikasi `LivingHazardOverlay`, tersembunyinya badge saat Notebook terbuka, koordinat Ch.1–4, `medkit_sanitize`, dan `rat_bait`).
   - `audit_all_ui_overflow.gd`: **`TOTAL_UI_OVERFLOW_FINDINGS=0`** (mencakup pengecekan banner `TitleLbl` & `HintLbl` seluruh jenis aksi `RoomEvent` di ID/EN Ch.1, Ch.4, Ch.5).
   - `sim_ch5_balance.gd` & `Godot --headless --quit`: Exit `0` (`0` parser/runtime error).
+
+
+---
+
+## `[2026-12-20]` Adaptive Multi-Theme Backsound (`BgmComposer`) & Ambience Mid-Range Overhaul
+
+- **Branch:** `V2`
+- **Perubahan Utama:**
+  - `scripts/interactive/BgmComposer.gd` (baru): Menghasilkan 11 tema musik latar prosedural dengan `LOOP_FORWARD` tanpa klik di rentang *mid-range* (`196–880 Hz`) agar jernih terdengar di speaker laptop maupun headphone: `"menu"`, `"day_ch1"`..`"day_ch5"`, `"night"`, `"tension"`, `"workshop"`, `"console"`, dan `"calm_sleep"`.
+  - `assets/audio/bgm_ambient.wav.import`: Mengubah `edit/loop_mode=0 -> 1` sebagai cadangan loop native.
+  - `scripts/MainRoom404.gd`: Menambahkan `_pick_active_bgm_theme()`, menghubungkan `BgmComposer` ke `_update_adaptive_backsound()`, memulihkan pemutaran BGM secara otomatis apabila terhenti di luar cutscene/opening, dan memperkaya harmonik *mid-range* (`176–540 Hz`) pada `_build_chapter_ambient_wav()` per Chapter 1–5.
+- **Verifikasi Regression:**
+  - `verify_room404_audit.gd`: **`passed=120, failed=0`** (mencakup 11 tema `BgmComposer`, transisi tema otomatis antarlayar/chapter, dan auto-resume BGM + Ambience).
+  - `audit_all_ui_overflow.gd`: **`TOTAL_UI_OVERFLOW_FINDINGS=0`**.
+  - `sim_ch5_balance.gd` & `Godot --headless --quit`: Exit `0`.
