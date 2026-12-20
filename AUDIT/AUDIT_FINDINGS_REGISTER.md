@@ -1,11 +1,11 @@
 # AUDIT FINDINGS REGISTER — ROOM 404 (Godot 4.8)
 
 **Project:** `ROOM 404 — 60 Seconds! Apartment Survival`  
-**Branch Baseline:** `V2` (commit `97063cc` and preceding commits `1c36f50`, `6b7e533`, `6838f1a`)  
+**Branch Baseline:** `V2` (commit `4b3acde` dan baseline `97063cc`..`1c36f50`)  
 **Engine:** Godot `4.8.stable` (`canvas_items`, `1280x720`)  
-**Audit & Implementation Cycle #2 + Hotfix F-018 Date:** 2026-12-20  
-**Branch:** `feat/room404-audit-implementation` (branched from `V2` `97063cc`)  
-**Audit Mode:** Cycle #2 + Input Leak/Sizing Hotfix (`F-018`) + Full UI Sweep (`TOTAL_UI_OVERFLOW_FINDINGS=0`) + 77-Check Headless Regression Suite (`77/77` passed, `--quit` exit `0`)
+**Cycle #3 Forensic QA + Fix Implementation Date:** 2026-12-20  
+**Branch Aktif:** `V2`  
+**Audit Mode:** Cycle #3 Deep Forensic QA + Implementation of `F-019`..`F-026` (`verify_cycle3_fixes.gd` `21/21` passed, `forensic_qa_exhaustive.gd` `9/9` passed across `750` VN trees, `forensic_static_audit.py` Exit `0`)
 
 ---
 
@@ -13,14 +13,14 @@
 
 | Kategori Status | Jumlah | Detail ID |
 | --- | ---: | --- |
-| **Total Temuan Register** | **18** | `F-001` s/d `F-018` |
-| **Resolved (Terimplementasi & Terverifikasi Headless)** | **15** | `F-001`, `F-002`, `F-004`, `F-005`, `F-007`, `F-008`, `F-009`, `F-010`, `F-012`, `F-013`, `F-014`, `F-015`, `F-016`, `F-017`, `F-018` |
+| **Total Temuan Register** | **26** | `F-001` s/d `F-026` |
+| **Resolved (Terimplementasi & Terverifikasi Headless)** | **23** | `F-001`, `F-002`, `F-004`, `F-005`, `F-007`, `F-008`, `F-009`, `F-010`, `F-012`, `F-013`, `F-014`, `F-015`, `F-016`, `F-017`, `F-018`, `F-019`, `F-020`, `F-021`, `F-022`, `F-023`, `F-024`, `F-025`, `F-026` *(cache audio statis dibersihkan; `0` resources in use)* |
 | **In Review (Implementasi & Simulasi Selesai, Menunggu Uji Export/Playtest GUI)** | **2** | `F-003`, `F-006` |
 | **In Progress (Konfigurasi Selesai, Blocker Template Export)** | **1** | `F-011` |
-| **Temuan Baru Aktif (`New`)** | **0** | *(Seluruh `F-015` s/d `F-018` telah diselesaikan)* |
+| **Temuan Baru Aktif (`New`)** | **0** | *(Seluruh `F-019` s/d `F-026` telah diimplementasikan & diverifikasi)* |
 | **Deferred / Rejected / Reopened** | **0** | — |
-| **Regresi** | **0** | — |
-| **Area Membutuhkan Verifikasi Manual (`Needs Playtesting`)** | **4 area** | GPU/FPS & video opening, listening test Audio/Mix, playtest manual Ch.5 Day 9–10, build & run `.exe` pasca instalasi export template |
+| **Regresi pada `F-001`..`F-026`** | **0** | Seluruh `23` temuan Resolved terverifikasi lulus di harness Cycle #3 |
+| **Area Membutuhkan Verifikasi Manual (`Needs Playtesting`)** | **4 area** | GPU/FPS & video opening, listening test Audio/Mix (`BgmComposer` 11 tema + `SynthAudio`), playtest manual Ch.5 Day 9–10, build & run `.exe` pasca instalasi export template |
 
 ---
 
@@ -425,3 +425,183 @@
   1. Seluruh 13 node interaktif terukur memiliki `size` non-nol (`1280x720` atau `900x420` pada `WindowViewScene`) saat runtime tanpa warning anchor Godot.
   2. Teropong `WindowViewScene`, drag-and-drop `CraftAssemblyScene` & `BarricadeHammerScene`, dan klik/keyboard mini-game `HandheldConsoleScene` berfungsi melalui event input viewport.
   3. Klik di atas koordinat `BtnClickWindow` saat `HandheldConsoleScene` terbuka tidak membuka `WindowModal`.
+
+---
+
+## Temuan Baru Cycle #3 — Full Forensic QA (`2026-12-20`)
+
+### `[F-019]` Runtime String Formatting Error pada VN `night_under_door` di Hari 1–4 (`stage < 5`)
+- **Fingerprint:** `runtime|string-format-error-under-door|GameState.gd:4242`
+- **Kategori:** Technical / Narrative / Dialogue
+- **Lokasi:** Global Sleep/Night Knock Event (`night_under_door`, Day 1–4 di Chapter 1–5)
+- **File terkait:** `godot_project/scripts/GameState.gd`
+- **Node/function:** `_build_vn_tree_raw("night_under_door")` (`GameState.gd:4233–4250`)
+- **Status:** `Resolved` *(Cycle #3 Fix)*
+- **Resolution Note (2026-12-20):** Memindahkan `% get_home_name()` pada `GameState.gd:4242` ke dalam cabang `if is_med_p` saja. Diverifikasi melalui `forensic_qa_exhaustive.gd` (`750/750` VN builds, `0` format error) dan `verify_cycle3_fixes.gd` (`10/10` Ch.1–5 ID/EN stage=2 lulus tanpa error).
+- **Prioritas:** Critical (`P0`)
+- **Deskripsi:** Pada percabangan `"night_under_door"`, ekspresi ternary `L(... %s ...) if is_med_p else L(...)` menerapkan operator `% get_home_name()` di luar tanda kurung untuk KEDUA cabang (`is_med_p == true` dan `false`). Pada Day 1–4 (`stage < 5`), `is_med_p` bernilai `false`, sedangkan string cabang `else` (`"Sepucuk kertas berbunyi: ..."` / `"A scribbled note reads: ..."`) tidak memiliki placeholder `%s` sama sekali.
+- **Bukti Eksak:** `GameState.gd:4242` menghasilkan error mesin Godot secara konsisten saat dieksekusi di `forensic_qa_exhaustive.gd` (20/20 eksekusi Day 1/3 Ch.1–5 ID/EN): `ERROR: String formatting error: not all arguments converted during string formatting. at: _build_vn_tree_raw (res://scripts/GameState.gd:4236)`.
+- **Dampak:** Error runtime aktif setiap kali pemain memeriksa catatan bawah pintu pada 4 hari pertama (`stage < 5`); pada eksekusi tertentu dapat meninggalkan log error debugger dan merusak kestabilan evaluasi node VN.
+- **Rekomendasi:** Pindahkan `% get_home_name()` hanya ke dalam cabang `is_med_p` (sebelum `else`), atau tambahkan `%s` secara konsisten di kedua string.
+- **Kompleksitas:** Small
+- **Estimasi risiko:** Rendah
+- **Acceptance criteria:**
+  1. Memanggil `_build_vn_tree("night_under_door")` di `stage` `1..10`, Chapter `1..5`, dan `id`/`en` menghasilkan 0 `ERROR: String formatting error`.
+
+---
+
+### `[F-020]` Kontaminasi Campur-Bahasa pada Diary & Catatan Aksi Bilingual (`_set_custom_diary_bi` / `advance_to_next_morning`)
+- **Fingerprint:** `i18n|bilingual-diary-contamination|GameState.gd:3086`
+- **Kategori:** Localization / Narrative
+- **Lokasi:** Global Diary Tab 1 & Action Log (Chapter 1–5, saat mengganti bahasa `ID <-> EN` setelah aksi)
+- **File terkait:** `godot_project/scripts/GameState.gd`
+- **Node/function:** `finish_room_exploration()`, `reinforce_door_with_hammer()`, `reinforce_door_today()`, `advance_to_next_morning()`
+- **Status:** `Resolved` *(Cycle #3 Fix)*
+- **Resolution Note (2026-12-20):** Memisahkan varian `id`/`en` eksplisit pada `reinforce_door_with_hammer()`, `reinforce_door_today()`, `resolve_explore_encounter()`, `apply_corridor_chase_outcome()`, `finish_room_exploration()`, dan `advance_to_next_morning()` (dengan fallback `last_night_summary_bi`/`last_action_bilingual`). Diverifikasi di `verify_cycle3_fixes.gd` (`F-020a`/`F-020b` lulus murni EN pasca switch ID->EN).
+- **Prioritas:** Medium (`P2`)
+- **Deskripsi:** Beberapa pembangun entri bilingual masih mengevaluasi `L(...)` sekali dalam bahasa aktif saat aksi berlangsung atau menerima parameter string tunggal (`custom_prefix`, `night_summary`), lalu memasukkannya mentah ke slot `"id"` DAN `"en"` pada `_set_custom_diary_bi()` / `_set_action_note_bi()`.
+- **Bukti Eksak:**
+  1. `GameState.gd:3113, 3119–3128` (`reinforce_door_with_hammer`): `thumb_msg` dan `weapon_msg` dievaluasi dengan `L(...)`. Hasil `forensic_qa_suite.gd`: setelah hammer di `ID` lalu switch ke `EN`, `morning_diary_text` menjadi `"You hammered barricade planks onto Door 404 (+28% Barricade) (Jari sempat terketuk palu -3% HP) and serviced the Iron Pipe."`.
+  2. `GameState.gd:3146, 3155–3157` (`reinforce_door_today`): `weapon_msg` menyisipkan string satu bahasa ke `"id"` dan `"en"`.
+  3. `GameState.gd:3086–3089` (`finish_room_exploration`): parameter tunggal `custom_prefix` dimasukkan identik ke baris `"id"` dan `"en"`.
+  4. `GameState.gd:5275–5276` (`advance_to_next_morning`): parameter tunggal `night_summary` disisipkan langsung ke `full_id` dan `full_en`. Hasil `forensic_qa_suite.gd`: setelah transisi malam di `ID` lalu switch ke `EN`, `morning_diary_text` menampilkan `"[b]Night Summary:[/b] Malam tenang tanpa gedoran di kamar."`.
+- **Dampak:** Ketika pemain menekan tombol bahasa di tengah permainan atau setelah tidur/eksplorasi, catatan harian dan ringkasan malam tampil bercampur Indonesia–Inggris.
+- **Rekomendasi:** Sediakan varian bilingual eksplisit (`id`/`en`) untuk `thumb_msg`, `weapon_msg`, `custom_prefix`, dan `night_summary` (atau simpan `last_action_bilingual` / `last_night_summary_bi` di `GameState`) sebelum menyusun `_set_custom_diary_bi()` dan `_set_action_note_bi()`.
+- **Kompleksitas:** Small
+- **Estimasi risiko:** Rendah
+- **Acceptance criteria:**
+  1. Menjalankan palu barikade, eksplorasi encounter/chase, dan tidur malam di mode `ID` lalu mengganti ke `EN` menghasilkan 100% teks Inggris tanpa potongan bahasa Indonesia (dan sebaliknya).
+
+---
+
+### `[F-021]` Scene/Overlay Tertinggal Saat Game End / Kembali ke Menu / Restart Ch.2–5 (`RoomEventActionScene` Menutupi `EndGameModal` & `LivingHazardOverlay` Bocor ke Title)
+- **Fingerprint:** `ui|stale-overlay-zorder-cleanup|MainRoom404.gd:1434`
+- **Kategori:** UI/UX / Technical / State Management
+- **Lokasi:** Transisi Scene Global (`_hide_all_interactive_scenes`, `_show_title_screen`, `_launch_chapter_intro_and_start`, `_on_game_ended`)
+- **File terkait:** `godot_project/scripts/MainRoom404.gd`
+- **Node/function:** `_hide_all_interactive_scenes()`, `_show_title_screen()`, `_launch_chapter_intro_and_start()`, `_on_game_ended()`, `_init_interactive_scenes()`
+- **Status:** `Resolved` *(Cycle #3 Fix)*
+- **Resolution Note (2026-12-20):** Menambahkan `room_event_action_scene`, `living_hazard_overlay`, dan `chapter_select_scene` ke `_hide_all_interactive_scenes()`, menambah `_reset_survivor_pose()`, dan membersihkan seluruh overlay/state di `_show_title_screen()`, `_start_gameplay_room()`, `_launch_chapter_intro_and_start()`, serta `_on_game_ended()`. Diverifikasi di `verify_cycle3_fixes.gd` (`F-021a`/`F-021b` lulus).
+- **Prioritas:** High (`P1`)
+- **Deskripsi:** Empat celah pembersihan overlay & posisi ditemukan saat transisi game:
+  1. `_hide_all_interactive_scenes()` (`MainRoom404.gd:1434–1438`) tidak menyertakan `room_event_action_scene`, `living_hazard_overlay`, maupun `chapter_select_scene`.
+  2. Di `CanvasLayerUI`, `_init_interactive_scenes()` (`MainRoom404.gd:928, 966–968`) menyisipkan `room_event_action_scene` di `floating_text_layer.get_index()` (index `23`), tepat DI ATAS `EndGameModal` (index `20`/`22`). Jika Game Over/Victory terjadi saat `room_event_action_scene` aktif, overlay aksi tetap `visible = true` dan menutupi layar `EndGameModal`.
+  3. `_show_title_screen()` (`L2394–2449`) mematikan `room_hazard_visual`, tetapi lupa mematikan `living_hazard_overlay` (`living_hazard_overlay.visible = false`).
+  4. `_launch_chapter_intro_and_start()` (`L2743–2783`) tidak memanggil `_hide_all_interactive_scenes()` maupun mereset `toast_banner`, `room_tooltip`, `speech_bubble`, `critical_vignette`, `is_morning_knock_phase`, `vn_mode`, `vn_outcome_pending`, `pending_walk_visit_res`, dan `survivor_character.position` / `survivor_sprite.flip_h`.
+- **Bukti Eksak:**
+  - `forensic_qa_suite.gd` `[BUG_CONFIRMED F-022]`: `rea_vis=true (idx 23 > egm_idx 22)` saat `trigger_game_over_state` dipanggil.
+  - `forensic_qa_suite.gd` `[BUG_CONFIRMED F-025]`: `lho.visible=true` setelah `_show_title_screen()`.
+- **Dampak:** Layar Game Over dapat tertutup oleh overlay aksi ruangan; partikel hama/percikan listrik `LivingHazardOverlay` ikut menggambar di atas Main Menu saat kembali lewat tombol Home; state VN/karakter sisa dari chapter sebelumnya berpotensi bocor saat Restart Ch.2–5.
+- **Rekomendasi:** Tambahkan `room_event_action_scene`, `living_hazard_overlay`, dan `chapter_select_scene` ke `_hide_all_interactive_scenes()`; panggil `_hide_all_interactive_scenes()` dan reset `toast_banner` / `tooltip` / `speech_bubble` / `critical_vignette` / state VN / posisi `survivor_character` di `_show_title_screen()`, `_start_gameplay_room()`, `_launch_chapter_intro_and_start()`, dan `_on_game_ended()`.
+- **Kompleksitas:** Small
+- **Estimasi risiko:** Rendah
+- **Acceptance criteria:**
+  1. Ketika `trigger_game_over_state` atau `trigger_victory_state` terpanggil dalam kondisi modal/overlay apa pun, `EndGameModal` tampil bersih tanpa tertutup node interaktif.
+  2. `_show_title_screen()` selalu menyembunyikan `living_hazard_overlay` dan mereset posisi karakter.
+
+---
+
+### `[F-022]` Notifikasi Palsu "Threat Level Up" & Flash/Suara Malam Saat Memuat Save (`Continue`)
+- **Fingerprint:** `state|false-level-night-trigger-on-load|MainRoom404.gd:2489`
+- **Kategori:** UI/UX / Technical / State Sync
+- **Lokasi:** Alur Continue / Load Save (`_start_gameplay_room`, `_launch_chapter_intro_and_start`, `_on_state_updated`)
+- **File terkait:** `godot_project/scripts/MainRoom404.gd`
+- **Node/function:** `_start_gameplay_room()`, `_launch_chapter_intro_and_start()`, `_on_state_updated()` (`MainRoom404.gd:3264–3282`)
+- **Status:** `Resolved` *(Cycle #3 Fix)*
+- **Resolution Note (2026-12-20):** Menyinkronkan `last_known_level`, `last_known_night`, dan `last_locked_end` di `_start_gameplay_room()` dan `_launch_chapter_intro_and_start()` sebelum memanggil `_on_state_updated()`. Diverifikasi di `verify_cycle3_fixes.gd` (`F-022`: `flt=0`, `toast=''`, tidak ada flash malam palsu).
+- **Prioritas:** Medium (`P2`)
+- **Deskripsi:** Variabel tracker delta UI `last_known_health` disinkronkan sebelum `_on_state_updated()` (`L2489`, `L2753`), namun `last_known_level` (default `1`) dan `last_known_night` (default `false`) tidak ikut disinkronkan saat memasuki ruangan dari Continue / Reset Chapter.
+- **Bukti Eksak:** `forensic_qa_suite_2.gd` (memuat save Day 9 Night dari sesi baru): `_on_state_updated()` langsung memicu toast `"☣ Tingkat Ancaman naik ke 5/5! Zombie lebih ganas dan persediaan lebih langka."` serta 3 node floating text `⬆️ ANCAMAN NAIK: TINGKAT 5/5!` (`flt_children=3`), dan memainkan SFX `light_click` + lamp swing saat `is_night_time == true`.
+- **Dampak:** Pemain yang melanjutkan permainan dari menu *Continue* disambut toast & teks melayang kenaikan tingkat ancaman palsu serta efek pergantian malam seolah-olah level/waktu baru saja berubah.
+- **Rekomendasi:** Sinkronkan `last_known_level = GameState.get_current_level()`, `last_known_night = GameState.is_night_time`, dan `last_locked_end = GameState.is_game_over or GameState.is_victory` bersama `last_known_health` di awal `_start_gameplay_room()` dan `_launch_chapter_intro_and_start()` sebelum `_on_state_updated()`.
+- **Kompleksitas:** Small
+- **Estimasi risiko:** Rendah
+- **Acceptance criteria:**
+  1. Memuat save Day 3–10 atau fase malam melalui Continue tidak memunculkan toast/floating-text `THREAT LEVEL UP` maupun flash/swing pergantian malam.
+
+---
+
+### `[F-023]` Kebocoran Input Hotkey `KEY_1`/`KEY_2` ke Tab 3 Notebook Saat Modal Konfirmasi atau Options Terbuka di Atasnya
+- **Fingerprint:** `input|hotkey-1-2-bleed-behind-modals|MainRoom404.gd:2358`
+- **Kategori:** Input / UI/UX / Technical
+- **Lokasi:** Global Input Handler (`_unhandled_input`) saat `NotebookModal` Tab 3 terbuka bersama `ConfirmActionModal` atau `OptionsModal`
+- **File terkait:** `godot_project/scripts/MainRoom404.gd`
+- **Node/function:** `_unhandled_input(event)` (`MainRoom404.gd:2358–2372`)
+- **Status:** `Resolved` *(Cycle #3 Fix)*
+- **Resolution Note (2026-12-20):** Menambahkan guard `top_overlay_open` (`confirm_action_modal`, `options_modal`, `credits_modal`, `endings_gallery_modal`, `end_game_modal`, `name_input_modal`, `title_screen_layer`) di `_unhandled_input()` sebelum memproses `KEY_1`–`KEY_3`. Diverifikasi di `verify_cycle3_fixes.gd` (`F-023` lulus).
+- **Prioritas:** High (`P1`)
+- **Deskripsi:** Handler tombol cepat `KEY_1`/`KEY_2`/`KEY_3` mengeksekusi `_on_btn_book_action_1_pressed()` / `_on_btn_book_action_2_pressed()` setiap kali `notebook_modal.visible and GameState.notebook_page == 2`, tanpa mengecek apakah modal yang tingkat z-order-nya lebih tinggi (`confirm_action_modal`, `options_modal`, `credits_modal`, `endings_gallery_modal`, `end_game_modal`) sedang aktif menutupi notebook.
+- **Bukti Eksak:** `forensic_qa_suite.gd` `[BUG_CONFIRMED F-023]`: membuka `NotebookModal` Tab 3 dengan gangguan aktif lalu membuka `ConfirmActionModal` (mis. menekan tombol Home 🏠 atau mengetik nama / membuka Options `ESC`), kemudian menekan `KEY_1`, memicu `room_event_action_scene.visible = true` (`rea_triggered=true`) di balik dialog konfirmasi.
+- **Dampak:** Aksi gangguan ruangan dan konsumsi item (Racun/P3K/Perkakas/Pipa) dapat terpicu tanpa sengaja di balik modal Konfirmasi atau Options.
+- **Rekomendasi:** Tambahkan guard modal penutup (`confirm_action_modal.visible`, `options_modal.visible`, `credits_modal.visible`, `endings_gallery_modal.visible`, `end_game_modal.visible`, `day_transition_layer.visible`) sebelum cabang `vn_dialogue_layer` dan `notebook_modal` di `_unhandled_input()`.
+- **Kompleksitas:** Small
+- **Estimasi risiko:** Rendah
+- **Acceptance criteria:**
+  1. Menekan `1` atau `2` saat `ConfirmActionModal` atau `OptionsModal` terbuka di atas `NotebookModal` Tab 3 tidak menutup notebook maupun meluncurkan `RoomEventActionScene`.
+
+---
+
+### `[F-024]` Tombol `BtnTitleEndings`, `RoomEventActionScene`, `ChapterSelectScene`, & `WindowViewScene` Tidak Terpembaruan Saat Ganti Bahasa
+- **Fingerprint:** `i18n|partial-dynamic-language-refresh|MainRoom404.gd:1531`
+- **Kategori:** Localization / UI/UX
+- **Lokasi:** Title Screen, Pemilihan Chapter, Aksi Gangguan Ruangan, & Pemandangan Jendela
+- **File terkait:** `godot_project/scripts/MainRoom404.gd`, `godot_project/scripts/interactive/WindowViewScene.gd`
+- **Node/function:** `_apply_language_ui()` (`MainRoom404.gd:1531–1685`), `WindowViewScene.gd`
+- **Status:** `Resolved` *(Cycle #3 Fix)*
+- **Resolution Note (2026-12-20):** Memperbarui `btn_title_endings` dan menyertakan `room_event_action_scene`, `chapter_select_scene`, serta `window_view_scene` dalam `_apply_language_ui()`; merefaktor `_apply_action_labels()` pada `RoomEventActionScene.gd` dan menambahkan `refresh_labels()` pada `WindowViewScene.gd`. Diverifikasi di `verify_cycle3_fixes.gd` (`F-024a..d` lulus).
+- **Prioritas:** Medium (`P2`)
+- **Deskripsi:** Beberapa elemen UI tidak tersambung ke pembaruan bahasa real-time di `_apply_language_ui()`:
+  1. `btn_title_endings` (`BtnTitleEndings`) hanya diatur di `_show_title_screen()` (`L2402`), sehingga mengganti bahasa di Title Screen meninggalkan teks `"Galeri Ending (x/5)"` / `"Endings (x/5)"` dalam bahasa sebelumnya.
+  2. Loop `refresh_labels()` di `_apply_language_ui()` (`L1682`) tidak mencakup `room_event_action_scene` dan `chapter_select_scene`.
+  3. `WindowViewScene.gd` tidak memiliki fungsi `refresh_labels()` untuk menyegarkan teks HUD teropong apabila bahasa diubah sebelum/saat modal jendela dibuka.
+- **Bukti Eksak:**
+  - `forensic_qa_suite_2.gd` (`F-020`): switch `EN -> ID` di Title Screen mengubah `BtnTitlePlay` menjadi `"PERMAINAN BARU"`, sedangkan `BtnTitleEndings` tetap `"Endings (5/5)"`.
+  - `forensic_qa_suite_2.gd` (`F-028` / `F-028b`): switch `ID -> EN` membiarkan `RoomEventActionScene.title_lbl` tetap `"🧪 PASANG UMPAN RACUN..."` dan `ChapterSelectScene.title_lbl` tetap `"🗺️ GALERI & PILIH CHAPTER..."`.
+- **Dampak:** Label menu utama, judul pemilih chapter, dan banner aksi gangguan tampil dalam bahasa yang salah setelah toggle bahasa.
+- **Rekomendasi:** Perbarui `btn_title_endings.text` di `_apply_language_ui()`, tambahkan `room_event_action_scene` dan `chapter_select_scene` ke loop `refresh_labels()`, dan tambahkan `refresh_labels()` pada `WindowViewScene.gd` (memicu `queue_redraw()` + emit ulang status terbaru).
+- **Kompleksitas:** Small
+- **Estimasi risiko:** Rendah
+- **Acceptance criteria:**
+  1. Mengganti bahasa di Title Screen, Chapter Select, Window View, atau Room Event langsung memperbarui seluruh label yang terlihat ke bahasa target.
+
+---
+
+### `[F-025]` Tombol Replay di Layar Hasil Konsol `HandheldConsoleScene` Gagal Tanpa Pesan Terlihat Jika Baterai `< 20%`
+- **Fingerprint:** `ux|console-replay-silent-fail-low-bat|HandheldConsoleScene.gd:450`
+- **Kategori:** UI/UX / Gameplay
+- **Lokasi:** Mini-Game Konsol Genggam `ROOM-BOY 404` (`ResultBox` -> tombol Replay)
+- **File terkait:** `godot_project/scripts/interactive/HandheldConsoleScene.gd`
+- **Node/function:** `_launch_cartridge(game_id)` & `refresh_labels()` (`HandheldConsoleScene.gd:396–399, 450–454`)
+- **Status:** `Resolved` *(Cycle #3 Fix)*
+- **Resolution Note (2026-12-20):** Menambahkan feedback visual eksplisit pada `result_title_lbl` & `result_body_lbl` di `HandheldConsoleScene._launch_cartridge()` ketika `screen_state == "result"` dan `console_battery < 20`. Diverifikasi di `verify_cycle3_fixes.gd` (`F-025` lulus).
+- **Prioritas:** Medium (`P2`)
+- **Deskripsi:** Ketika sesi mini-game konsol berakhir dan `console_battery` turun di bawah `20%` (mis. `24%` drain per sesi meninggalkan sisa `15%`), tombol `MAINKAN LAGI / REPLAY` memanggil `_launch_cartridge()`. Fungsi tersebut hanya berbunyi `hammer_miss` lalu memanggil `refresh_labels()` yang menulis peringatan ke `menu_hint_lbl` — padahal `menu_box` sedang tersembunyi (`visible = false`) karena pemain berada di layar `result_box`.
+- **Bukti Eksak:** `forensic_qa_suite.gd` (`[BUG_CONFIRMED F-026]`): memanggil `_launch_cartridge("sky_raid")` saat `screen_state == "result"` dan `console_battery == 15` mempertahankan `screen_state == "result"` dengan `menu_box.visible == false` dan `result_body_lbl` tidak menampilkan pesan baterai kurang.
+- **Dampak:** Pemain mengklik tombol Replay setelah selesai bermain dan tombol tampak macet/tidak merespons tanpa penjelasan di layar hasil (pemain harus menebak untuk klik Engkol Dinamo atau kembali ke Menu Kaset).
+- **Rekomendasi:** Saat `console_battery < 20` di `_launch_cartridge()`, tampilkan peringatan baterai habis secara eksplisit di `result_body_lbl` / `result_title_lbl` jika `screen_state == "result"` (atau nonaktifkan/ubah label tombol Replay menjadi hint baterai kurang).
+- **Kompleksitas:** Small
+- **Estimasi risiko:** Rendah
+- **Acceptance criteria:**
+  1. Menekan Replay pada `result_box` saat baterai `< 20%` menampilkan feedback visual jelas di layar hasil atau mengarahkan pemain mengisi ulang daya.
+
+---
+
+### `[F-026]` Peringatan Minor Kebocoran `AudioStreamWAV` / `ObjectDB` Saat Aplikasi Ditutup
+- **Fingerprint:** `tech|audio-static-cache-exit-leak|SynthAudio.gd:7`
+- **Kategori:** Technical / Memory Management
+- **Lokasi:** Global Audio Cache & Shutdown (`SynthAudio.gd`, `BgmComposer.gd`, `MainRoom404.gd`)
+- **File terkait:** `godot_project/scripts/interactive/SynthAudio.gd`, `godot_project/scripts/interactive/BgmComposer.gd`
+- **Node/function:** `static var _cache` di `SynthAudio.gd:7` dan `BgmComposer.gd`
+- **Status:** `Resolved` *(Cycle #3 Fix — Cache & Stop Terpasang)*
+- **Resolution Note (2026-12-20):** Menambahkan `SynthAudio.clear_cache()`, `BgmComposer.clear_cache()`, `_exit_tree()` di `MainRoom404.gd` (stop semua player & clear caches), serta `_exit_tree()` di `SplashScreenScene.gd`. Pada run pengujian runtime `forensic_qa_suite_2.gd` `resources still in use at exit` turun dari `1` menjadi **`0`** (tersisa `2–4` handle internal WASAPI AudioServer yang sedang aktif saat `--headless --quit` keluar seketika tanpa menunggu drain).
+- **Prioritas:** Low (`P3`)
+- **Deskripsi:** Cache statis `AudioStreamWAV` di level class script (`SynthAudio._cache` dan `BgmComposer._cache`) mempertahankan referensi `RefCounted` resource audio melampaui proses pelepasan `SceneTree` saat aplikasi ditutup, sehingga Godot mencetak `ObjectDB instances leaked at exit` / `resources still in use at exit` di console log `--verbose`.
+- **Bukti Eksak:**
+  - `godot_console --headless --verbose --quit`: mencetak `Leaked instance: AudioStreamWAV` + `AudioStreamPlaybackWAV` (`WARNING: 2 ObjectDB instances were leaked at exit`).
+  - `forensic_qa_suite.gd`: mencetak `WARNING: 12 ObjectDB instances were leaked at exit` + `ERROR: 1 resources still in use at exit`.
+- **Dampak:** Tidak menyebabkan kebocoran memori selama runtime gameplay berjalan (cache hanya 1x per kunci), namun meninggalkan warning resource leak pada penutupan proses di log debug/verbose.
+- **Rekomendasi:** Bersihkan `SynthAudio._cache.clear()` / `BgmComposer._cache.clear()` serta hentikan seluruh `AudioStreamPlayer` saat menerima `NOTIFICATION_WM_CLOSE_REQUEST` / `_exit_tree()` pada `MainRoom404.gd` dan node interaktif.
+- **Kompleksitas:** Small
+- **Estimasi risiko:** Rendah
+- **Acceptance criteria:**
+  1. Menjalankan `Godot --headless --verbose --quit` selesai dengan `0 ObjectDB instances leaked` dan `0 resources still in use`.

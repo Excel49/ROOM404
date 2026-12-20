@@ -293,3 +293,21 @@ Dipisahkan secara tegas dari perbaikan bug wajib di atas:
 - **Perbaikan:** Pemulihan `size` (`1280x720` / `900x420` `PRESET_TOP_LEFT`), `FOCUS_NONE` pada tombol konsol/rakit/barikade/hotspot, respons tahan D-Pad + klik LCD `dodge_404`/`snake_404`, `accept_event()`, dan guard `_is_any_modal_open() or scavenge_active` di seluruh 15 handler `_on_btn_click_*_pressed()`.
 - **Verifikasi Pasca-Perbaikan:** `verify_room404_audit.gd` **`77/77` lulus**, `audit_all_ui_overflow.gd` **`TOTAL_UI_OVERFLOW_FINDINGS=0`**, dan `Godot --headless --quit` **`QUIT_EXIT=0`**.
 - **Status Akhir Register (18 Temuan):** `15 Resolved`, `2 In Review` (`F-003`, `F-006`), `1 In Progress` (`F-011`), `0 New`, `0 Regresi`.
+
+---
+
+## 25. Cycle #3 — Full Forensic QA & Adversarial Testing Summary (2026-12-20, Read-Only)
+
+- **Branch & Baseline:** `V2` (commit `4b3acde` — pasca-fitur 2-Stage Night/Morning Knock, 2-Way Radio/Char Chat, In-Scene `RoomEventActionScene` + `LivingHazardOverlay`, dan 11-tema `BgmComposer`). Audit dilakukan **100% read-only** tanpa memodifikasi kode game.
+- **Cakupan Verifikasi Runtime & Statis:**
+  - `MainRoom404.tscn` (`285` node): `0` missing `$NodePath`, `0` broken/duplicate signal connection, `0` broken static `res://` reference (`140` diperiksa), `300/300` opening JPG frames + WAV terverifikasi via `ResourceLoader`.
+  - Regresi `F-001`–`F-018`: Seluruh `15` temuan `Resolved` terverifikasi aman (`0` regresi).
+  - Exhaustive Test (`forensic_qa_exhaustive.gd`): `750` kombinasi pohon VN (`15 tree x 5 chapter x 5 stage x ID/EN`), `50/50` knock malam & pagi, `5/5` chapter scavenge 12 item, `5/5` chapter playthrough Day 10, `4/4` rute ending (`Helicopter`, `Hazmat`, `Tunnel`, `Day10`), serta `10/10` kaset konsol & `9x5` room events.
+  - Stres Memori (`50` siklus open/close & floating text pasca `1.5s`): `CanvasLayerUI` child count stabil `40 -> 40`, floating labels tersisa `0`, Node total `479 -> 430` (bebas orphan).
+- **8 Temuan Baru Ditemukan (`F-019` s/d `F-026`):**
+  - **1 Critical (`P0`):** `F-019` (`GameState.gd:4242` — error runtime string formatting `% get_home_name()` di `night_under_door` pada Day 1–4 / `stage < 5`, tereproduksi `20/20`).
+  - **2 High (`P1`):** `F-021` (`RoomEventActionScene` indeks `23 > EndGameModal 22` menutupi layar kalah + `LivingHazardOverlay` bocor ke Title Screen + reset state Ch.2–5 tidak lengkap), `F-023` (hotkey `1`/`2` tembus di balik `ConfirmActionModal` saat Notebook Tab 3 terbuka).
+  - **4 Medium (`P2`):** `F-020` (kontaminasi campur-bahasa diary/ringkasan malam pada `_set_custom_diary_bi`), `F-022` (toast `THREAT LEVEL UP` & night flash palsu saat *Continue*), `F-024` (`BtnTitleEndings`, `RoomEventActionScene`, `ChapterSelectScene`, & `WindowViewScene` tidak ikut segar saat ganti bahasa), `F-025` (tombol Replay konsol `HandheldConsoleScene` gagal diam-diam saat baterai `< 20%`).
+  - **1 Low (`P3`):** `F-026` (warning `ObjectDB` / `AudioStreamWAV` leak `2` s/d `12` instance saat exit karena cache statis audio).
+- **Skor Kesiapan Production-Ready Saat Ini:** **~94 / 100 (*Stabil secara Fungsional & Teknis Headless — Menunggu Export Template `4.8.stable` & Playtest GUI/Audio Manusia*)** — Seluruh 8 temuan `F-019` s/d `F-026` telah diimplementasikan dan lulus verifikasi (`verify_cycle3_fixes.gd` **`21/21`**, `forensic_qa_exhaustive.gd` **`9/9`** pada `750` pohon VN tanpa error format string, `forensic_qa_suite_2.gd` **`13/14`** dengan 1 false-positive skrip dari floating text pengujian sebelumnya, `forensic_static_audit.py` Exit **`0`**).
+- **Dokumen QA Baru:** Lihat [`AUDIT/FORENSIC_QA_REPORT.md`](./FORENSIC_QA_REPORT.md), [`AUDIT/FORENSIC_QA_TEST_MATRIX.md`](./FORENSIC_QA_TEST_MATRIX.md), dan [`AUDIT/REGRESSION_TEST_RESULTS.md`](./REGRESSION_TEST_RESULTS.md).

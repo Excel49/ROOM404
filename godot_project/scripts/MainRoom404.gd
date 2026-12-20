@@ -1431,11 +1431,20 @@ func _on_splash_finished() -> void:
 	if title_screen_layer != null:
 		_animate_modal_open(title_screen_layer)
 
+func _reset_survivor_pose() -> void:
+	if char_hazard_tween != null and char_hazard_tween.is_valid():
+		char_hazard_tween.kill()
+	if survivor_character != null:
+		survivor_character.position = Vector2(775.0, 455.0)
+	if survivor_sprite != null:
+		survivor_sprite.flip_h = false
+
 func _hide_all_interactive_scenes() -> void:
 	explore_timer_active = false
-	for sc in [sleep_pov_scene, corridor_walk_scene, handheld_console_scene, craft_assembly_scene, barricade_hammer_scene, shelf_closeup_scene]:
+	for sc in [sleep_pov_scene, corridor_walk_scene, handheld_console_scene, craft_assembly_scene, barricade_hammer_scene, shelf_closeup_scene, room_event_action_scene, living_hazard_overlay, chapter_select_scene]:
 		if sc != null:
 			sc.visible = false
+	_reset_survivor_pose()
 
 func _make_blip_wav(freq_hz: float, dur_sec: float, mode: String) -> AudioStreamWAV:
 	var wav := AudioStreamWAV.new()
@@ -1556,6 +1565,8 @@ func _apply_language_ui() -> void:
 
 	# Title, Name Input, Options, HUD, Door, Explore, Notebook, Sleep, Crafting, Credits, Gallery, EndGame, Micro-scenes
 	_set_node_text("CanvasLayerUI/TitleScreenLayer/SignpostContainer/BtnTitlePlay", GameState.T("menu_new_game"))
+	if btn_title_endings != null:
+		btn_title_endings.text = GameState.T("menu_endings") % GameState.get_unlocked_endings_count()
 	_set_node_text("CanvasLayerUI/TitleScreenLayer/SignpostContainer/BtnTitleOptions", GameState.T("menu_options"))
 	_set_node_text("CanvasLayerUI/TitleScreenLayer/SignpostContainer/BtnTitleCredits", GameState.T("menu_credits"))
 	_set_node_text("CanvasLayerUI/TitleScreenLayer/SignpostContainer/BtnTitleQuit", GameState.T("menu_exit"))
@@ -1679,7 +1690,7 @@ func _apply_language_ui() -> void:
 		_render_notebook_page()
 	if room_explore_modal != null and room_explore_modal.visible:
 		_refresh_explore_ui()
-	for sc in [sleep_pov_scene, corridor_walk_scene, handheld_console_scene, craft_assembly_scene, barricade_hammer_scene, shelf_closeup_scene]:
+	for sc in [sleep_pov_scene, corridor_walk_scene, handheld_console_scene, craft_assembly_scene, barricade_hammer_scene, shelf_closeup_scene, room_event_action_scene, chapter_select_scene, window_view_scene]:
 		if sc != null and sc.has_method("refresh_labels"):
 			sc.call("refresh_labels")
 	_restore_locked_ui_sizes()
@@ -2357,6 +2368,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if k.keycode == KEY_1 or k.keycode == KEY_2 or k.keycode == KEY_3:
 		var idx := 0 if k.keycode == KEY_1 else (1 if k.keycode == KEY_2 else 2)
+		var top_overlay_open: bool = (
+			(confirm_action_modal != null and confirm_action_modal.visible)
+			or (options_modal != null and options_modal.visible)
+			or (credits_modal != null and credits_modal.visible)
+			or (endings_gallery_modal != null and endings_gallery_modal.visible)
+			or (end_game_modal != null and end_game_modal.visible)
+			or (name_input_modal != null and name_input_modal.visible)
+			or (title_screen_layer != null and title_screen_layer.visible)
+		)
+		if top_overlay_open:
+			return
 		if vn_dialogue_layer != null and vn_dialogue_layer.visible:
 			var vn_btns := [btn_vn_choice_1, btn_vn_choice_2, btn_vn_choice_3]
 			if idx < vn_btns.size() and vn_btns[idx] != null and vn_btns[idx].visible:
@@ -2442,10 +2464,13 @@ func _show_title_screen() -> void:
 		speech_bubble.visible = false
 	if room_hazard_visual != null:
 		room_hazard_visual.visible = false
+	if living_hazard_overlay != null:
+		living_hazard_overlay.visible = false
 	if screen_flash_overlay != null:
 		screen_flash_overlay.visible = false
 	if day_transition_layer != null:
 		day_transition_layer.visible = false
+	_hide_all_interactive_scenes()
 	_ensure_bgm_playing()
 
 func _start_gameplay_room(show_intro: bool = true, launch_scavenge: bool = false) -> void:
@@ -2487,6 +2512,10 @@ func _start_gameplay_room(show_intro: bool = true, launch_scavenge: bool = false
 
 	day1_onboarding_shown = (not show_intro) or (GameState.day > 1)
 	last_known_health = GameState.health
+	last_known_level = GameState.get_current_level()
+	last_known_night = GameState.is_night_time
+	last_locked_end = GameState.is_game_over or GameState.is_victory
+	pending_walk_visit_res.clear()
 
 	room_hotspots.visible = true
 	top_hud.visible = true
@@ -2749,8 +2778,51 @@ func _launch_chapter_intro_and_start() -> void:
 	title_screen_layer.visible = false
 	opening_video_layer.visible = false
 	end_game_modal.visible = false
+	if confirm_action_modal != null:
+		confirm_action_modal.visible = false
+	if door_action_modal != null:
+		door_action_modal.visible = false
+	if room_explore_modal != null:
+		room_explore_modal.visible = false
+	if peephole_modal != null:
+		peephole_modal.visible = false
+	if window_modal != null:
+		window_modal.visible = false
+	if radio_tuner_modal != null:
+		radio_tuner_modal.visible = false
+	if options_backdrop != null:
+		options_backdrop.visible = false
+	if options_modal != null:
+		options_modal.visible = false
+	if credits_modal != null:
+		credits_modal.visible = false
+	if endings_gallery_modal != null:
+		endings_gallery_modal.visible = false
+	if scavenge_overlay != null:
+		scavenge_overlay.visible = false
+	scavenge_active = false
+	if critical_vignette != null:
+		critical_vignette.visible = false
+	if room_tooltip != null:
+		room_tooltip.visible = false
+	if speech_bubble != null:
+		speech_bubble.visible = false
+	if toast_banner != null:
+		toast_banner.visible = false
+	if screen_flash_overlay != null:
+		screen_flash_overlay.visible = false
+	sleep_event_modal.visible = false
+	vn_dialogue_layer.visible = false
+	is_morning_knock_phase = false
+	vn_mode = "day_explore"
+	vn_outcome_pending = false
+	pending_walk_visit_res.clear()
+	_hide_all_interactive_scenes()
 	day1_onboarding_shown = false
 	last_known_health = GameState.health
+	last_known_level = GameState.get_current_level()
+	last_known_night = GameState.is_night_time
+	last_locked_end = GameState.is_game_over or GameState.is_victory
 	room_hotspots.visible = true
 	top_hud.visible = true
 	btn_open_journal.visible = true
@@ -4949,6 +5021,10 @@ func _on_game_ended(is_win: bool, title_str: String, summary_str: String) -> voi
 		speech_bubble.visible = false
 	if room_hazard_visual != null:
 		room_hazard_visual.visible = false
+	if living_hazard_overlay != null:
+		living_hazard_overlay.visible = false
+	if day_transition_layer != null:
+		day_transition_layer.visible = false
 	if screen_flash_overlay != null:
 		screen_flash_overlay.visible = false
 	notebook_modal.visible = false
@@ -5021,3 +5097,16 @@ func _shake_camera() -> void:
 	tw.tween_property(self, "position", orig + Vector2(-10, 4), 0.05)
 	tw.tween_property(self, "position", orig + Vector2(10, -4), 0.05)
 	tw.tween_property(self, "position", orig, 0.05)
+
+func _exit_tree() -> void:
+	for p in [bgm_audio_player, ambient_bed_player, opening_audio_player, sfx_audio_player, knock_audio_player, voice_blip_player, explore_tick_player]:
+		if p != null and p.playing:
+			p.stop()
+	for p_sp in sfx_pool:
+		if p_sp != null and p_sp.playing:
+			p_sp.stop()
+	ambient_bed_streams.clear()
+	voice_blip_streams.clear()
+	sfx_streams.clear()
+	SynthAudio.clear_cache()
+	BgmComposer.clear_cache()

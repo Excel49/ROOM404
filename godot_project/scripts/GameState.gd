@@ -2991,7 +2991,9 @@ func resolve_explore_encounter(tactic: String) -> Dictionary:
 			bag["rat_poison"] = int(bag["rat_poison"]) - 1
 			dropped_note = L(" (Melempar botol kaca racun untuk mengalihkan suara)", " (Tossed a glass poison bottle as a distraction)")
 		active_explore["encounter"] = {}
-		var summary := finish_room_exploration(adapt_text_for_chapter(L("Kamu mengecoh %s dengan gesit%s dan berlari selamat kembali ke Kamar 404!", "You outsmarted the %s%s and sprinted safely back into Room 404!") % [enemy_name, dropped_note]))
+		var esc_id := adapt_text_for_chapter_lang("Kamu mengecoh %s dengan gesit%s dan berlari selamat kembali ke Kamar 404!" % [enemy_name, dropped_note], "id")
+		var esc_en := adapt_text_for_chapter_lang("You outsmarted the %s%s and sprinted safely back into Room 404!" % [enemy_name, dropped_note], "en")
+		var summary := finish_room_exploration(esc_id, esc_en)
 		return { "exit_room": true, "msg": summary }
 
 	else:
@@ -3003,33 +3005,42 @@ func resolve_explore_encounter(tactic: String) -> Dictionary:
 		if _check_immediate_death(L("Kamu tewas akibat luka serangan %s saat menerobos keluar dari eksplorasi.", "You died from %s wounds while breaking free from exploration.") % enemy_name):
 			active_explore.clear()
 			return { "exit_room": true, "msg": L("Tewas dalam sergapan.", "Killed in ambush.") }
-		var prefix_txt := (L("Kamu terlambat bereaksi saat %s menerjang dan terpaksa menerobos kabur (-%d%% HP)!", "You reacted too slowly when the %s lunged and had to force your way out (-%d%% HP)!") if tactic == "timeout" else L("Kamu menerobos hadangan %s sambil memeluk seluruh jarahanmu, namun lenganmu terluka (-%d%% HP)!", "You barged past the %s clutching all your loot, taking a deep wound (-%d%% HP)!")) % [enemy_name, final_dmg]
-		var summary := finish_room_exploration(prefix_txt)
+		var pfx_id := ("Kamu terlambat bereaksi saat %s menerjang dan terpaksa menerobos kabur (-%d%% HP)!" if tactic == "timeout" else "Kamu menerobos hadangan %s sambil memeluk seluruh jarahanmu, namun lenganmu terluka (-%d%% HP)!") % [enemy_name, final_dmg]
+		var pfx_en := ("You reacted too slowly when the %s lunged and had to force your way out (-%d%% HP)!" if tactic == "timeout" else "You barged past the %s clutching all your loot, taking a deep wound (-%d%% HP)!") % [enemy_name, final_dmg]
+		var summary := finish_room_exploration(pfx_id, pfx_en)
 		return { "exit_room": true, "msg": summary }
 
 func apply_corridor_chase_outcome(escaped: bool, hits_taken: int = 0) -> String:
 	if active_explore.is_empty():
 		return ""
 	if escaped:
-		return finish_room_exploration(adapt_text_for_chapter(L("⚡ Waktu penggeledahan habis! Seekor zombie mengejarmu di lorong gelap, namun kamu berhasil mengelak dan mengunci Pintu 404 tepat waktu!", "⚡ Scavenge timer ran out! A zombie chased you down the dark hallway, but you dodged clear and bolted Door 404 just in time!")))
+		return finish_room_exploration(
+			adapt_text_for_chapter_lang("⚡ Waktu penggeledahan habis! Seekor zombie mengejarmu di lorong gelap, namun kamu berhasil mengelak dan mengunci Pintu 404 tepat waktu!", "id"),
+			adapt_text_for_chapter_lang("⚡ Scavenge timer ran out! A zombie chased you down the dark hallway, but you dodged clear and bolted Door 404 just in time!", "en")
+		)
 	var raw_dmg: int = 14 + maxi(1, hits_taken) * 5
 	var final_dmg: int = apply_combat_damage(raw_dmg)
 	health = clampi(health - final_dmg, 0, 100)
 	is_injured = true
 	record_item_change(L("%s Terluka (-%d%% HP)", "%s Injured (-%d%% HP)") % [ico("medkit"), final_dmg])
 	var bag: Dictionary = active_explore.get("bag", {})
-	var dropped_str: String = ""
+	var dropped_id: String = ""
+	var dropped_en: String = ""
 	for k in ["food", "water", "rat_poison", "toolkit", "medkit"]:
 		if int(bag.get(k, 0)) > 0:
 			bag[k] = int(bag[k]) - 1
-			dropped_str = L(" & 1 barang jarahan terjatuh", " & 1 looted item dropped")
+			dropped_id = " & 1 barang jarahan terjatuh"
+			dropped_en = " & 1 looted item dropped"
 			break
 	if _check_immediate_death(adapt_text_for_chapter(L("Kamu tertangkap kejaran zombie di lorong Lantai 4 saat waktu eksplorasi habis.", "You were caught by a pursuing zombie in the 4th-floor corridor after staying too long."))):
 		active_explore.clear()
 		return ""
-	return finish_room_exploration(adapt_text_for_chapter(L("🧟 Waktu habis & zombie menerkammu di lorong (-%d%% HP%s) sebelum kamu membanting Pintu 404!", "🧟 Out of time—a zombie clawed you during the hallway chase (-%d%% HP%s) before you slammed Door 404!") % [final_dmg, dropped_str]))
+	return finish_room_exploration(
+		adapt_text_for_chapter_lang("🧟 Waktu habis & zombie menerkammu di lorong (-%d%% HP%s) sebelum kamu membanting Pintu 404!" % [final_dmg, dropped_id], "id"),
+		adapt_text_for_chapter_lang("🧟 Out of time—a zombie clawed you during the hallway chase (-%d%% HP%s) before you slammed Door 404!" % [final_dmg, dropped_en], "en")
+	)
 
-func finish_room_exploration(custom_prefix: String = "") -> String:
+func finish_room_exploration(custom_prefix: String = "", custom_prefix_en: String = "") -> String:
 	if active_explore.is_empty():
 		consume_action_point(1)
 		save_game()
@@ -3041,38 +3052,45 @@ func finish_room_exploration(custom_prefix: String = "") -> String:
 	run_stats["rooms_explored"] = int(run_stats.get("rooms_explored", 0)) + 1
 	var bag: Dictionary = active_explore["bag"]
 
-	var gained_labels: Array[String] = []
+	var gained_labels_id: Array[String] = []
+	var gained_labels_en: Array[String] = []
 	for q in active_explore.get("quest_found", []):
-		gained_labels.append(str(q))
+		gained_labels_id.append(_translate_item_change_tag(str(q), "id"))
+		gained_labels_en.append(_translate_item_change_tag(str(q), "en"))
 
 	if int(bag.get("food", 0)) > 0:
 		var c := int(bag["food"])
 		inventory["food"] += c
 		record_item_change(L("%s Sup +%d", "%s Soup +%d") % [ico("food"), c])
-		gained_labels.append(L("Sup +%d", "Soup +%d") % c)
+		gained_labels_id.append("Sup +%d" % c)
+		gained_labels_en.append("Soup +%d" % c)
 	if int(bag.get("water", 0)) > 0:
 		var c := int(bag["water"])
 		inventory["water"] += c
 		record_item_change(L("%s Air +%d", "%s Water +%d") % [ico("water"), c])
-		gained_labels.append(L("Air +%d", "Water +%d") % c)
+		gained_labels_id.append("Air +%d" % c)
+		gained_labels_en.append("Water +%d" % c)
 	if int(bag.get("medkit", 0)) > 0:
 		var c := int(bag["medkit"])
 		inventory["medkit"] += c
 		record_item_change(L("%s P3K +%d", "%s Medkit +%d") % [ico("medkit"), c])
-		gained_labels.append(L("P3K +%d", "Medkit +%d") % c)
+		gained_labels_id.append("P3K +%d" % c)
+		gained_labels_en.append("Medkit +%d" % c)
 	if int(bag.get("rat_poison", 0)) > 0:
 		var c := int(bag["rat_poison"])
 		inventory["rat_poison"] += c
 		record_item_change(L("%s Racun +%d", "%s Poison +%d") % [ico("poison"), c])
-		gained_labels.append(L("Racun +%d", "Poison +%d") % c)
+		gained_labels_id.append("Racun +%d" % c)
+		gained_labels_en.append("Poison +%d" % c)
 	if int(bag.get("toolkit", 0)) > 0:
 		var c := int(bag["toolkit"])
 		inventory["toolkit"] += c
 		record_item_change(L("%s Perkakas +%d", "%s Toolkit +%d") % [ico("toolkit"), c])
-		gained_labels.append(L("Alat +%d", "Tool +%d") % c)
+		gained_labels_id.append("Alat +%d" % c)
+		gained_labels_en.append("Tool +%d" % c)
 
-	var loot_id := ("Membawa pulang: " + ", ".join(gained_labels)) if not gained_labels.is_empty() else "Pulang tanpa tambahan barang."
-	var loot_en := ("Brought back: " + ", ".join(gained_labels)) if not gained_labels.is_empty() else "Returned empty-handed."
+	var loot_id := ("Membawa pulang: " + ", ".join(gained_labels_id)) if not gained_labels_id.is_empty() else "Pulang tanpa tambahan barang."
+	var loot_en := ("Brought back: " + ", ".join(gained_labels_en)) if not gained_labels_en.is_empty() else "Returned empty-handed."
 	var room_label_id := get_slot_name_lang(r_id, "id")
 	var room_label_en := get_slot_name_lang(r_id, "en")
 	var room_label := get_slot_name(r_id)
@@ -3083,9 +3101,11 @@ func finish_room_exploration(custom_prefix: String = "") -> String:
 			"You swept %s by flashlight and made it back to Room 404. %s" % [room_label_en, _translate_item_change_tag(loot_en, "en")]
 		)
 	else:
+		var pfx_id_f: String = custom_prefix
+		var pfx_en_f: String = custom_prefix_en if not custom_prefix_en.is_empty() else _translate_item_change_tag(custom_prefix, "en")
 		_set_custom_diary_bi(
-			"%s (%s)" % [custom_prefix, _translate_item_change_tag(loot_id, "id")],
-			"%s (%s)" % [custom_prefix, _translate_item_change_tag(loot_en, "en")]
+			"%s (%s)" % [pfx_id_f, _translate_item_change_tag(loot_id, "id")],
+			"%s (%s)" % [pfx_en_f, _translate_item_change_tag(loot_en, "en")]
 		)
 
 	consume_action_point(1)
@@ -3107,24 +3127,28 @@ func reinforce_door_with_hammer(bar_gain: int, thumb_hurt: bool = false) -> Stri
 	_transition_to_night_after_door()
 	var clean_gain: int = clampi(bar_gain, 15, 45)
 	barricade = clampi(barricade + clean_gain, 0, 100)
-	var thumb_msg: String = ""
+	var thumb_id: String = ""
+	var thumb_en: String = ""
 	if thumb_hurt and health > 4:
 		health = maxi(1, health - 3)
-		thumb_msg = L(" (Jari sempat terketuk palu -3% HP)", " (Thumb grazed by hammer -3% HP)")
-	var weapon_msg: String = ""
+		thumb_id = " (Jari sempat terketuk palu -3% HP)"
+		thumb_en = " (Thumb grazed by hammer -3% HP)"
+	var weapon_id: String = ""
+	var weapon_en: String = ""
 	if not inventory["weapon"] or weapon_durability < max_weapon_durability:
 		inventory["weapon"] = true
 		weapon_durability = mini(max_weapon_durability, weapon_durability + 1)
 		record_item_change(L("%s Pipa %d/%d", "%s Pipe %d/%d") % [ico("pipe"), weapon_durability, max_weapon_durability])
-		weapon_msg = L(" & Pipa %d/%d", " & Pipe %d/%d") % [weapon_durability, max_weapon_durability]
+		weapon_id = " & Pipa %d/%d" % [weapon_durability, max_weapon_durability]
+		weapon_en = " & Pipe %d/%d" % [weapon_durability, max_weapon_durability]
 	_set_custom_diary_bi(
-		"Kamu memasang papan barikade di Pintu 404 (+%d%% Barikade)%s dan merawat Pipa Besi." % [clean_gain, thumb_msg],
-		"You hammered barricade planks onto Door 404 (+%d%% Barricade)%s and serviced the Iron Pipe." % [clean_gain, thumb_msg]
+		"Kamu memasang papan barikade di Pintu 404 (+%d%% Barikade)%s dan merawat Pipa Besi." % [clean_gain, thumb_id],
+		"You hammered barricade planks onto Door 404 (+%d%% Barricade)%s and serviced the Iron Pipe." % [clean_gain, thumb_en]
 	)
 	var icon_p := "🌙" if is_night_time else "🔨"
 	_set_action_note_bi(
-		"%s Barikade Pintu +%d%%%s%s" % [icon_p, clean_gain, weapon_msg, thumb_msg],
-		"%s Door Barricade +%d%%%s%s" % [icon_p, clean_gain, weapon_msg, thumb_msg]
+		"%s Barikade Pintu +%d%%%s%s" % [icon_p, clean_gain, weapon_id, thumb_id],
+		"%s Door Barricade +%d%%%s%s" % [icon_p, clean_gain, weapon_en, thumb_en]
 	)
 	var msg: String = last_action_note
 	_refresh_room_event_labels()
@@ -3138,12 +3162,14 @@ func reinforce_door_today() -> String:
 		return ""
 	_transition_to_night_after_door()
 	barricade = clampi(barricade + 30, 0, 100)
-	var weapon_msg := ""
+	var weapon_id := ""
+	var weapon_en := ""
 	if not inventory["weapon"] or weapon_durability < max_weapon_durability:
 		inventory["weapon"] = true
 		weapon_durability = mini(max_weapon_durability, weapon_durability + 1)
 		record_item_change(L("%s Pipa %d/%d", "%s Pipe %d/%d") % [ico("pipe"), weapon_durability, max_weapon_durability])
-		weapon_msg = L(" & Pipa %d/%d", " & Pipe %d/%d") % [weapon_durability, max_weapon_durability]
+		weapon_id = " & Pipa %d/%d" % [weapon_durability, max_weapon_durability]
+		weapon_en = " & Pipe %d/%d" % [weapon_durability, max_weapon_durability]
 	_set_custom_diary_bi(
 		"Kamu menguatkan pasak tenda & palka tangga atap (+30% Barikade) dan merawat Pipa Besi." if current_chapter == 4 else "Kamu memaku papan tambahan pada pintu Kamar 404 (+30% Barikade) dan merawat Pipa Besi.",
 		"You secured the tent anchors & rooftop hatch (+30% Barricade) and reinforced the Iron Pipe." if current_chapter == 4 else "You nailed extra planks onto Door 404 (+30% Barricade) and reinforced the Iron Pipe."
@@ -3152,8 +3178,8 @@ func reinforce_door_today() -> String:
 	var bar_name_en: String = "Roof Defense" if current_chapter == 4 else ("Hatch Barricade" if current_chapter == 3 else ("Gate Barricade" if current_chapter >= 2 else "Door Barricade"))
 	var icon_r := "🌙" if is_night_time else "🔨"
 	_set_action_note_bi(
-		"%s %s +30%%%s" % [icon_r, bar_name_id, weapon_msg],
-		"%s %s +30%%%s" % [icon_r, bar_name_en, weapon_msg]
+		"%s %s +30%%%s" % [icon_r, bar_name_id, weapon_id],
+		"%s %s +30%%%s" % [icon_r, bar_name_en, weapon_en]
 	)
 	var msg := last_action_note
 	_refresh_room_event_labels()
@@ -4239,7 +4265,7 @@ func _build_vn_tree_raw(tree_id: String) -> Dictionary:
 				"speaker": L("Catatan & Bingkisan Misterius", "Anonymous Note & Parcel"),
 				"nodes": {
 					"start": {
-						"text": (L("Di depan celah %s tergeletak kotak medis kecil & selebaran militer berisi rute aman.", "Outside %s sits a compact med parcel and military flyer noting patrol windows.") if is_med_p else L("Sepucuk kertas berbunyi: \"Bertahanlah. Jangan buka pintu untuk sembarang suara. -Penyintas Tetangga\" terikat pada bungkusan kecil.", "A scribbled note reads: \"Stay sharp. Never open blindly. -Neighbor\" tied to a small parcel.")) % get_home_name(),
+						"text": (L("Di depan celah %s tergeletak kotak medis kecil & selebaran militer berisi rute aman.", "Outside %s sits a compact med parcel and military flyer noting patrol windows.") % get_home_name()) if is_med_p else L("Sepucuk kertas berbunyi: \"Bertahanlah. Jangan buka pintu untuk sembarang suara. -Penyintas Tetangga\" terikat pada bungkusan kecil.", "A scribbled note reads: \"Stay sharp. Never open blindly. -Neighbor\" tied to a small parcel."),
 						"choices": [
 							{ "label": L("✉️ Ambil bingkisan & selipkan balasan singkat (+Semangat!)", "✉️ Take parcel & slip a thank-you note (+Sanity!)"), "action": "nud_reply_" + act_suffix },
 							{ "label": L("🤫 Ambil dalam diam & langsung rapatkan segel pintu (+3% Barikade)", "🤫 Grab silently & tighten entry seal (+3% Barricade)"), "action": "nud_quiet_" + act_suffix },
@@ -5190,7 +5216,7 @@ func get_next_stage_skip_label() -> String:
 		return str(cfg.get("skip_label_en", cfg.get("skip_label", "")))
 	return str(cfg.get("skip_label", ""))
 
-func advance_to_next_morning(night_summary: String) -> void:
+func advance_to_next_morning(night_summary: String, night_summary_en: String = "") -> void:
 	if stage >= max_stages:
 		var ch_cfg := get_chapter_config(current_chapter)
 		var ch_title: String = str(ch_cfg["title_en"] if language == "en" else ch_cfg["title"])
@@ -5272,8 +5298,24 @@ func advance_to_next_morning(night_summary: String) -> void:
 	var skip_prefix_id := ("[color=#b45309][b]⏳ %s[/b] Kamu menjatah logistik secara hemat selama hari-hari isolasi berlalu.[/color]\n\n" % skip_id) if not skip_id.is_empty() else ""
 	var skip_prefix_en := ("[color=#b45309][b]⏳ %s[/b] You rationed supplies carefully as days of lockdown slipped by.[/color]\n\n" % skip_en) if not skip_en.is_empty() else ""
 
-	var full_id := "%s%s\n\n[b]Ringkasan Malam:[/b] %s%s%s" % [skip_prefix_id, diary_body_id, night_summary, unresolved_penalty_id, rain_bonus_id]
-	var full_en := "%s%s\n\n[b]Night Summary:[/b] %s%s%s" % [skip_prefix_en, diary_body_en, night_summary, unresolved_penalty_en, rain_bonus_en]
+	var sum_id: String = night_summary
+	var sum_en: String = night_summary_en
+	if sum_en.is_empty():
+		if not str(last_night_summary_bi.get("id", "")).is_empty() and (night_summary == str(last_night_summary_bi.get("id", "")) or night_summary == str(last_night_summary_bi.get("en", ""))):
+			sum_id = str(last_night_summary_bi["id"])
+			sum_en = str(last_night_summary_bi["en"])
+		elif not str(last_action_bilingual.get("id", "")).is_empty() and (night_summary == str(last_action_bilingual.get("id", "")) or night_summary == str(last_action_bilingual.get("en", ""))):
+			sum_id = str(last_action_bilingual["id"])
+			sum_en = str(last_action_bilingual["en"])
+		elif language == "id" and night_summary.contains(" "):
+			sum_en = "Survived a tense night barricaded inside %s." % get_slot_name_lang("home", "en")
+		elif language == "en" and night_summary.contains(" "):
+			sum_id = "Bertahan melewati malam penuh ketegangan di dalam %s." % get_slot_name_lang("home", "id")
+		else:
+			sum_en = night_summary
+
+	var full_id := "%s%s\n\n[b]Ringkasan Malam:[/b] %s%s%s" % [skip_prefix_id, diary_body_id, sum_id, unresolved_penalty_id, rain_bonus_id]
+	var full_en := "%s%s\n\n[b]Night Summary:[/b] %s%s%s" % [skip_prefix_en, diary_body_en, sum_en, unresolved_penalty_en, rain_bonus_en]
 	_set_custom_diary_bi(full_id, full_en)
 	_set_action_note_bi("☀️ Pagi Hari ke-%d." % day, "☀️ Morning of Day %d." % day)
 	_generate_daily_room_event()

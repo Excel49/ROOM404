@@ -36,6 +36,11 @@ func _ready() -> void:
 			"a": randf_range(0.25, 0.75)
 		})
 
+func _exit_tree() -> void:
+	if sfx_player != null:
+		sfx_player.stop()
+		sfx_player.stream = null
+
 func play_splash() -> void:
 	elapsed = 0.0
 	slam_played = false

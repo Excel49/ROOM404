@@ -16,6 +16,9 @@ static func _vol_to_db(linear_vol: float) -> float:
 		return -80.0
 	return linear_to_db(clampf(linear_vol, 0.001, 1.0))
 
+static func clear_cache() -> void:
+	_cache.clear()
+
 static func get_sfx(key: String) -> AudioStreamWAV:
 	if _cache.has(key):
 		return _cache[key] as AudioStreamWAV

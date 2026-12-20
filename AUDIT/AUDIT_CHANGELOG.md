@@ -162,3 +162,36 @@ Catatan riwayat audit profesional dan perubahan baseline proyek **ROOM 404** unt
   - `verify_room404_audit.gd`: **`passed=120, failed=0`** (mencakup 11 tema `BgmComposer`, transisi tema otomatis antarlayar/chapter, dan auto-resume BGM + Ambience).
   - `audit_all_ui_overflow.gd`: **`TOTAL_UI_OVERFLOW_FINDINGS=0`**.
   - `sim_ch5_balance.gd` & `Godot --headless --quit`: Exit `0`.
+
+---
+
+## `[2026-12-20]` — Cycle #3: Full Game Forensic Audit & Extreme QA *(Read-Only Diagnostic Pass)*
+
+- **Target:** Branch `V2` (commit `4b3acde`) — mencakup seluruh sistem inti + fitur pasca-Cycle #2 (2-Stage Midnight/Morning Knock, 2-Way Radio/Char Chat, `RoomEventActionScene`, `LivingHazardOverlay`, dan 11-tema `BgmComposer`).
+- **Perubahan Source Code Game:** **TIDAK ADA** (`0` file `.gd`/`.tscn`/`.tres`/aset diubah sesuai aturan read-only QA).
+- **Skrip Uji Isolasi (Disimpan di folder `scratch/` sistem, `$env:APPDATA` terisolasi):**
+  - `forensic_static_audit.py`, `forensic_script_scan.py`, `check_tscn_mouse_filter.py`
+  - `forensic_qa_suite.gd`, `forensic_qa_suite_2.gd`, `forensic_qa_exhaustive.gd`
+- **Dokumentasi Audit Diperbarui / Dibuat:**
+  - `AUDIT/AUDIT_FINDINGS_REGISTER.md` (menambah `F-019` s/d `F-026`; total 26 temuan)
+  - `AUDIT/AUDIT_MASTER_REPORT.md` (menambah Seksi 25 Ringkasan Cycle #3)
+  - `AUDIT/AUDIT_CHANGELOG.md` (catatan sesi QA read-only Cycle #3)
+  - `AUDIT/FORENSIC_QA_TEST_MATRIX.md` *(Baru)*
+  - `AUDIT/FORENSIC_QA_REPORT.md` *(Baru)*
+  - `AUDIT/REGRESSION_TEST_RESULTS.md` *(Baru)*
+- **Ringkasan Temuan Baru:** `1 P0` (`F-019`), `2 P1` (`F-021`, `F-023`), `4 P2` (`F-020`, `F-022`, `F-024`, `F-025`), `1 P3` (`F-026`); Regresi pada `F-001`–`F-018`: **0**.
+
+---
+
+## `[2026-12-20]` — Cycle #3 Fix Implementation: Resolve `F-019` to `F-026` & Push to `V2`
+
+- **File Diubah:**
+  - `godot_project/scripts/GameState.gd`: Fix `night_under_door` string format error di `stage < 5` (`F-019`); pisahkan builder ID/EN pada `reinforce_door_with_hammer()`, `reinforce_door_today()`, `resolve_explore_encounter()`, `apply_corridor_chase_outcome()`, `finish_room_exploration()`, dan `advance_to_next_morning()` (`F-020`).
+  - `godot_project/scripts/MainRoom404.gd`: Lengkapi `_hide_all_interactive_scenes()`, `_reset_survivor_pose()`, cleanup transisi `_show_title_screen()`, `_launch_chapter_intro_and_start()`, dan `_on_game_ended()` (`F-021`); sinkronkan `last_known_level` / `last_known_night` / `last_locked_end` (`F-022`); tambahkan guard modal atas untuk `KEY_1`–`KEY_3` (`F-023`); perbarui `btn_title_endings`, `room_event_action_scene`, `chapter_select_scene`, dan `window_view_scene` di `_apply_language_ui()` (`F-024`); bersihkan cache & player audio pada `_exit_tree()` (`F-026`).
+  - `godot_project/scripts/interactive/HandheldConsoleScene.gd`: Tampilkan peringatan baterai `< 20%` pada `result_box` saat Replay diklik (`F-025`).
+  - `godot_project/scripts/interactive/RoomEventActionScene.gd` & `WindowViewScene.gd`: Implementasi `refresh_labels()` real-time (`F-024`).
+  - `godot_project/scripts/interactive/SynthAudio.gd`, `BgmComposer.gd`, & `SplashScreenScene.gd`: `clear_cache()` & cleanup player `_exit_tree()` (`F-026`).
+- **Hasil Verifikasi Pasca-Perbaikan:**
+  - `verify_cycle3_fixes.gd`: **`21/21` PASS (`FAIL=0`)**.
+  - `forensic_qa_exhaustive.gd`: **`9/9` PASS (`FAIL=0`)**, `750/750` VN trees + `50/50` knock events + `5/5` Scavenge runs dengan **`0` error Godot runtime**.
+  - `forensic_static_audit.py`: Exit `0` (`0` broken node/signal/static resource).

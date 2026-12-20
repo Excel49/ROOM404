@@ -450,6 +450,9 @@ func _on_power_off_pressed() -> void:
 func _launch_cartridge(game_id: String) -> void:
 	if GameState.console_battery < 20:
 		SynthAudio.play(sfx_player, "hammer_miss", GameState.sfx_volume)
+		if screen_state == "result" and result_title_lbl != null and result_body_lbl != null:
+			result_title_lbl.text = GameState.L("⚠️ BATERAI KONSOL HABIS (%d%%)", "⚠️ CONSOLE BATTERY TOO LOW (%d%%)") % GameState.console_battery
+			result_body_lbl.text = GameState.L("Baterai di bawah 20%! Klik [⚡ ENGKOL DINAMO] (+8%) atau [🔋 SEL BATERAI] di bawah untuk mengisi daya sebelum bermain lagi.", "Battery below 20%! Click [⚡ CRANK DYNAMO] (+8%) or [🔋 POWER CELL] below to recharge before replaying.")
 		refresh_labels()
 		return
 	active_game = game_id

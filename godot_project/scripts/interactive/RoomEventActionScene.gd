@@ -312,57 +312,71 @@ func play_event_action(ev_id: String, choice_idx: int) -> void:
 				"dizzy": 0.0
 			})
 
-	var spot_lbl: String = _target_spot_label(ev_id, ch)
+	_apply_action_labels()
 	match action_kind:
 		"rat_pipe":
 			duration = 2.05
-			title_lbl.text = GameState.L("🔨 GEBUK TIKUS DI %s!", "🔨 SMASH RATS AT %s!") % spot_lbl.to_upper()
-			hint_lbl.text = GameState.L("Arahkan kursor & Klik / Spasi ke tikus di lemari untuk mengayunkan pipa!", "Aim cursor & Click / Space on the rats at the shelf to swing the pipe!")
 		"poison_spray":
 			duration = 2.05
-			title_lbl.text = GameState.L("☠️ SEMPROT RACUN KE %s!", "☠️ SPRAYING POISON ON %s!") % spot_lbl.to_upper()
-			hint_lbl.text = GameState.L("Gerakkan kursor / Klik di atas area hama untuk menyemprot kabut pembasmi!", "Move cursor / Click across the pest zone to spray neutralizing mist!")
 			_spawn_burst(target_center, Color(0.45, 0.94, 0.35, 0.95), 18)
 			SynthAudio.play(sfx_player, "lamp_buzz", GameState.sfx_volume * 0.45)
 		"rat_bait":
 			duration = 1.65
-			title_lbl.text = GameState.L("🧪 PASANG UMPAN RACUN DI %s", "🧪 PLACING RAT BAIT AT %s") % spot_lbl.to_upper()
-			hint_lbl.text = GameState.L("Menebar butiran racun tikus di celah akses; klik area untuk mempercepat...", "Scattering poison bait in rat entry gaps; click target zone to hurry...")
 			_spawn_burst(target_center, Color(0.32, 0.92, 0.64, 0.95), 14)
 			SynthAudio.play(sfx_player, "snap_part", GameState.sfx_volume * 0.85)
 		"toolkit_repair":
 			duration = 1.75
-			title_lbl.text = GameState.L("🧰 PERBAIKI %s LANGSUNG", "🧰 REPAIRING %s ON-SITE") % spot_lbl.to_upper()
-			hint_lbl.text = GameState.L("Klik area target (%d×) untuk mengencangkan & menutup kerusakan!", "Click target zone (%d×) to tighten bolts & seal damage!") % required_taps
 			SynthAudio.play(sfx_player, "snap_part", GameState.sfx_volume)
 		"water_flush":
 			duration = 1.65
-			title_lbl.text = GameState.L("💧 SIRAM & BILAS %s", "💧 FLUSHING %s WITH WATER") % spot_lbl.to_upper()
-			hint_lbl.text = GameState.L("Mengguyurkan air bersih dari titik bocor hingga cairan kimia hilang...", "Pouring clean water from the leak point down until fumes clear...")
 			_spawn_burst(Vector2(target_center.x, target_rect.position.y + 45.0), Color(0.32, 0.80, 1.0, 0.95), 18)
 			SynthAudio.play(sfx_player, "water_glug", GameState.sfx_volume)
 		"medkit_sanitize":
 			duration = 1.95
-			title_lbl.text = GameState.L("➕ BERSIHKAN SPORA PAKAI P3K (%s)", "➕ SANITIZING MOLD WITH MEDKIT (%s)") % spot_lbl.to_upper()
-			hint_lbl.text = GameState.L("Gerakkan kursor / Klik pada bercak jamur di rak untuk menyeka dengan antiseptik!", "Move cursor / Click over the mold spores on the rack to wipe with antiseptic!")
 			_spawn_burst(target_center, Color(0.70, 0.96, 1.0, 0.95), 14)
 			SynthAudio.play(sfx_player, "snap_part", GameState.sfx_volume * 0.8)
 		_:
 			duration = 1.50
-			title_lbl.text = GameState.L("🎮 ALIHKAN FOKUS DI TEMPAT", "🎮 CALMING NERVES ON THE SPOT")
-			hint_lbl.text = GameState.L("Menyalakan konsol sejenak untuk menenangkan pikiran dari bau pengap...", "Booting the handheld to steady nerves against the vent fumes...")
 			SynthAudio.play(sfx_player, "powerup_8bit", GameState.sfx_volume * 0.8)
 
 	visible = true
 	queue_redraw()
+
+func _apply_action_labels() -> void:
+	if title_lbl == null or hint_lbl == null:
+		return
+	var ch: int = clampi(GameState.current_chapter, 1, 5)
+	var spot_lbl: String = _target_spot_label(cur_ev_id, ch)
+	match action_kind:
+		"rat_pipe":
+			title_lbl.text = GameState.L("🔨 GEBUK TIKUS DI %s!", "🔨 SMASH RATS AT %s!") % spot_lbl.to_upper()
+			hint_lbl.text = GameState.L("Arahkan kursor & Klik / Spasi ke tikus di lemari untuk mengayunkan pipa!", "Aim cursor & Click / Space on the rats at the shelf to swing the pipe!")
+		"poison_spray":
+			title_lbl.text = GameState.L("☠️ SEMPROT RACUN KE %s!", "☠️ SPRAYING POISON ON %s!") % spot_lbl.to_upper()
+			hint_lbl.text = GameState.L("Gerakkan kursor / Klik di atas area hama untuk menyemprot kabut pembasmi!", "Move cursor / Click across the pest zone to spray neutralizing mist!")
+		"rat_bait":
+			title_lbl.text = GameState.L("🧪 PASANG UMPAN RACUN DI %s", "🧪 PLACING RAT BAIT AT %s") % spot_lbl.to_upper()
+			hint_lbl.text = GameState.L("Menebar butiran racun tikus di celah akses; klik area untuk mempercepat...", "Scattering poison bait in rat entry gaps; click target zone to hurry...")
+		"toolkit_repair":
+			title_lbl.text = GameState.L("🧰 PERBAIKI %s LANGSUNG", "🧰 REPAIRING %s ON-SITE") % spot_lbl.to_upper()
+			hint_lbl.text = GameState.L("Klik area target (%d×) untuk mengencangkan & menutup kerusakan!", "Click target zone (%d×) to tighten bolts & seal damage!") % required_taps
+		"water_flush":
+			title_lbl.text = GameState.L("💧 SIRAM & BILAS %s", "💧 FLUSHING %s WITH WATER") % spot_lbl.to_upper()
+			hint_lbl.text = GameState.L("Mengguyurkan air bersih dari titik bocor hingga cairan kimia hilang...", "Pouring clean water from the leak point down until fumes clear...")
+		"medkit_sanitize":
+			title_lbl.text = GameState.L("➕ BERSIHKAN SPORA PAKAI P3K (%s)", "➕ SANITIZING MOLD WITH MEDKIT (%s)") % spot_lbl.to_upper()
+			hint_lbl.text = GameState.L("Gerakkan kursor / Klik pada bercak jamur di rak untuk menyeka dengan antiseptik!", "Move cursor / Click over the mold spores on the rack to wipe with antiseptic!")
+		_:
+			title_lbl.text = GameState.L("🎮 ALIHKAN FOKUS DI TEMPAT", "🎮 CALMING NERVES ON THE SPOT")
+			hint_lbl.text = GameState.L("Menyalakan konsol sejenak untuk menenangkan pikiran dari bau pengap...", "Booting the handheld to steady nerves against the vent fumes...")
 
 func refresh_labels() -> void:
 	if cur_ev_id.is_empty():
 		title_lbl.text = GameState.L("🧰 TANGANI GANGGUAN DI LOKASI", "🧰 HANDLE IN-ROOM HAZARD")
 		hint_lbl.text = GameState.L("Arahkan kursor / Klik langsung ke objek ruangan untuk menangani gangguan!", "Aim cursor / Click directly on the room prop to resolve the hazard!")
 		return
-	var spot_lbl: String = _target_spot_label(cur_ev_id, clampi(GameState.current_chapter, 1, 5))
-	title_lbl.text = title_lbl.text if not title_lbl.text.is_empty() else spot_lbl
+	_apply_action_labels()
+	queue_redraw()
 
 func _spawn_burst(origin: Vector2, col: Color, count: int) -> void:
 	for _i in range(count):

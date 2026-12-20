@@ -268,6 +268,12 @@ func _inspect_at_cursor(pt: Vector2, instant_lock: bool = false) -> void:
 			msg = GameState.L("🔭 [Teropong %.1fx] Kepulan asap tebal membumbung melintasi langit kota terisolasi.", "🔭 [Scope %.1fx] Thick smoke plumes rise across the quarantined city skyline.") % scope_zoom
 	spot_reported.emit(msg)
 
+func refresh_labels() -> void:
+	_ensure_recon_targets()
+	if is_visible_in_tree():
+		spot_reported.emit(GameState.inspect_window())
+	queue_redraw()
+
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
