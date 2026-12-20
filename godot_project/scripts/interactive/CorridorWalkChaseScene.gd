@@ -57,12 +57,15 @@ var zombie_gap: float = 72.0 # 0..100 (0 = tertangkap!)
 var hits_taken: int = 0
 var hit_flash_t: float = 0.0
 var heartbeat_accum: float = 0.0
+var last_chase_thunder: int = -1
 var obstacles: Array[Dictionary] = []
 var spawn_accum: float = 0.0
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2.ZERO
 	size = Vector2(1280.0, 720.0)
+	custom_minimum_size = Vector2(1280.0, 720.0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 
@@ -252,6 +255,7 @@ func play_zombie_chase(with_pipe: bool) -> void:
 	scroll_x = 0.0
 	step_accum = 0.0
 	heartbeat_accum = 0.0
+	last_chase_thunder = -1
 	chase_time_left = CHASE_DURATION
 	player_lane = 1
 	player_y_cur = LANE_Y[1]
@@ -437,10 +441,17 @@ func _process(delta: float) -> void:
 			step_accum = 0.0
 			SynthAudio.play(sfx_player, "run_step", GameState.sfx_volume * 0.72, 0.98, 1.15)
 
+		if GameState.current_chapter == 4 and anim_t > 0.25:
+			var th_c: int = int(floor(anim_t / 3.8))
+			if th_c != last_chase_thunder and fmod(anim_t, 3.8) < 0.2:
+				last_chase_thunder = th_c
+				SynthAudio.play(amb_player, "thunder_distant", GameState.sfx_volume * 0.60)
+
 		heartbeat_accum += delta
 		if heartbeat_accum >= 0.65:
 			heartbeat_accum = 0.0
-			SynthAudio.play(amb_player, "heartbeat", GameState.sfx_volume * 0.85)
+			if not (GameState.current_chapter == 4 and amb_player.playing):
+				SynthAudio.play(amb_player, "heartbeat", GameState.sfx_volume * 0.85)
 
 		zombie_gap = maxf(0.0, zombie_gap - delta * (2.6 * ch_spd_mult))
 
@@ -923,19 +934,30 @@ func _draw_corridor_chase_scene(fnt: Font) -> void:
 		draw_circle(Vector2(px + 48.0, 120.0), 42.0, Color(1.0, 0.18, 0.16, 0.08 * alarm_a))
 
 	if ch == 4:
+		if fmod(anim_t, 3.8) < 0.14:
+			draw_rect(Rect2(0.0, 66.0, 1280.0, 326.0), Color(0.86, 0.92, 1.0, 0.26), true)
 		for ri in range(28):
 			var rx: float = fmod(float(ri * 67) + anim_t * 48.0, 1280.0)
 			var ry: float = fmod(float(ri * 53) + anim_t * 360.0, 326.0) + 66.0
 			draw_line(Vector2(rx, ry), Vector2(rx - 4.0, ry + 14.0), Color(0.68, 0.86, 1.0, 0.30), 1.5)
 
-	# 3 Jalur Lari di Lantai Koridor (Atas, Tengah, Bawah)
-	draw_rect(Rect2(0.0, 392.0, 1280.0, 248.0), Color(0.11, 0.08, 0.09, 1.0) if ch <= 2 else Color(0.10, 0.11, 0.13, 1.0), true)
+	# 3 Jalur Lari di Lantai Koridor / Terowongan / Dek Atap / Jalan Karantina
+	var lane_floor_c: Color = Color(0.09, 0.12, 0.10, 1.0) if ch == 3 else (Color(0.12, 0.14, 0.18, 1.0) if ch == 4 else (Color(0.09, 0.09, 0.11, 1.0) if ch >= 5 else Color(0.11, 0.08, 0.09, 1.0)))
+	draw_rect(Rect2(0.0, 392.0, 1280.0, 248.0), lane_floor_c, true)
 	for ly in [468.0, 536.0]:
-		draw_line(Vector2(0.0, ly), Vector2(1280.0, ly), Color(0.32, 0.22, 0.22, 0.75), 2.0)
+		var div_c: Color = Color(0.24, 0.56, 0.32, 0.65) if ch == 3 else (Color(0.75, 0.60, 0.18, 0.65) if ch >= 5 else Color(0.32, 0.22, 0.22, 0.75))
+		draw_line(Vector2(0.0, ly), Vector2(1280.0, ly), div_c, 2.0)
 	var tile_mod: float = fmod(scroll_x, 90.0)
 	for tx in range(-1, 16):
 		var fx: float = float(tx) * 90.0 + tile_mod
+		if ch == 3 and (tx % 2 == 0):
+			draw_rect(Rect2(fx, 412.0, 62.0, 210.0), Color(0.16, 0.55, 0.26, 0.14), true)
+		elif ch >= 5 and (tx % 2 == 0):
+			draw_rect(Rect2(fx + 10.0, 394.0, 38.0, 12.0), Color(0.88, 0.70, 0.14, 0.72), true)
 		draw_line(Vector2(fx, 392.0), Vector2(fx - 30.0, 640.0), Color(0.20, 0.14, 0.15, 0.55), 1.5)
+	if ch >= 5:
+		var s_sweep: float = 0.05 + 0.10 * absf(sin(anim_t * 5.0))
+		draw_rect(Rect2(0.0, 392.0, 1280.0, 248.0), Color(0.95, 0.18, 0.18, s_sweep), true)
 
 	# Sorot Jalur Aktif Karakter
 	var active_y: float = LANE_Y[player_lane]

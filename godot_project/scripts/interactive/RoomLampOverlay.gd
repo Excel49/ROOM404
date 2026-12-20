@@ -9,8 +9,10 @@ var _last_lamp_state: bool = false
 var _last_night_state: bool = false
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2.ZERO
 	size = Vector2(1280.0, 720.0)
+	custom_minimum_size = Vector2(1280.0, 720.0)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_last_lamp_state = GameState.room_lamp_on
 	_last_night_state = GameState.is_night_time
@@ -38,7 +40,8 @@ func _process(delta: float) -> void:
 		swing_angle = 0.0
 		swing_vel = 0.0
 
-	if GameState.room_lamp_on or dirty:
+	var has_short_ev: bool = GameState.has_unresolved_room_event() and str(GameState.current_room_event.get("id", "")) == "short_circuit"
+	if GameState.room_lamp_on or dirty or has_short_ev:
 		queue_redraw()
 
 func _draw() -> void:
@@ -58,7 +61,8 @@ func _draw() -> void:
 	var shade_bot := pivot + dir * (cord_len + 27.0)
 	var bulb_pos := pivot + dir * (cord_len + 29.0)
 
-	var ch2_dip: bool = (GameState.current_chapter == 2 and fmod(flicker_t, 5.2) < 0.12)
+	var has_short: bool = GameState.has_unresolved_room_event() and str(GameState.current_room_event.get("id", "")) == "short_circuit"
+	var ch2_dip: bool = (GameState.current_chapter == 2 and fmod(flicker_t, 5.2) < 0.12) or (has_short and fmod(flicker_t, 1.15) < 0.14)
 	# Kerucut cahaya hangat saat lampu menyala
 	if lamp_on:
 		var pulse: float = 0.94 + 0.06 * sin(flicker_t * 14.0) + 0.03 * sin(flicker_t * 31.0)

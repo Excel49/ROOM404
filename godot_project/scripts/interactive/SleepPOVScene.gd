@@ -5,6 +5,7 @@ extends Control
 
 signal sleep_chosen(guard_mode: bool)
 signal sleep_cancelled
+signal midnight_startle_finished
 signal wake_finished
 
 const SynthAudio = preload("res://scripts/interactive/SynthAudio.gd")
@@ -33,8 +34,10 @@ var wake_day_num: int = 1
 var dust_pts: Array[Vector3] = []
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2.ZERO
 	size = Vector2(1280.0, 720.0)
+	custom_minimum_size = Vector2(1280.0, 720.0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 
@@ -108,12 +111,12 @@ func _build_ui() -> void:
 	choice_card.add_child(title_lbl)
 
 	warn_lbl = Label.new()
-	warn_lbl.position = Vector2(36.0, 64.0)
-	warn_lbl.size = Vector2(708.0, 68.0)
+	warn_lbl.position = Vector2(32.0, 62.0)
+	warn_lbl.size = Vector2(716.0, 74.0)
 	warn_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	warn_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	warn_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	warn_lbl.add_theme_font_size_override("font_size", 15)
+	warn_lbl.add_theme_font_size_override("font_size", 14)
 	warn_lbl.add_theme_color_override("font_color", Color(0.95, 0.82, 0.58, 1.0))
 	choice_card.add_child(warn_lbl)
 
@@ -189,12 +192,24 @@ func refresh_labels() -> void:
 	var cfg := GameState.get_chapter_config()
 	var loc_s := str(cfg.get("location_en" if GameState.language == "en" else "location", home_up))
 	var notes: Array[String] = []
-	if not GameState.is_night_time and GameState.action_points > 0:
-		notes.append(GameState.L("☀️ Masih tersisa %d Tenaga Aksi (AP) siang ini.", "☀️ You still have %d Action Points (AP) left today.") % GameState.action_points)
+	var early_pen: int = GameState.get_early_sleep_sanity_penalty()
+	if early_pen > 0:
+		warn_lbl.add_theme_color_override("font_color", Color(1.0, 0.50, 0.36, 1.0))
+		notes.append(GameState.L(
+			"⚠️ Masih ada %d/3 AP! Tidur cepat tanpa beraktivitas menguras mental (-%d%% Waras).",
+			"⚠️ %d/3 AP unused! Sleeping early without acting causes cabin-fever stress (-%d%% Sanity)."
+		) % [GameState.action_points, early_pen])
+	elif not GameState.is_night_time and GameState.action_points == 1:
+		warn_lbl.add_theme_color_override("font_color", Color(0.95, 0.84, 0.46, 1.0))
+		notes.append(GameState.L(
+			"🌇 Menjelang malam (Sisa 1 AP) — Aman beristirahat atau selesaikan 1 aksi terakhir.",
+			"🌇 Evening (1 AP left) — Safe to rest now or spend your final action."
+		))
 	else:
+		warn_lbl.add_theme_color_override("font_color", Color(0.88, 0.90, 0.96, 1.0))
 		notes.append(GameState.L("🌙 Malam telah tiba di %s. Waktunya memejamkan mata.", "🌙 Night has fallen over %s. Time to rest your eyes.") % loc_s)
 	if GameState.has_unresolved_room_event():
-		notes.append(GameState.L("⚠️ PERINGATAN: Event di Tab 3 Buku Catatan belum diselesaikan!", "⚠️ WARNING: Unresolved Hazard Event in Notebook Tab 3!"))
+		notes.append(GameState.L("⚠️ Gangguan di Tab 3 Buku Catatan belum diselesaikan!", "⚠️ Unresolved Disturbance in Notebook Tab 3!"))
 	warn_lbl.text = "\n".join(notes)
 
 	btn_deep_sleep.text = GameState.L(
@@ -231,13 +246,32 @@ func _begin_pov_sleep(guard_mode: bool) -> void:
 	buzz_played = false
 	choice_card.visible = false
 	btn_pull_cord.visible = true
-	pov_caption.text = GameState.adapt_text_for_chapter(GameState.L(
-		"Kamu merebahkan punggung di kasur Kamar 404, menatap lampu gantung di langit-langit...",
-		"You lie back on Room 404's mattress, staring up at the hanging ceiling bulb..."
-	)) if GameState.current_chapter != 4 else GameState.L(
-		"Kamu berbaring di dalam tenda Shelter Atap, menatap terpal basah hujan & lentera gantung...",
-		"You lie inside the Rooftop Shelter tent, staring up at the rain-lashed tarp and hanging lantern..."
-	)
+	var ch_sleep: int = GameState.current_chapter
+	if ch_sleep == 4:
+		pov_caption.text = GameState.L(
+			"Kamu berbaring di dalam tenda Shelter Atap, menatap terpal basah hujan & lentera gantung...",
+			"You lie inside the Rooftop Shelter tent, staring up at the rain-lashed tarp and hanging lantern..."
+		)
+	elif ch_sleep == 2:
+		pov_caption.text = GameState.L(
+			"Kamu merebahkan diri di velbed lipat Pos Lobi, menatap lampu neon panjang yang redup...",
+			"You lie back on the Lobby Post cot, staring up at the flickering fluorescent tube..."
+		)
+	elif ch_sleep == 3:
+		pov_caption.text = GameState.L(
+			"Kamu berbaring di matras Ruang Pompa Basement, menatap lampu sangkar & jaringan pipa baja...",
+			"You lie on the Basement utility bunk, gazing up at the cage bulb and overhead steel pipes..."
+		)
+	elif ch_sleep >= 5:
+		pov_caption.text = GameState.L(
+			"Kamu berbaring di velbed Pos Karantina, menatap lampu strip darurat di plafon baja...",
+			"You lie on the Quarantine Post cot, staring up at the emergency strip light on steel plating..."
+		)
+	else:
+		pov_caption.text = GameState.L(
+			"Kamu merebahkan punggung di kasur Kamar 404, menatap lampu gantung di langit-langit...",
+			"You lie back on Room 404's mattress, staring up at the hanging ceiling bulb..."
+		)
 	SynthAudio.play(sfx_player, "bed_creak", GameState.sfx_volume)
 	queue_redraw()
 
@@ -274,6 +308,28 @@ func _on_pull_cord_pressed() -> void:
 			"*KLIK* — Lampu meredup padam... bayangan cahaya bulan menyapu langit-langit kamar.",
 			"*CLICK* — The bulb flickers out... cold moonlight bars sweep across the ceiling."
 		)
+
+func play_midnight_startle(is_heavy: bool = false) -> void:
+	mode = "midnight_startle"
+	anim_t = 0.0
+	lamp_pulled = true
+	lamp_brightness = 0.0
+	eyelid_close = 0.92
+	choice_card.visible = false
+	btn_pull_cord.visible = false
+	visible = true
+	if is_heavy:
+		pov_caption.text = GameState.L(
+			"💥 (( BRUAK!! )) Suara hantaman keras di luar membangunkanmu dari tidur!",
+			"💥 (( BAM!! )) A violent slam outside jolts you awake in the dark!"
+		)
+	else:
+		pov_caption.text = GameState.L(
+			"🚪 (( TOK... TOK... )) Ketukan di luar membangunkanmu di tengah malam...",
+			"🚪 (( KNOCK... KNOCK... )) Faint knocking outside wakes you in the middle of the night..."
+		)
+	SynthAudio.play(sfx_player, "bed_creak", GameState.sfx_volume * 0.72)
+	queue_redraw()
 
 func play_wake_up(day_num: int) -> void:
 	wake_day_num = day_num
@@ -314,6 +370,28 @@ func play_wake_up(day_num: int) -> void:
 	SynthAudio.play(sfx_player, "breath_slow", GameState.sfx_volume * 0.75)
 	queue_redraw()
 
+func _finish_midnight_startle() -> void:
+	visible = false
+	mode = "idle"
+	midnight_startle_finished.emit()
+
+func _finish_wake_up() -> void:
+	visible = false
+	mode = "idle"
+	wake_finished.emit()
+
+func _gui_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			if mode == "midnight_startle" and anim_t >= 0.30:
+				_finish_midnight_startle()
+			elif mode == "waking_up" and anim_t >= 0.45:
+				_finish_wake_up()
+			accept_event()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
@@ -324,6 +402,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				_on_cancel_pressed()
 			elif mode == "falling_asleep" and not lamp_pulled and (k.keycode == KEY_SPACE or k.keycode == KEY_ENTER):
 				_on_pull_cord_pressed()
+			elif mode == "midnight_startle" and anim_t >= 0.30 and (k.keycode == KEY_SPACE or k.keycode == KEY_ENTER):
+				_finish_midnight_startle()
+			elif mode == "waking_up" and anim_t >= 0.45 and (k.keycode == KEY_SPACE or k.keycode == KEY_ENTER):
+				_finish_wake_up()
 			get_viewport().set_input_as_handled()
 
 func _process(delta: float) -> void:
@@ -389,6 +471,15 @@ func _process(delta: float) -> void:
 				return
 		queue_redraw()
 
+	elif mode == "midnight_startle":
+		anim_t += delta
+		var p_m: float = clampf(anim_t / 1.05, 0.0, 1.0)
+		eyelid_close = lerpf(0.92, 0.34, minf(1.0, p_m * 1.4))
+		if anim_t >= 1.15:
+			_finish_midnight_startle()
+			return
+		queue_redraw()
+
 	elif mode == "waking_up":
 		anim_t += delta
 		var p: float = clampf(anim_t / 1.95, 0.0, 1.0)
@@ -399,9 +490,7 @@ func _process(delta: float) -> void:
 		else:
 			eyelid_close = lerpf(0.68, 0.0, (p - 0.50) / 0.50)
 		if anim_t >= 2.15:
-			visible = false
-			mode = "idle"
-			wake_finished.emit()
+			_finish_wake_up()
 			return
 		queue_redraw()
 

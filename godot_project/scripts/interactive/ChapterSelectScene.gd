@@ -25,8 +25,10 @@ var demo_unlock_all: bool = false
 var anim_t: float = 0.0
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2.ZERO
 	size = Vector2(1280.0, 720.0)
+	custom_minimum_size = Vector2(1280.0, 720.0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 

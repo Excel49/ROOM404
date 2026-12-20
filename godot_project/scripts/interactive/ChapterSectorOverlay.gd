@@ -7,8 +7,20 @@ var overlay_mode: String = "door_map" # "door_map" | "explore_room" | "peephole"
 var active_room_id: String = "401"
 var anim_t: float = 0.0
 
+func _sync_parent_bounds() -> void:
+	var p_ctrl := get_parent() as Control
+	if p_ctrl != null and p_ctrl.size.x > 10.0 and p_ctrl.size.y > 10.0:
+		set_anchors_preset(Control.PRESET_TOP_LEFT)
+		position = Vector2.ZERO
+		size = p_ctrl.size
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED or what == NOTIFICATION_RESIZED or what == NOTIFICATION_PARENTED:
+		_sync_parent_bounds()
+
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_sync_parent_bounds()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 
@@ -29,6 +41,8 @@ func _draw() -> void:
 		_draw_explore_room(ch)
 	elif overlay_mode == "peephole":
 		_draw_peephole_exterior(ch)
+	elif overlay_mode == "end_overlay":
+		_draw_end_overlay(ch)
 
 func _draw_door_map(ch: int) -> void:
 	var w: float = size.x if size.x > 10.0 else 1020.0
@@ -231,3 +245,29 @@ func _draw_peephole_exterior(ch: int) -> void:
 		draw_line(Vector2(0, 260), Vector2(w, 260), Color(0.50, 0.52, 0.54, 0.6), 2.5)
 		draw_line(Vector2(0, 292), Vector2(w, 292), Color(0.50, 0.52, 0.54, 0.6), 2.5)
 		draw_circle(Vector2(w * 0.5, 92), 26.0, Color(1.0, 0.18, 0.18, 0.35 + 0.35 * absf(sin(anim_t * 3.8))))
+
+func _draw_end_overlay(ch: int) -> void:
+	var w: float = size.x if size.x > 10.0 else 440.0
+	var h: float = size.y if size.y > 10.0 else 230.0
+	if ch == 2:
+		draw_line(Vector2(w * 0.18, 0.0), Vector2(w * 0.34, h * 0.45), Color(0.76, 0.88, 1.0, 0.24), 2.0)
+		draw_line(Vector2(w * 0.34, h * 0.45), Vector2(w * 0.26, h * 0.82), Color(0.76, 0.88, 1.0, 0.18), 1.5)
+		var b_a: float = 0.08 + 0.08 * sin(anim_t * 3.5)
+		draw_rect(Rect2(0.0, 0.0, w, h), Color(0.24, 0.55, 1.0, b_a), true)
+	elif ch == 3:
+		for si in range(5):
+			var sp: float = fmod(anim_t * 0.45 + float(si) * 0.2, 1.0)
+			var sx: float = w * (0.15 + float(si) * 0.18) + sin(anim_t * 2.2 + float(si)) * 12.0
+			var sy: float = h - sp * h * 0.85
+			draw_circle(Vector2(sx, sy), 14.0 + sp * 18.0, Color(0.24, 0.86, 0.40, (1.0 - sp) * 0.22))
+	elif ch == 4:
+		for ri in range(22):
+			var rx: float = fmod(float(ri * 37) + anim_t * 32.0, w)
+			var ry: float = fmod(float(ri * 29) + anim_t * 290.0, h)
+			draw_line(Vector2(rx, ry), Vector2(rx - 3.0, ry + 11.0), Color(0.72, 0.88, 1.0, 0.36), 1.4)
+		if fmod(anim_t, 6.2) < 0.12:
+			draw_rect(Rect2(0.0, 0.0, w, h), Color(0.88, 0.94, 1.0, 0.26), true)
+	elif ch >= 5:
+		var s5_a: float = 0.06 + 0.14 * absf(sin(anim_t * 4.2))
+		draw_rect(Rect2(0.0, 0.0, w, h), Color(0.95, 0.16, 0.16, s5_a), true)
+		draw_rect(Rect2(0.0, h - 14.0, w, 14.0), Color(0.84, 0.66, 0.14, 0.42), true)

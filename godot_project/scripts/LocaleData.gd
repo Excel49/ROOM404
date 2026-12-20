@@ -40,7 +40,7 @@ const UI: Dictionary = {
 		"menu_credits": "Kredit",
 		"menu_exit": "Keluar",
 
-		"prep_title": "PERSIAPAN PENYINTAS KAMAR 404",
+		"prep_title": "PERSIAPAN PENYINTAS {home_up}",
 		"prep_sub": "Ketik nama panggilan & pilih karakter penyintas dengan keahlian khusus:",
 		"prep_name_ph": "Masukkan nama panggilan penyintas...",
 		"prep_choose_char": "1. PILIH PENYINTAS:",
@@ -63,7 +63,7 @@ const UI: Dictionary = {
 
 		"cred_title": "🎬 KREDIT — ROOM 404",
 		"cred_close": "✖ TUTUP KREDIT",
-		"cred_body": "[center][b][color=#fde047]ROOM 404: APARTMENT LOCKDOWN SURVIVAL[/color][/b]\nGame Survival Keputusan & Eksplorasi Interaktif 2D (5 Chapter)\n\n[b][color=#4ade80]Desain Game, Alur Cerita & Pemrograman[/color][/b]\nTim Pengembang ROOM 404\n\n[b][color=#38bdf8]Sistem Utama & Fitur Interaktif[/color][/b]\n• 5 Chapter Lokasi Unik (Kamar 404, Pos Lobi, Basement, Atap, & Zona Karantina)\n• Lubang Intip Fisheye, Pengawasan Luar, Radio Tuner & 10 Kaset Konsol Genggam\n• Meja Rakit 8 Instalasi, Eksplorasi Senter Stealth, Barikade & Kejaran Koridor\n• 5 Ending Galeri, Chapter Mastery Perks, & Bahasa Ganda 100% (ID/EN)\n\n[b][color=#fb923c]Engine & Teknologi[/color][/b]\nGodot Engine 4 • Seni Vektor SVG & Kanvas Prosedural • Audio Prosedural SynthAudio[/center]",
+		"cred_body": "[center][b][color=#fde047]ROOM 404: APARTMENT LOCKDOWN SURVIVAL[/color][/b]\nGame Survival Keputusan & Eksplorasi Interaktif 2D (5 Chapter)\n\n[b][color=#4ade80]Desain Game, Alur Cerita & Pemrograman[/color][/b]\nTim Pengembang ROOM 404\n\n[b][color=#38bdf8]Sistem Utama & Fitur Interaktif[/color][/b]\n• 5 Chapter Lokasi Unik (Kamar 404, Pos Lobi, Basement, Atap, & Zona Karantina)\n• Lubang Intip Fisheye, Pengawasan Luar, Radio Tuner & 10 Kaset Konsol Genggam\n• Meja Rakit 8 Instalasi, Eksplorasi Senter Stealth, Barikade & Kejaran Koridor\n• 5 Ending Galeri, Bonus Lintas Chapter, & Bahasa Ganda 100% (ID/EN)\n\n[b][color=#fb923c]Engine & Teknologi[/color][/b]\nGodot Engine 4 • Seni Vektor SVG & Kanvas Prosedural • Audio Prosedural SynthAudio[/center]",
 
 		"gal_header": "🏆 GALERI KOLEKSI ENDING ROOM 404 (%d/%d TERBUKA)",
 		"gal_close": "✖ TUTUP GALERI",
@@ -74,7 +74,7 @@ const UI: Dictionary = {
 		"gal_hint_label": "Petunjuk",
 		"gal_locked_desc": "[color=#9ca3af]Capai akhir cerita ini dalam permainan untuk membuka ilustrasinya.[/color]\n\n[color=#fde047][b]Petunjuk:[/b] %s[/color]",
 
-		"craft_title": "🧰 MEJA RAKIT & UPGRADE KAMAR 404",
+		"craft_title": "🧰 MEJA RAKIT & PERTAHANAN {home_up}",
 		"craft_count": "Kotak Perkakas Tersedia: x%d (Setiap instalasi membutuhkan 1 Perkakas & 1 Tenaga Aksi)",
 		"craft_close": "✖ TUTUP MEJA RAKIT",
 		"craft_rain_done": "✓ PENAMPUNG AIR HUJAN SUDAH TERPASANG\nEfek aktif: Otomatis menghasilkan +1 Air Bersih tiap 2 hari!",
@@ -92,25 +92,25 @@ const UI: Dictionary = {
 		"hud_home_tip": "Menu Utama",
 		"hud_book_tip": "Buku Catatan (Tab / J)",
 
-		"door_title": "LORONG APARTEMEN — LANTAI 4",
+		"door_title": "AKSES SEKTOR — {loc_up}",
 		"door_sub": "Klik langsung pintu kamar tetangga atau troli logistik di tengah lorong.",
 		"door_close_tip": "Tutup & Jangan Keluar Dulu",
 		"door_corridor_btn": "TROLI LOGISTIK",
-		"door_reinforce": "PAKU BARIKADE PINTU 404 (+30% & Rakit Pipa)",
+		"door_reinforce": "PAKU BARIKADE {door} (+30% & Rakit Pipa)",
 		"door_pipe_on": "      ✓ BAWA PIPA BESI (Ketahanan: %d/%d)",
 		"door_pipe_off": "      ○ TANGAN KOSONG (Simpan Pipa di Kamar)",
 		"door_pipe_broken": "      ✖ PIPA BESI PATAH (Paku Barikade untuk Rakit)",
 
 		"exp_flash_on": "🔦 ON",
 		"exp_flash_off": "🌑 GELAP",
-		"exp_leave": "🏃 KEMBALI KE KAMAR 404 (BAWA JARAHAN)",
+		"exp_leave": "🏃 KEMBALI KE {home_up} (BAWA JARAHAN)",
 		"exp_lock_title": "🔒 WADAH TERKUNCI!",
 		"exp_lock_desc": "Pilih cara membuka kunci. Membongkar paksa akan menimbulkan suara keras!",
 		"exp_lock_tool": "🧰 Buka Senyap Pakai 1 Perkakas (+10% Bising)",
 		"exp_lock_no_tool": "✖ Perkakas Habis (0 Tersisa)",
 		"exp_lock_force": "💥 Bongkar Paksa Tanpa Alat (+42% Bising!)",
 		"exp_lock_cancel": "✖ Batal",
-		"exp_enc_distract": "🥫 Lempar Umpan Jarahan & Kabur Selamat ke Kamar 404",
+		"exp_enc_distract": "🥫 Lempar Umpan Jarahan & Kabur Selamat ke {home}",
 		"exp_enc_force": "✊ Terobos Paksa Bawa Semua Jarahan (Terima Luka)",
 		"exp_enc_pipe_ready": "🔧 Hantam Pakai Pipa Besi (%d/%d) — Lumpuhkan & Lanjut Geledah",
 		"exp_enc_pipe_none": "✖ Pipa Besi Tidak Dibawa / Patah",
@@ -119,7 +119,7 @@ const UI: Dictionary = {
 
 		"book_close": "✖ TUTUP BUKU CATATAN",
 		"book_tab2_title": "LOGISTIK & RUTE",
-		"book_tab3_title": "EVENT KAMAR",
+		"book_tab3_title": "GANGGUAN KAMAR",
 
 		"sleep_open_door": "🚪 BUKA PINTU & PERIKSA",
 		"sleep_open_note": "🚪 PERIKSA CELAH BAWAH PINTU",
@@ -127,16 +127,16 @@ const UI: Dictionary = {
 		"sleep_peek_done": "👁️ INTIP LUBANG PINTU (Lihat Lagi)",
 		"sleep_keep_closed": "🔒 TETAP TUTUP PINTU",
 
-		"peep_title": "👁️ LUBANG INTIP PINTU KAMAR 404",
+		"peep_title": "👁️ LUBANG INTIP {home_up}",
 		"peep_sub": "Geser kursor untuk menggerakkan sudut pandang lensa lubang intip...",
 		"peep_close": "👁️ BERHENTI MENGINTIP",
 
-		"win_title": "🪟 JENDELA KAMAR 404 — LANTAI 4",
+		"win_title": "🪟 JENDELA {home_up} — {loc_up}",
 		"win_close": "✖ TUTUP JENDELA",
 		"win_rain_active": "🌧️ Penampung Air Hujan Terpasang & Aktif",
 
 		"rad_title": "📻 TUNER RADIO DARURAT",
-		"rad_hint": "Geser slider atau pindai untuk mengunci frekuensi gelombang evakuasi!",
+		"rad_hint": "Geser pengatur atau pindai untuk mengunci frekuensi gelombang evakuasi!",
 		"rad_scan": "📡 PINDAI FREKUENSI",
 		"rad_lock": "🔒 KUNCI SINYAL & KIRIM",
 		"rad_route_hazmat": "☣️ PANGGIL REGU HAZMAT (104.5 MHz)",
@@ -153,7 +153,7 @@ const UI: Dictionary = {
 		"confirm_no": "✖ TIDAK",
 		"confirm_ok": "✓ OK",
 		"vn_close_door": "▸ [TUTUP PINTU]",
-		"vn_back_room": "▸ [KEMBALI KE KAMAR 404]",
+		"vn_back_room": "▸ [KEMBALI KE {home_up}]",
 		"end_restart": "🔄 MAIN LAGI",
 		"end_menu": "🏠 MENU UTAMA"
 	},
@@ -168,7 +168,7 @@ const UI: Dictionary = {
 		"menu_credits": "Credits",
 		"menu_exit": "Exit",
 
-		"prep_title": "ROOM 404 SURVIVOR SETUP",
+		"prep_title": "{home_up} SURVIVOR SETUP",
 		"prep_sub": "Enter your nickname & choose a survivor with a unique specialty:",
 		"prep_name_ph": "Enter survivor nickname...",
 		"prep_choose_char": "1. CHOOSE SURVIVOR:",
@@ -202,7 +202,7 @@ const UI: Dictionary = {
 		"gal_hint_label": "Hint",
 		"gal_locked_desc": "[color=#9ca3af]Reach this ending in a playthrough to unlock its artwork.[/color]\n\n[color=#fde047][b]Hint:[/b] %s[/color]",
 
-		"craft_title": "🧰 WORKBENCH & ROOM 404 UPGRADES",
+		"craft_title": "🧰 WORKBENCH & {home_up} UPGRADES",
 		"craft_count": "Toolkits Available: x%d (Each upgrade uses 1 Toolkit & 1 Action Point)",
 		"craft_close": "✖ CLOSE WORKBENCH",
 		"craft_rain_done": "✓ RAIN CATCHER ALREADY INSTALLED\nActive effect: Automatically yields +1 Clean Water every 2 days!",
@@ -220,18 +220,18 @@ const UI: Dictionary = {
 		"hud_home_tip": "Main Menu",
 		"hud_book_tip": "Notebook (Tab / J)",
 
-		"door_title": "APARTMENT CORRIDOR — FLOOR 4",
+		"door_title": "SECTOR ACCESS — {loc_up}",
 		"door_sub": "Click a neighbor room door directly or inspect the hallway supply trolley.",
 		"door_close_tip": "Close & Stay Inside",
 		"door_corridor_btn": "SUPPLY TROLLEY",
-		"door_reinforce": "NAIL BARRICADE DOOR 404 (+30% & Repair Pipe)",
+		"door_reinforce": "NAIL BARRICADE {door} (+30% & Repair Pipe)",
 		"door_pipe_on": "      ✓ CARRY IRON PIPE (Durability: %d/%d)",
 		"door_pipe_off": "      ○ EMPTY HANDS (Leave Pipe in Room)",
 		"door_pipe_broken": "      ✖ IRON PIPE BROKEN (Barricade Door to Rebuild)",
 
 		"exp_flash_on": "🔦 ON",
 		"exp_flash_off": "🌑 DARK",
-		"exp_leave": "🏃 RETURN TO ROOM 404 (KEEP LOOT)",
+		"exp_leave": "🏃 RETURN TO {home_up} (KEEP LOOT)",
 		"exp_lock_title": "🔒 LOCKED CONTAINER!",
 		"exp_lock_desc": "Choose how to unlock it. Forcing it open creates heavy noise!",
 		"exp_lock_tool": "🧰 Pick Lock Silently Using 1 Toolkit (+10% Noise)",
@@ -255,11 +255,11 @@ const UI: Dictionary = {
 		"sleep_peek_done": "👁️ PEEK THROUGH PEEPHOLE (Look Again)",
 		"sleep_keep_closed": "🔒 KEEP DOOR LOCKED",
 
-		"peep_title": "👁️ ROOM 404 DOOR PEEPHOLE",
+		"peep_title": "👁️ {home_up} PEEPHOLE",
 		"peep_sub": "Move cursor to shift your fisheye angle into the dark hallway...",
 		"peep_close": "👁️ STEP BACK",
 
-		"win_title": "🪟 ROOM 404 WINDOW — 4TH FLOOR",
+		"win_title": "🪟 {home_up} WINDOW — {loc_up}",
 		"win_close": "✖ CLOSE WINDOW",
 		"win_rain_active": "🌧️ Rainwater Catcher Installed & Active",
 
@@ -281,7 +281,7 @@ const UI: Dictionary = {
 		"confirm_no": "✖ NO",
 		"confirm_ok": "✓ OK",
 		"vn_close_door": "▸ [CLOSE DOOR]",
-		"vn_back_room": "▸ [RETURN TO ROOM 404]",
+		"vn_back_room": "▸ [RETURN TO {home_up}]",
 		"end_restart": "🔄 PLAY AGAIN",
 		"end_menu": "🏠 MAIN MENU"
 	}

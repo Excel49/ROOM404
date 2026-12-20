@@ -16,8 +16,10 @@ var finishing: bool = false
 var embers: Array[Dictionary] = []
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2.ZERO
 	size = Vector2(1280.0, 720.0)
+	custom_minimum_size = Vector2(1280.0, 720.0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 
@@ -167,24 +169,31 @@ func _draw() -> void:
 		var plate_r := Rect2(cx - 34.0 * sc, cy - 58.0 * sc, 68.0 * sc, 26.0 * sc)
 		draw_rect(plate_r, Color(0.90, 0.70, 0.22, logo_ease * fade_out), true)
 		if fnt != null:
+			draw_string_outline(fnt, plate_r.position + Vector2(0.0, 20.0 * sc), "404", HORIZONTAL_ALIGNMENT_CENTER, plate_r.size.x, int(19.0 * sc), 2, Color(0.96, 0.80, 0.30, 0.55 * fade_out))
 			draw_string(fnt, plate_r.position + Vector2(0.0, 20.0 * sc), "404", HORIZONTAL_ALIGNMENT_CENTER, plate_r.size.x, int(19.0 * sc), Color(0.10, 0.06, 0.04, logo_ease * fade_out))
 		draw_circle(Vector2(door_r.end.x - 16.0 * sc, cy + 8.0 * sc), 5.0 * sc, Color(0.98, 0.84, 0.34, logo_ease * fade_out))
 
-	# 6. Judul Utama ROOM 404 dengan bayangan tebal
+	# 6. Judul Utama ROOM 404 dengan bayangan & outline tebal
 	var title_u: float = clampf((elapsed - 0.90) / 0.60, 0.0, 1.0)
 	if title_u > 0.0 and fnt != null:
-		draw_string(fnt, Vector2(3.0, 425.0), "ROOM 404", HORIZONTAL_ALIGNMENT_CENTER, 1280.0, 56, Color(0.0, 0.0, 0.0, 0.75 * title_u * fade_out))
+		draw_string_outline(fnt, Vector2(0.0, 422.0), "ROOM 404", HORIZONTAL_ALIGNMENT_CENTER, 1280.0, 56, 6, Color(0.0, 0.0, 0.0, 0.88 * title_u * fade_out))
 		draw_string(fnt, Vector2(0.0, 422.0), "ROOM 404", HORIZONTAL_ALIGNMENT_CENTER, 1280.0, 56, Color(0.98, 0.86, 0.36, title_u * fade_out))
-		draw_string(fnt, Vector2(0.0, 458.0), GameState.L("60 DETIK BERTAHAN HIDUP • LANTAI 4 LOCKDOWN", "60 SECONDS SURVIVAL • 4TH FLOOR LOCKDOWN"), HORIZONTAL_ALIGNMENT_CENTER, 1280.0, 17, Color(0.92, 0.88, 0.80, title_u * fade_out))
+		var sub_splash := GameState.L("60 DETIK BERTAHAN HIDUP • LANTAI 4 LOCKDOWN", "60 SECONDS SURVIVAL • 4TH FLOOR LOCKDOWN")
+		draw_string_outline(fnt, Vector2(0.0, 458.0), sub_splash, HORIZONTAL_ALIGNMENT_CENTER, 1280.0, 17, 4, Color(0.0, 0.0, 0.0, 0.88 * title_u * fade_out))
+		draw_string(fnt, Vector2(0.0, 458.0), sub_splash, HORIZONTAL_ALIGNMENT_CENTER, 1280.0, 17, Color(0.94, 0.90, 0.82, title_u * fade_out))
 
 	# 7. Peringatan darurat & progress bar
 	var sub_u: float = clampf((elapsed - 1.55) / 0.55, 0.0, 1.0)
 	if sub_u > 0.0 and fnt != null:
-		draw_string(fnt, Vector2(0.0, 498.0), GameState.L("⚠️ JANGAN BUKA PINTU UNTUK SIAPA PUN.", "⚠️ DO NOT OPEN THE DOOR FOR ANYONE."), HORIZONTAL_ALIGNMENT_CENTER, 1280.0, 15, Color(0.98, 0.42, 0.38, sub_u * fade_out))
+		var warn_splash := GameState.L("⚠️ JANGAN BUKA PINTU UNTUK SIAPA PUN.", "⚠️ DO NOT OPEN THE DOOR FOR ANYONE.")
+		draw_string_outline(fnt, Vector2(0.0, 498.0), warn_splash, HORIZONTAL_ALIGNMENT_CENTER, 1280.0, 15, 4, Color(0.0, 0.0, 0.0, 0.90 * sub_u * fade_out))
+		draw_string(fnt, Vector2(0.0, 498.0), warn_splash, HORIZONTAL_ALIGNMENT_CENTER, 1280.0, 15, Color(1.0, 0.46, 0.40, sub_u * fade_out))
 
 	var bar_prog: float = clampf(elapsed / 3.4, 0.0, 1.0)
 	draw_rect(Rect2(450.0, 528.0, 380.0, 7.0), Color(0.18, 0.14, 0.14, 0.85 * fade_out), true)
 	draw_rect(Rect2(450.0, 528.0, 380.0 * bar_prog, 7.0), Color(0.96, 0.74, 0.24, 0.95 * fade_out), true)
 
 	if elapsed >= 0.75 and fnt != null:
-		draw_string(fnt, Vector2(0.0, 684.0), GameState.L("Klik atau tekan [SPASI] untuk lewati", "Click or press [SPACE] to skip"), HORIZONTAL_ALIGNMENT_CENTER, 1280.0, 13, Color(0.75, 0.75, 0.78, 0.68 * fade_out))
+		var skip_splash := GameState.L("Klik atau tekan [SPASI] untuk lewati", "Click or press [SPACE] to skip")
+		draw_string_outline(fnt, Vector2(0.0, 684.0), skip_splash, HORIZONTAL_ALIGNMENT_CENTER, 1280.0, 13, 3, Color(0.0, 0.0, 0.0, 0.82 * fade_out))
+		draw_string(fnt, Vector2(0.0, 684.0), skip_splash, HORIZONTAL_ALIGNMENT_CENTER, 1280.0, 13, Color(0.84, 0.84, 0.88, 0.82 * fade_out))

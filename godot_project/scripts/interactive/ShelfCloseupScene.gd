@@ -48,8 +48,10 @@ var glug_cd: float = 0.0
 var wound_pts: Array[Dictionary] = []
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2.ZERO
 	size = Vector2(1280.0, 720.0)
+	custom_minimum_size = Vector2(1280.0, 720.0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 
@@ -73,16 +75,16 @@ func _make_style(bg: Color, border: Color, rad: int = 8) -> StyleBoxFlat:
 func _build_ui() -> void:
 	title_lbl = Label.new()
 	title_lbl.position = Vector2(144.0, 62.0)
-	title_lbl.size = Vector2(510.0, 42.0)
+	title_lbl.size = Vector2(620.0, 42.0)
 	title_lbl.clip_text = true
-	title_lbl.add_theme_font_size_override("font_size", 23)
+	title_lbl.add_theme_font_size_override("font_size", 22)
 	title_lbl.add_theme_color_override("font_color", Color(0.98, 0.84, 0.30, 1.0))
 	title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(title_lbl)
 
 	status_lbl = Label.new()
-	status_lbl.position = Vector2(656.0, 68.0)
-	status_lbl.size = Vector2(480.0, 32.0)
+	status_lbl.position = Vector2(768.0, 68.0)
+	status_lbl.size = Vector2(368.0, 32.0)
 	status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	status_lbl.clip_text = true
 	status_lbl.add_theme_font_size_override("font_size", 14)
@@ -301,7 +303,7 @@ func refresh_labels() -> void:
 		if m_cnt <= 0:
 			stage_desc_lbl.text = GameState.L("Kotak P3K kosong! Cari persediaan medis di %s, %s, atau %s.", "Out of First-Aid Kits! Search %s, %s, or %s for medical supplies.") % [GameState.get_slot_code("401"), GameState.get_slot_code("403"), GameState.get_slot_code("405")]
 		elif not can_heal:
-			stage_desc_lbl.text = GameState.L("Kondisi fisikmu sehat (%d%% HP, tidak terluka). Simpan P3K untuk keadaan darurat!", "You are in good shape (%d%% HP, uninjured). Save the Medkit for emergencies!") % GameState.health
+			stage_desc_lbl.text = GameState.L("Kondisi fisikmu sehat (%d%% Nyawa, tidak terluka). Simpan P3K untuk keadaan darurat!", "You are in good shape (%d%% HP, uninjured). Save the Medkit for emergencies!") % GameState.health
 		else:
 			stage_desc_lbl.text = GameState.L("Klik langsung ketiga titik luka merah (🩸) pada lengan di bawah untuk mengoles antiseptik & melilitkan perban!", "Click all three red wound markers (🩸) on the forearm below to apply antiseptic & wrap clean gauze!")
 
@@ -312,7 +314,7 @@ func refresh_labels() -> void:
 		if GameState.has_unresolved_room_event():
 			stage_desc_lbl.text = GameState.L("⚠️ Ada gangguan aktif di %s! Buka Buku Catatan Tab 3 untuk memakai Racun Hama / Perkakas.", "⚠️ Active hazard at %s! Open Notebook Tab 3 to deploy Rat Poison or Toolkits.") % GameState.get_home_name()
 			btn_misc_action.disabled = false
-			btn_misc_action.text = GameState.L("📖 BUKA EVENT KAMAR (TAB 3) SEKARANG", "📖 OPEN ROOM EVENT (TAB 3) NOW")
+			btn_misc_action.text = GameState.L("📖 BUKA GANGGUAN KAMAR (TAB 3) SEKARANG", "📖 OPEN ROOM HAZARDS (TAB 3) NOW")
 		elif c_cnt > 0 and GameState.console_battery < 100:
 			stage_desc_lbl.text = GameState.L("Kamu punya Sel Baterai cadangan di rak bawah. Bisa langsung dipasang ke Konsol Genggam (+45% Baterai).", "You have spare Power Cells on the bottom rack. Insert one to charge your Handheld Console (+45% Battery).")
 			btn_misc_action.disabled = false

@@ -130,8 +130,10 @@ var pong_ball: Vector2 = Vector2(290.0, 180.0)
 var pong_vel: Vector2 = Vector2(240.0, 135.0)
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2.ZERO
 	size = Vector2(1280.0, 720.0)
+	custom_minimum_size = Vector2(1280.0, 720.0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 
@@ -155,19 +157,20 @@ func _make_style(bg: Color, border: Color, rad: int = 8) -> StyleBoxFlat:
 func _setup_wrapped_btn(b: Button, fsize: int) -> void:
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_size_override("font_size", fsize)
 
 func _build_ui() -> void:
-	# D-Pad Fisik di Sisi Kiri Casing Konsol
+	# D-Pad Fisik di Sisi Kiri Casing Konsol (merespons baik saat tekan/tahan)
 	btn_dpad_up = _make_pad_btn(Rect2(226.0, 232.0, 56.0, 50.0), "▲")
-	btn_dpad_up.pressed.connect(func(): _on_pad_dir(Vector2(0, -1)))
+	btn_dpad_up.button_down.connect(func(): _on_pad_dir(Vector2(0, -1)))
 	btn_dpad_down = _make_pad_btn(Rect2(226.0, 334.0, 56.0, 50.0), "▼")
-	btn_dpad_down.pressed.connect(func(): _on_pad_dir(Vector2(0, 1)))
+	btn_dpad_down.button_down.connect(func(): _on_pad_dir(Vector2(0, 1)))
 	btn_dpad_left = _make_pad_btn(Rect2(178.0, 283.0, 52.0, 50.0), "◀")
-	btn_dpad_left.pressed.connect(func(): _on_pad_dir(Vector2(-1, 0)))
+	btn_dpad_left.button_down.connect(func(): _on_pad_dir(Vector2(-1, 0)))
 	btn_dpad_right = _make_pad_btn(Rect2(278.0, 283.0, 52.0, 50.0), "▶")
-	btn_dpad_right.pressed.connect(func(): _on_pad_dir(Vector2(1, 0)))
+	btn_dpad_right.button_down.connect(func(): _on_pad_dir(Vector2(1, 0)))
 
 	# Tombol Aksi A / B di Sisi Kanan Casing Konsol (dalam batas casing x<=1105)
 	btn_act_fire = Button.new()
@@ -307,6 +310,7 @@ func _make_pad_btn(r: Rect2, txt: String) -> Button:
 	b.position = r.position
 	b.size = r.size
 	b.text = txt
+	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_size_override("font_size", 20)
 	b.add_theme_stylebox_override("normal", _make_style(Color(0.14, 0.15, 0.18, 0.98), Color(0.42, 0.46, 0.54, 0.95), 6))
@@ -320,6 +324,7 @@ func _make_cart_btn(r: Rect2, bg: Color, border: Color) -> Button:
 	b.size = r.size
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_size_override("font_size", 12)
 	b.add_theme_stylebox_override("normal", _make_style(bg, border, 8))
@@ -706,6 +711,18 @@ func _gui_input(event: InputEvent) -> void:
 						break
 			elif active_game == "flappy_404" and mb.button_index == MOUSE_BUTTON_LEFT:
 				_flap_bat()
+			elif active_game == "dodge_404" and mb.button_index == MOUSE_BUTTON_LEFT:
+				var target_lane: int = clampi(int((lp.y - 46.0) / 92.0), 0, 2)
+				if target_lane != dodge_lane:
+					dodge_lane = target_lane
+					SynthAudio.play(sfx_player, "light_click", GameState.sfx_volume * 0.6)
+			elif active_game == "snake_404" and mb.button_index == MOUSE_BUTTON_LEFT and not snake_body.is_empty():
+				var head_px: Vector2 = Vector2(18.0, 42.0) + (Vector2(snake_body[0]) + Vector2(0.5, 0.5)) * 24.0
+				var dv: Vector2 = lp - head_px
+				var want_dir := Vector2i(int(signf(dv.x)), 0) if absf(dv.x) >= absf(dv.y) else Vector2i(0, int(signf(dv.y)))
+				if want_dir != Vector2i.ZERO and want_dir != -snake_dir:
+					snake_dir = want_dir
+		accept_event()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
@@ -780,6 +797,8 @@ func _process(delta: float) -> void:
 	if hit_flash_t > 0.0:
 		hit_flash_t = maxf(0.0, hit_flash_t - delta)
 
+	_apply_held_pad_motion(delta)
+
 	for i in range(particles.size() - 1, -1, -1):
 		var pt: Dictionary = particles[i]
 		pt["t"] = float(pt["t"]) - delta
@@ -813,6 +832,31 @@ func _process(delta: float) -> void:
 		_finish_cartridge_run()
 		return
 	queue_redraw()
+
+func _apply_held_pad_motion(delta: float) -> void:
+	if btn_dpad_left == null:
+		return
+	var px: float = (1.0 if btn_dpad_right.button_pressed else 0.0) - (1.0 if btn_dpad_left.button_pressed else 0.0)
+	var py: float = (1.0 if btn_dpad_down.button_pressed else 0.0) - (1.0 if btn_dpad_up.button_pressed else 0.0)
+	if absf(px) < 0.01 and absf(py) < 0.01:
+		return
+	match active_game:
+		"sky_raid":
+			var mv := Vector2(px, py).normalized()
+			jet_pos += mv * 240.0 * delta
+			jet_pos.x = clampf(jet_pos.x, 26.0, LCD_RECT.size.x - 26.0)
+			jet_pos.y = clampf(jet_pos.y, 56.0, LCD_RECT.size.y - 26.0)
+		"zombie_hunt":
+			aim_pos.x = clampf(aim_pos.x + px * 260.0 * delta, 24.0, LCD_RECT.size.x - 24.0)
+			aim_pos.y = clampf(aim_pos.y + py * 230.0 * delta, 44.0, LCD_RECT.size.y - 24.0)
+		"brick_break":
+			paddle_x = clampf(paddle_x + px * 320.0 * delta, 52.0, LCD_RECT.size.x - 52.0)
+		"meteor_dash":
+			turret_x = clampf(turret_x + px * 300.0 * delta, 26.0, LCD_RECT.size.x - 26.0)
+		"catch_drop":
+			catch_x = clampf(catch_x + px * 320.0 * delta, 36.0, LCD_RECT.size.x - 36.0)
+		"pong_404":
+			pong_py = clampf(pong_py + py * 270.0 * delta, 62.0, LCD_RECT.size.y - 36.0)
 
 func _update_sky_raid(delta: float) -> void:
 	sky_scroll += delta * 140.0

@@ -82,7 +82,7 @@ const CHAPTER_CATALOG: Dictionary = {
 		"desc": "Puncak wabah! Gabungkan semua keahlian bertahan hidup hingga fajar ke-10 untuk True Ending.",
 		"desc_en": "Outbreak climax! Master every survival tool through Day 10's siege for the True Ending.",
 		"tint": Color(0.96, 0.82, 0.82, 1.0),
-		"diff_mult": 1.48
+		"diff_mult": 1.42
 	}
 }
 
@@ -161,10 +161,13 @@ func get_slot_code(slot_id: String) -> String:
 	var lm := get_location_map()
 	return str(lm.get("%s_code" % slot_id, slot_id))
 
-func get_slot_name(slot_id: String) -> String:
+func get_slot_name_lang(slot_id: String, lang_code: String) -> String:
 	var lm := get_location_map()
-	var key := "%s_en" % slot_id if language == "en" else slot_id
+	var key := "%s_en" % slot_id if lang_code == "en" else slot_id
 	return str(lm.get(key, slot_id))
+
+func get_slot_name(slot_id: String) -> String:
+	return get_slot_name_lang(slot_id, language)
 
 func get_home_name() -> String:
 	return get_slot_name("home")
@@ -175,24 +178,32 @@ func get_home_code() -> String:
 func is_chapter_completed(ch_num: int) -> bool:
 	return bool(completed_chapters.get(str(clampi(ch_num, 1, 5)), false))
 
-func adapt_text_for_chapter(txt: String) -> String:
-	if current_chapter <= 1 or txt.is_empty():
+func _l2(lang_code: String, id_text: String, en_text: String) -> String:
+	return en_text if lang_code == "en" else id_text
+
+func adapt_text_for_chapter_lang(txt: String, lang_code: String) -> String:
+	if txt.is_empty():
 		return txt
-	var home_n := get_home_name()
-	var home_c := get_home_code()
-	var c401_n := get_slot_name("401")
-	var c402_n := get_slot_name("402")
-	var c403_n := get_slot_name("403")
-	var c405_n := get_slot_name("405")
+	var home_n := get_slot_name_lang("home", lang_code)
+	var home_c := get_slot_code("home")
+	var cfg := get_chapter_config()
+	var loc_n := str(cfg.get("location_en" if lang_code == "en" else "location", home_n))
+	var out := txt
+	if out.contains("{"):
+		var door_lbl := _l2(lang_code, "Pintu 404", "Door 404") if current_chapter <= 1 else (_l2(lang_code, "Gerbang %s", "%s Gate") % home_c)
+		out = out.replace("{home_up}", home_n.to_upper()).replace("{home}", home_n).replace("{door}", door_lbl).replace("{loc_up}", loc_n.to_upper())
+	if current_chapter <= 1:
+		return out
+	var c401_n := get_slot_name_lang("401", lang_code)
+	var c402_n := get_slot_name_lang("402", lang_code)
+	var c403_n := get_slot_name_lang("403", lang_code)
+	var c405_n := get_slot_name_lang("405", lang_code)
 	var c401_c := get_slot_code("401")
 	var c402_c := get_slot_code("402")
 	var c403_c := get_slot_code("403")
 	var c405_c := get_slot_code("405")
-	var cfg := get_chapter_config()
-	var loc_n := str(cfg.get("location_en" if language == "en" else "location", home_n))
-	var out := txt
-	out = out.replace("Pintu Kamar 404", L("Gerbang %s", "%s Gate") % home_n)
-	out = out.replace("Pintu 404", L("Gerbang %s", "%s Gate") % home_c)
+	out = out.replace("Pintu Kamar 404", _l2(lang_code, "Gerbang %s", "%s Gate") % home_n)
+	out = out.replace("Pintu 404", _l2(lang_code, "Gerbang %s", "%s Gate") % home_c)
 	out = out.replace("Door 404", "%s Gate" % home_c)
 	out = out.replace("Kamar 404", home_n)
 	out = out.replace("Room 404", home_n)
@@ -209,29 +220,32 @@ func adapt_text_for_chapter(txt: String) -> String:
 	out = out.replace("Loker 403", c403_c).replace("Locker 403", c403_c)
 	out = out.replace("Kartu Akses 405", "Kartu Akses %s" % c405_c).replace("Keycard 405", "Keycard %s" % c405_c)
 	out = out.replace("405 Desk", "%s Desk" % c405_c)
-	out = out.replace("atap Lantai 4", L("titik evakuasi atap", "rooftop extraction zone"))
-	out = out.replace("4th-floor roof", L("titik evakuasi atap", "rooftop extraction zone"))
+	out = out.replace("atap Lantai 4", _l2(lang_code, "titik evakuasi atap", "rooftop extraction zone"))
+	out = out.replace("4th-floor roof", _l2(lang_code, "titik evakuasi atap", "rooftop extraction zone"))
 	out = out.replace("Lantai 4", loc_n).replace("4th-floor", loc_n).replace("4th floor", loc_n).replace("Floor 4", loc_n).replace("4th Floor", loc_n)
 	out = out.replace("(401)", "(%s)" % c401_c).replace("(402)", "(%s)" % c402_c).replace("(403)", "(%s)" % c403_c).replace("(405)", "(%s)" % c405_c)
 	out = out.replace("di 402", "di %s" % c402_c).replace("at 402", "at %s" % c402_c)
 	out = out.replace("ke 405", "ke %s" % c405_c).replace("at 405", "at %s" % c405_c)
 	if current_chapter == 4:
-		out = out.replace("di balik pintu", L("di luar terpal tenda", "outside the tent flap"))
-		out = out.replace("di depan pintu", L("di depan tenda atap", "outside the rooftop tent"))
-		out = out.replace("celah bawah pintu", L("celah ritsleting tenda", "tent zipper gap"))
-		out = out.replace("di celah pintu itu", L("di depan tenda itu", "outside the tent flap"))
-		out = out.replace("Tempat Tidur", L("Tenda Atap", "Rooftop Tent")).replace("Use Bed", "Use Tent").replace("Click the Bed", "Click the Tent")
+		out = out.replace("di balik pintu", _l2(lang_code, "di luar terpal tenda", "outside the tent flap"))
+		out = out.replace("di depan pintu", _l2(lang_code, "di depan tenda atap", "outside the rooftop tent"))
+		out = out.replace("celah bawah pintu", _l2(lang_code, "celah ritsleting tenda", "tent zipper gap"))
+		out = out.replace("di celah pintu itu", _l2(lang_code, "di depan tenda itu", "outside the tent flap"))
+		out = out.replace("Tempat Tidur", _l2(lang_code, "Tenda Atap", "Rooftop Tent")).replace("Use Bed", "Use Tent").replace("Click the Bed", "Click the Tent")
 	elif current_chapter == 3:
-		out = out.replace("di balik pintu", L("di balik palka besi", "behind the iron hatch"))
-		out = out.replace("di depan pintu", L("di balik palka terowongan", "outside the tunnel hatch"))
-		out = out.replace("celah bawah pintu", L("celah ventilasi palka", "hatch vent gap"))
-		out = out.replace("di celah pintu itu", L("di celah palka itu", "at that hatch gap"))
+		out = out.replace("di balik pintu", _l2(lang_code, "di balik palka besi", "behind the iron hatch"))
+		out = out.replace("di depan pintu", _l2(lang_code, "di balik palka terowongan", "outside the tunnel hatch"))
+		out = out.replace("celah bawah pintu", _l2(lang_code, "celah ventilasi palka", "hatch vent gap"))
+		out = out.replace("di celah pintu itu", _l2(lang_code, "di celah palka itu", "at that hatch gap"))
 	else:
-		out = out.replace("di balik pintu", L("di balik gerbang", "behind the gate"))
-		out = out.replace("di depan pintu", L("di depan gerbang", "outside the gate"))
-		out = out.replace("celah bawah pintu", L("celah bawah gerbang", "under-gate gap"))
-		out = out.replace("di celah pintu itu", L("di celah gerbang itu", "at that gate gap"))
+		out = out.replace("di balik pintu", _l2(lang_code, "di balik gerbang", "behind the gate"))
+		out = out.replace("di depan pintu", _l2(lang_code, "di depan gerbang", "outside the gate"))
+		out = out.replace("celah bawah pintu", _l2(lang_code, "celah bawah gerbang", "under-gate gap"))
+		out = out.replace("di celah pintu itu", _l2(lang_code, "di celah gerbang itu", "at that gate gap"))
 	return out
+
+func adapt_text_for_chapter(txt: String) -> String:
+	return adapt_text_for_chapter_lang(txt, language)
 
 func _adapt_vn_tree_for_chapter(tree: Dictionary) -> Dictionary:
 	if current_chapter <= 1 or tree.is_empty():
@@ -291,14 +305,14 @@ const CHARACTER_PROFILES: Dictionary = {
 		"name": "SISKA",
 		"role": "Perawat Darurat",
 		"role_en": "Emergency Nurse",
-		"bonus": "Mulai +1 P3K ekstra, P3K +80 HP & Minum Air +18 Waras",
-		"bonus_en": "Starts with +1 extra Medkit, Medkit +80 HP & Water +18 Sanity"
+		"bonus": "Mulai +1 P3K ekstra, P3K s.d. +85 HP & Air +22 Waras",
+		"bonus_en": "Starts with +1 extra Medkit, Medkit up to +85 HP & Water +22 Sanity"
 	},
 	"bima": {
 		"name": "BIMA",
 		"role": "Mantan Sekuriti",
 		"role_en": "Ex-Security Guard",
-		"bonus": "Barikade awal 100%, Pipa Besi 4/4, & damage bahaya -25%",
+		"bonus": "Barikade awal 100%, Pipa Besi 4/4, & risiko luka bahaya -25%",
 		"bonus_en": "Starts 100% Barricade, 4/4 Iron Pipe, & -25% hazard damage"
 	}
 }
@@ -308,7 +322,10 @@ func L(id_text: String, en_text: String) -> String:
 
 func T(key: String) -> String:
 	var table: Dictionary = LocaleData.UI.get(language, LocaleData.UI["id"])
-	return str(table.get(key, LocaleData.UI["id"].get(key, key)))
+	var res := str(table.get(key, LocaleData.UI["id"].get(key, key)))
+	if res.contains("{"):
+		return adapt_text_for_chapter_lang(res, language)
+	return res
 
 func set_language(lang_code: String) -> void:
 	var norm := "en" if lang_code == "en" else "id"
@@ -320,6 +337,13 @@ func set_language(lang_code: String) -> void:
 		morning_diary_text = _build_stage_morning_diary(stage)
 	elif diary_mode == "scavenge":
 		morning_diary_text = _build_scavenge_morning_diary()
+	elif diary_mode == "custom" and not str(morning_diary_bilingual.get("id", "")).is_empty():
+		morning_diary_text = str(morning_diary_bilingual.get(language, morning_diary_text))
+	if not str(last_action_bilingual.get("id", "")).is_empty():
+		last_action_note = str(last_action_bilingual.get(language, last_action_note))
+	if daily_item_changes_bi.size() == daily_item_changes.size() and not daily_item_changes_bi.is_empty():
+		for i in range(daily_item_changes_bi.size()):
+			daily_item_changes[i] = str(daily_item_changes_bi[i].get(language, daily_item_changes[i]))
 	save_meta_data()
 	language_changed.emit(language)
 	state_updated.emit()
@@ -386,6 +410,7 @@ var crafted_upgrades: Dictionary = {
 # Meta-Data Permanen: Galeri Ending, Progress Chapter, & Pengaturan Audio
 var unlocked_endings: Dictionary = {}
 var completed_chapters: Dictionary = {}
+var chapter_best_endings: Dictionary = {}
 var bgm_volume: float = 0.75
 var sfx_volume: float = 0.85
 var fullscreen_pref: bool = false
@@ -482,6 +507,12 @@ var door_used_today: bool = false
 var radio_used_today: bool = false
 var game_played_today: bool = false
 var use_weapon_on_loot: bool = true
+var cctv_scouted_today: bool = false
+var radar_calibrated_today: bool = false
+var chapter_prop_used_today: bool = false
+var window_recon_rewarded_today: bool = false
+var char_chat_used_today: bool = false
+var used_morning_event_ids: Array[String] = []
 
 var inventory: Dictionary = {
 	"food": 3,
@@ -497,10 +528,14 @@ var inventory: Dictionary = {
 # Catatan Buku Log (3 Tab: 0 = Log, 1 = Logistik, 2 = Event Kamar)
 var notebook_page: int = 0
 var morning_diary_text: String = ""
+var morning_diary_bilingual: Dictionary = {"id": "", "en": ""}
+var active_carryover_bi: Dictionary = {"id": "", "en": ""}
 var last_action_note: String = ""
+var last_action_bilingual: Dictionary = {"id": "", "en": ""}
 var daily_item_changes: Array[String] = []
+var daily_item_changes_bi: Array[Dictionary] = []
+var last_night_summary_bi: Dictionary = {"id": "", "en": ""}
 var visited_rooms: Dictionary = {}
-var story_data: Dictionary = {}
 
 # Event Dalam Kamar (Tab 3 Buku Catatan) — Muncul Random Setelah Hari ke-2
 var current_room_event: Dictionary = {}
@@ -700,7 +735,6 @@ const STAGE_PROGRESSION: Dictionary = {
 
 func _ready() -> void:
 	load_meta_data()
-	load_story_json()
 	start_new_game("Raka", false)
 
 # =========================================================================
@@ -719,6 +753,8 @@ func load_meta_data() -> void:
 		unlocked_endings = parsed["unlocked_endings"]
 	if typeof(parsed.get("completed_chapters")) == TYPE_DICTIONARY:
 		completed_chapters = parsed["completed_chapters"]
+	if typeof(parsed.get("chapter_best_endings")) == TYPE_DICTIONARY:
+		chapter_best_endings = parsed["chapter_best_endings"]
 	bgm_volume = clampf(float(parsed.get("bgm_volume", 0.75)), 0.0, 1.0)
 	sfx_volume = clampf(float(parsed.get("sfx_volume", 0.85)), 0.0, 1.0)
 	fullscreen_pref = bool(parsed.get("fullscreen_pref", false))
@@ -730,6 +766,7 @@ func save_meta_data() -> void:
 	var payload := {
 		"unlocked_endings": unlocked_endings,
 		"completed_chapters": completed_chapters,
+		"chapter_best_endings": chapter_best_endings,
 		"bgm_volume": bgm_volume,
 		"sfx_volume": sfx_volume,
 		"fullscreen_pref": fullscreen_pref,
@@ -807,33 +844,41 @@ func get_qualitative_status_bb() -> String:
 	return L("❤️ Tubuh: %s  |  🍲 Perut: %s  |  💧 Air: %s  |  🧠 Mental: %s", "❤️ Body: %s  |  🍲 Hunger: %s  |  💧 Thirst: %s  |  🧠 Sanity: %s") % [hp_lbl, hun_lbl, thi_lbl, san_lbl]
 
 func get_survivor_speech_line() -> String:
+	var ch: int = current_chapter
 	if has_unresolved_room_event():
-		return L("⚠️ Ada gangguan (%s) di kamar! Sebaiknya bereskan sebelum tidur.", "⚠️ There's an issue (%s) inside! Better handle it before sleeping.") % str(current_room_event.get("title", L("hama", "hazard"))).capitalize()
+		return L("⚠️ Ada gangguan (%s) di %s! Sebaiknya bereskan sebelum tidur.", "⚠️ There's an issue (%s) at %s! Better handle it before sleeping.") % [str(current_room_event.get("title", L("hama", "hazard"))).capitalize(), get_home_name()]
 	if is_injured or health <= 55:
 		return L("Aduh... luka ini perih sekali. Butuh P3K secepatnya.", "Ow... these wounds hurt badly. I need a Medkit soon.")
 	if is_thirsty or thirst <= 50:
-		return L("Tenggorokanku kering... Air bersih di rak masih ada?", "My throat is dry... Is there any clean water left on the shelf?")
+		var water_spot: String = L("tas ekspedisi", "expedition pack") if ch == 4 else L("rak penyimpanan", "supply rack")
+		return L("Tenggorokanku kering... Air bersih di %s masih ada?", "My throat is dry... Is there any clean water left in the %s?") % water_spot
 	if is_hungry or hunger <= 50:
 		return L("Perutku berbunyi keras. Sepertinya aku harus makan 1 kaleng sup.", "My stomach is growling. Maybe I should eat a can of soup.")
 	if is_stressed or sanity <= 45:
-		return L("Keheningan lorong ini bikin merinding... Main game atau nyalakan radio bisa membantu.", "The silence in the hallway gives me chills... Playing the console or tuning the radio might help.")
+		var vibe_s: String = L("Hujan badai di atap ini bikin tegang...", "This storm rattling the rooftop gives me chills...") if ch == 4 else (L("Dengung pipa gelap basement ini bikin merinding...", "These echoing basement pipes give me chills...") if ch == 3 else (L("Sirene zona karantina ini bikin stres...", "These nonstop quarantine sirens wear on my nerves...") if ch >= 5 else (L("Aula lobi gelap ini bikin merinding...", "This darkened lobby gives me chills...") if ch == 2 else L("Keheningan lorong ini bikin merinding...", "The silence in the hallway gives me chills..."))))
+		return L("%s Main game atau nyalakan radio bisa membantu.", "%s Playing the console or tuning the radio might help.") % vibe_s
 	if barricade <= 35:
-		return L("Papan pintu 404 mulai goyah! Kita harus memaku barikade hari ini.", "Door 404's planks are loosening! We need to reinforce the barricade today.")
+		if ch == 4:
+			return L("Pasak tenda & palka atap mulai goyah! Kita harus memperkuat pengaman hari ini.", "Tent anchors & roof hatch are loosening! We need to reinforce our defenses today.")
+		return adapt_text_for_chapter(L("Pengaman Pintu 404 mulai goyah! Kita harus memperkuat barikade hari ini.", "Door 404's barricade is loosening! We need to reinforce it today."))
 	if is_night_time:
-		return L("Sudah malam di luar sana... Sebaiknya istirahat di kasur.", "It's dark outside now... Better get some rest on the bed.")
+		var rest_s: String = L("dalam tenda shelter", "inside the shelter tent") if ch == 4 else (L("velbed", "folding cot") if ch in [2, 5] else (L("matras basement", "utility bunk") if ch == 3 else L("kasur", "bed")))
+		return L("Sudah malam di luar sana... Sebaiknya istirahat di %s.", "It's dark outside now... Better get some rest on the %s.") % rest_s
 	if bool(quest_flags.get("has_vaccine_case", false)):
-		return L("Koper Sampel Vaksin sudah aman! Serahkan ke Pos 405 atau panggil Hazmat lewat Radio!", "The Vaccine Case is secure! Deliver it to Post 405 or hail Hazmat on the Radio!")
+		return L("Koper Sampel Vaksin sudah aman! Serahkan ke %s atau panggil Hazmat lewat Radio!", "The Vaccine Case is secure! Deliver it to %s or hail Hazmat on the Radio!") % get_slot_code("405")
 	if bool(quest_flags.get("has_sewer_map", false)) and bool(quest_flags.get("has_bolt_cutter", false)):
-		return L("Peta & Pemotong Rantai sudah siap! Ayo jemput %s di Kamar 402!", "Map & Bolt Cutter ready! Let's get %s in Room 402!") % get_neighbor_402_name()
+		return L("Peta & Pemotong Rantai sudah siap! Ayo jemput %s di %s!", "Map & Bolt Cutter ready! Let's meet %s at %s!") % [get_neighbor_402_name(), get_slot_code("402")]
 	if bool(quest_flags.get("has_roof_flare", false)) and bool(inventory.get("has_radio", false)):
 		return L("Radio & Suar Atap lengkap! Nyalakan Radio mulai Day 5 untuk evakuasi helikopter!", "Radio & Roof Flare complete! Tune the Radio from Day 5 onward for chopper rescue!")
 	match selected_character:
 		"siska":
-			return L("Tetap tenang dan jaga kebersihan luka. Kita pasti selamat keluar dari gedung ini!", "Stay calm and keep wounds clean. We will make it out of this building alive!")
+			if ch >= 5:
+				return L("Tetap tenang dan jaga kebersihan luka. Kita pasti lolos keluar zona karantina!", "Stay calm and keep wounds clean. We will escape this quarantine zone alive!")
+			return L("Tetap tenang dan jaga kebersihan luka. Kita pasti selamat keluar dari tempat ini!", "Stay calm and keep wounds clean. We will make it out of here alive!")
 		"bima":
 			return adapt_text_for_chapter(L("Selama Pipa Besi ini di tanganku, tak ada yang bakal menembus Pintu 404 dengan mudah.", "As long as this Iron Pipe is in my hand, nobody is breaking through Door 404 easily."))
 		_:
-			return adapt_text_for_chapter(L("Kamar 404 masih aman untuk hari ini. Ayo cek Pintu atau Buku Catatan!", "Room 404 is holding steady today. Let's check the Door or our Notebook!"))
+			return adapt_text_for_chapter(L("Kamar 404 masih aman untuk hari ini. Ayo cek akses keluar atau Buku Catatan!", "Room 404 is holding steady today. Let's check the exit or our Notebook!"))
 
 func get_run_stats_summary() -> String:
 	return L("Ruangan Dijelajahi: %d  •  Ancaman Dilumpuhkan: %d  •  Instalasi Dirakit: %d  •  Intip Pintu: %d", "Rooms Explored: %d  •  Threats Defeated: %d  •  Upgrades Crafted: %d  •  Door Peeks: %d") % [
@@ -864,14 +909,6 @@ func ico(item_key: String, sz: int = 20) -> String:
 	if path_map.has(item_key):
 		return "[img=%dx%d]%s[/img]" % [sz, sz, path_map[item_key]]
 	return ""
-
-func load_story_json() -> void:
-	var path := "res://data/story_data.json"
-	if FileAccess.file_exists(path):
-		var file := FileAccess.open(path, FileAccess.READ)
-		var parsed = JSON.parse_string(file.get_as_text())
-		if typeof(parsed) == TYPE_DICTIONARY:
-			story_data = parsed
 
 func get_stage_config(target_stage: int = -1) -> Dictionary:
 	var st := stage if target_stage < 0 else target_stage
@@ -960,6 +997,10 @@ func trigger_victory_state(title_str: String, summary_str: String, ending_key: S
 	if current_chapter < 5:
 		highest_unlocked_chapter = maxi(highest_unlocked_chapter, current_chapter + 1)
 	completed_chapters[str(current_chapter)] = true
+	var ch_key := str(current_chapter)
+	var prev_best := str(chapter_best_endings.get(ch_key, ""))
+	if prev_best.is_empty() or prev_best == "day30":
+		chapter_best_endings[ch_key] = ending_key
 	unlock_ending_in_gallery(ending_key)
 	clear_save_game()
 	state_updated.emit()
@@ -981,8 +1022,66 @@ func trigger_game_over_state(summary_str: String) -> void:
 	state_updated.emit()
 	game_ended.emit(false, end_title, end_summary)
 
-func record_item_change(bb_entry: String) -> void:
-	daily_item_changes.append(bb_entry)
+func _translate_item_change_tag(bb_entry: String, target_lang: String) -> String:
+	var pairs := [
+		["(Dibagi 2)", "(Split 1/2)"],
+		["Penampung Air Hujan", "Rain Catcher"],
+		["Alarm Kaleng", "Tin Alarm"],
+		["Filter Uap", "Vent Filter"],
+		["Perangkap Tikus", "Rat Trap"],
+		["Tahan Ledakan", "Blast Armor"],
+		["Panel Surya", "Solar Panel"],
+		["Peta Jalur Atap", "Rooftop Escape Map"],
+		["Peta Perimeter", "Perimeter Map"],
+		["Peta Terowongan", "Tunnel Map"],
+		["Komponen Radio", "Radio Parts"],
+		["Sinyal Radio", "Radio Signal"],
+		["Kartu Akses", "Keycard"],
+		["Suar Atap", "Rooftop Flare"],
+		["Sampel Vaksin", "Vaccine Case"],
+		["Pemotong Rantai", "Bolt Cutter"],
+		["Luka Sembuh", "Wounds Healed"],
+		["Air Filter", "Filtered Water"],
+		["Air Hujan", "Rainwater"],
+		["Perkakas", "Toolkit"],
+		["Terluka", "Injured"],
+		["Pipa Baja", "Steel Pipe"],
+		["Waras", "Sanity"],
+		["Racun", "Poison"],
+		["Baterai", "Cell"],
+		["Sup", "Soup"],
+		["Air", "Water"],
+		["P3K", "Medkit"],
+		["Pipa", "Pipe"]
+	]
+	var out := bb_entry
+	for p in pairs:
+		var a := str(p[0])
+		var b := str(p[1])
+		if target_lang == "en":
+			out = out.replace(a, b)
+		else:
+			out = out.replace(b, a)
+	return out
+
+func record_item_change(bb_entry: String, en_entry: String = "") -> void:
+	var id_e := _translate_item_change_tag(bb_entry, "id") if en_entry.is_empty() else bb_entry
+	var en_e := _translate_item_change_tag(bb_entry, "en") if en_entry.is_empty() else en_entry
+	daily_item_changes.append(en_e if language == "en" else id_e)
+	daily_item_changes_bi.append({"id": id_e, "en": en_e})
+
+func _set_custom_diary_bi(id_txt: String, en_txt: String) -> void:
+	diary_mode = "custom"
+	var id_a := adapt_text_for_chapter_lang(id_txt, "id")
+	var en_a := adapt_text_for_chapter_lang(en_txt, "en")
+	morning_diary_bilingual = {"id": id_a, "en": en_a}
+	morning_diary_text = en_a if language == "en" else id_a
+
+func _set_action_note_bi(id_txt: String, en_txt: String) -> void:
+	var id_a := adapt_text_for_chapter_lang(id_txt, "id")
+	var en_a := adapt_text_for_chapter_lang(en_txt, "en")
+	last_action_bilingual = {"id": id_a, "en": en_a}
+	last_action_note = en_a if language == "en" else id_a
 
 func get_daily_changes_summary() -> String:
 	if daily_item_changes.is_empty():
@@ -1023,6 +1122,8 @@ func save_game() -> void:
 		"player_name": player_name,
 		"selected_character": selected_character,
 		"is_night_time": is_night_time,
+		"room_lamp_on": room_lamp_on,
+		"lamp_comfort_used_today": lamp_comfort_used_today,
 		"health": health,
 		"sanity": sanity,
 		"hunger": hunger,
@@ -1039,10 +1140,20 @@ func save_game() -> void:
 		"radio_used_today": radio_used_today,
 		"game_played_today": game_played_today,
 		"use_weapon_on_loot": use_weapon_on_loot,
+		"cctv_scouted_today": cctv_scouted_today,
+		"radar_calibrated_today": radar_calibrated_today,
+		"chapter_prop_used_today": chapter_prop_used_today,
+		"window_recon_rewarded_today": window_recon_rewarded_today,
+		"char_chat_used_today": char_chat_used_today,
+		"used_morning_event_ids": used_morning_event_ids,
 		"inventory": inventory,
 		"morning_diary_text": morning_diary_text,
+		"morning_diary_bilingual": morning_diary_bilingual,
+		"active_carryover_bi": active_carryover_bi,
 		"last_action_note": last_action_note,
+		"last_action_bilingual": last_action_bilingual,
 		"daily_item_changes": daily_item_changes,
+		"daily_item_changes_bi": daily_item_changes_bi,
 		"visited_rooms": visited_rooms,
 		"current_room_event": current_room_event,
 		"room_event_resolved": room_event_resolved,
@@ -1085,6 +1196,8 @@ func load_game() -> bool:
 	player_name = str(d.get("player_name", "Raka"))
 	selected_character = str(d.get("selected_character", "raka"))
 	is_night_time = bool(d.get("is_night_time", false))
+	room_lamp_on = bool(d.get("room_lamp_on", false))
+	lamp_comfort_used_today = bool(d.get("lamp_comfort_used_today", false))
 	health = int(d.get("health", 100))
 	sanity = int(d.get("sanity", 100))
 	hunger = int(d.get("hunger", 75))
@@ -1114,6 +1227,15 @@ func load_game() -> bool:
 	radio_used_today = bool(d.get("radio_used_today", false))
 	game_played_today = bool(d.get("game_played_today", false))
 	use_weapon_on_loot = bool(d.get("use_weapon_on_loot", true))
+	cctv_scouted_today = bool(d.get("cctv_scouted_today", false))
+	radar_calibrated_today = bool(d.get("radar_calibrated_today", false))
+	chapter_prop_used_today = bool(d.get("chapter_prop_used_today", false))
+	window_recon_rewarded_today = bool(d.get("window_recon_rewarded_today", false))
+	char_chat_used_today = bool(d.get("char_chat_used_today", false))
+	used_morning_event_ids.clear()
+	if typeof(d.get("used_morning_event_ids")) == TYPE_ARRAY:
+		for mid in d["used_morning_event_ids"]:
+			used_morning_event_ids.append(str(mid))
 
 	if typeof(d.get("inventory")) == TYPE_DICTIONARY:
 		for k in d["inventory"].keys():
@@ -1124,12 +1246,38 @@ func load_game() -> bool:
 		inventory["power_cell"] = 0
 
 	morning_diary_text = str(d.get("morning_diary_text", ""))
+	if typeof(d.get("morning_diary_bilingual")) == TYPE_DICTIONARY:
+		var mdb: Dictionary = d["morning_diary_bilingual"]
+		morning_diary_bilingual = {"id": str(mdb.get("id", "")), "en": str(mdb.get("en", ""))}
+	else:
+		morning_diary_bilingual = {"id": "", "en": ""}
+	if typeof(d.get("active_carryover_bi")) == TYPE_DICTIONARY:
+		var acb: Dictionary = d["active_carryover_bi"]
+		active_carryover_bi = {"id": str(acb.get("id", "")), "en": str(acb.get("en", ""))}
+	else:
+		active_carryover_bi = {"id": "", "en": ""}
 	last_action_note = str(d.get("last_action_note", ""))
+	if typeof(d.get("last_action_bilingual")) == TYPE_DICTIONARY:
+		var lab: Dictionary = d["last_action_bilingual"]
+		last_action_bilingual = {"id": str(lab.get("id", "")), "en": str(lab.get("en", ""))}
+	else:
+		last_action_bilingual = {"id": "", "en": ""}
 
 	daily_item_changes.clear()
 	if typeof(d.get("daily_item_changes")) == TYPE_ARRAY:
 		for item in d["daily_item_changes"]:
 			daily_item_changes.append(str(item))
+	daily_item_changes_bi.clear()
+	if typeof(d.get("daily_item_changes_bi")) == TYPE_ARRAY:
+		for bi in d["daily_item_changes_bi"]:
+			if typeof(bi) == TYPE_DICTIONARY:
+				daily_item_changes_bi.append({"id": str(bi.get("id", "")), "en": str(bi.get("en", ""))})
+	elif not daily_item_changes.is_empty():
+		for item in daily_item_changes:
+			daily_item_changes_bi.append({
+				"id": _translate_item_change_tag(item, "id"),
+				"en": _translate_item_change_tag(item, "en")
+			})
 
 	visited_rooms = d.get("visited_rooms", {}) if typeof(d.get("visited_rooms")) == TYPE_DICTIONARY else {}
 	current_room_event = d.get("current_room_event", {}) if typeof(d.get("current_room_event")) == TYPE_DICTIONARY else {}
@@ -1197,6 +1345,13 @@ func load_game() -> bool:
 		morning_diary_text = _build_stage_morning_diary(stage)
 	elif diary_mode == "scavenge":
 		morning_diary_text = _build_scavenge_morning_diary()
+	elif diary_mode == "custom" and not str(morning_diary_bilingual.get("id", "")).is_empty():
+		morning_diary_text = str(morning_diary_bilingual.get(language, morning_diary_text))
+	if not str(last_action_bilingual.get("id", "")).is_empty():
+		last_action_note = str(last_action_bilingual.get(language, last_action_note))
+	if daily_item_changes_bi.size() == daily_item_changes.size() and not daily_item_changes_bi.is_empty():
+		for i in range(daily_item_changes_bi.size()):
+			daily_item_changes[i] = str(daily_item_changes_bi[i].get(language, daily_item_changes[i]))
 	state_updated.emit()
 	return true
 
@@ -1205,7 +1360,7 @@ func clear_save_game() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 
 # =========================================================================
-# START NEW GAME (STOK SEIMBANG: 3 SUP & 3 AIR, BALANCING LAPAR/HAUS WAJAR)
+# START NEW GAME (STOK AWAL TERUKUR: 2 SUP & 2 AIR AGAR KELAPARAN/HAUS KERASA SEJAK DAY 1-2)
 # =========================================================================
 func start_new_game(custom_name: String = "Raka", should_save: bool = true, char_id: String = "raka", scavenge_mode: bool = false, chapter_num: int = -1) -> void:
 	if chapter_num >= 1:
@@ -1239,6 +1394,10 @@ func start_new_game(custom_name: String = "Raka", should_save: bool = true, char
 	day = 1
 	last_time_skip_note = ""
 	diary_mode = "stage"
+	morning_diary_bilingual = {"id": "", "en": ""}
+	last_action_bilingual = {"id": "", "en": ""}
+	daily_item_changes_bi.clear()
+	last_night_summary_bi = {"id": "", "en": ""}
 	action_points = max_action_points
 	peeked_this_night = false
 	night_watch_active = false
@@ -1250,9 +1409,9 @@ func start_new_game(custom_name: String = "Raka", should_save: bool = true, char
 
 	health = 100
 	sanity = 100
-	# Mulai dalam keadaan cukup kenyang & terhidrasi (72%) sehingga tidak langsung boros di menit pertama!
-	hunger = 72
-	thirst = 72
+	# Mulai dalam keadaan cukup waspada (62%) agar perlu mencari makan/minum sebelum Day 3!
+	hunger = 62
+	thirst = 62
 	barricade = 100 if valid_char == "bima" else 80
 	max_weapon_durability = 4 if valid_char == "bima" else 3
 	weapon_durability = max_weapon_durability
@@ -1274,7 +1433,14 @@ func start_new_game(custom_name: String = "Raka", should_save: bool = true, char
 	door_used_today = false
 	radio_used_today = false
 	game_played_today = false
+	cctv_scouted_today = false
+	radar_calibrated_today = false
+	chapter_prop_used_today = false
+	window_recon_rewarded_today = false
+	char_chat_used_today = false
+	used_morning_event_ids.clear()
 	use_weapon_on_loot = true
+	active_carryover_bi = {"id": "", "en": ""}
 	visited_rooms.clear()
 	active_explore.clear()
 
@@ -1299,8 +1465,8 @@ func start_new_game(custom_name: String = "Raka", should_save: bool = true, char
 
 	# Mode Panik 15 Detik dimulai dari modal minimal (agar pemain menyambar barang sendiri),
 	# sedangkan Mode Standar memakai stok awal seimbang + bonus karakter!
-	var start_food := 1 if scavenge_mode else 3
-	var start_water := 1 if scavenge_mode else 3
+	var start_food := 1 if scavenge_mode else 2
+	var start_water := 1 if scavenge_mode else 2
 	var start_medkit := (1 if valid_char == "siska" else 0) if scavenge_mode else (2 if valid_char == "siska" else 1)
 	var start_poison := 0 if scavenge_mode else 1
 	var start_toolkit := (1 if valid_char == "raka" else 0) if scavenge_mode else (2 if valid_char == "raka" else 1)
@@ -1315,22 +1481,39 @@ func start_new_game(custom_name: String = "Raka", should_save: bool = true, char
 	elif current_chapter == 5:
 		start_medkit += 1
 
-	# Chapter Mastery Perks (Bonus Permanen dari Chapter Sebelumnya yang Sudah Ditamatkan)
-	var perk_tags: Array[String] = []
+	# Chapter Mastery & Campaign Carry-Over (Hanya dari Chapter yang benar-benar ditamatkan)
+	var perk_tags_id: Array[String] = []
+	var perk_tags_en: Array[String] = []
 	if current_chapter >= 2 and is_chapter_completed(1):
 		start_food += 1
-		perk_tags.append(L("Ch.1 Master: +1 Sup", "Ch.1 Master: +1 Soup"))
+		start_radio_parts = mini(3, start_radio_parts + 1)
+		perk_tags_id.append("Lintas Ch.1: +1 Sup & +1 Part Radio")
+		perk_tags_en.append("Ch.1 Carry-Over: +1 Soup & +1 Radio Part")
 	if current_chapter >= 3 and is_chapter_completed(2):
 		barricade = clampi(barricade + 10, 0, 100)
 		console_battery = clampi(console_battery + 10, 0, 100)
-		perk_tags.append(L("Ch.2 Master: +10% Barikade & Baterai", "Ch.2 Master: +10% Barricade & Battery"))
+		perk_tags_id.append("Lintas Ch.2: +10% Barikade & Baterai")
+		perk_tags_en.append("Ch.2 Carry-Over: +10% Barricade & Battery")
 	if current_chapter >= 4 and is_chapter_completed(3):
 		start_medkit += 1
-		perk_tags.append(L("Ch.3 Master: +1 P3K", "Ch.3 Master: +1 Medkit"))
+		perk_tags_id.append("Lintas Ch.3: +1 P3K")
+		perk_tags_en.append("Ch.3 Carry-Over: +1 Medkit")
 	if current_chapter >= 5 and is_chapter_completed(4):
 		start_water += 1
 		start_toolkit += 1
-		perk_tags.append(L("Ch.4 Master: +1 Air & +1 Perkakas", "Ch.4 Master: +1 Water & +1 Toolkit"))
+		perk_tags_id.append("Lintas Ch.4: +1 Air & +1 Perkakas")
+		perk_tags_en.append("Ch.4 Carry-Over: +1 Water & +1 Toolkit")
+	if not perk_tags_id.is_empty():
+		var prev_end: String = str(chapter_best_endings.get(str(current_chapter - 1), ""))
+		var route_id: String = ""
+		var route_en: String = ""
+		if current_chapter >= 2 and is_chapter_completed(current_chapter - 1) and not prev_end.is_empty():
+			route_id = " [Rute Ch.%d: %s]" % [current_chapter - 1, prev_end.to_upper()]
+			route_en = " [Ch.%d Route: %s]" % [current_chapter - 1, prev_end.to_upper()]
+		active_carryover_bi = {
+			"id": "\n\n[color=#15803d][b]🎖️ Bonus Lintas Chapter%s:[/b] %s[/color]" % [route_id, " • ".join(perk_tags_id)],
+			"en": "\n\n[color=#15803d][b]🎖️ Campaign Carry-Over%s:[/b] %s[/color]" % [route_en, " • ".join(perk_tags_en)]
+		}
 
 	inventory = {
 		"food": start_food,
@@ -1345,7 +1528,7 @@ func start_new_game(custom_name: String = "Raka", should_save: bool = true, char
 		"toolkit": start_toolkit
 	}
 
-	daily_item_changes.clear()
+	_clear_daily_changes()
 	record_item_change(L("%s Sup +%d", "%s Soup +%d") % [ico("food"), start_food])
 	record_item_change(L("%s Air +%d", "%s Water +%d") % [ico("water"), start_water])
 	if start_medkit > 0:
@@ -1357,8 +1540,6 @@ func start_new_game(custom_name: String = "Raka", should_save: bool = true, char
 		record_item_change(L("%s Perkakas +%d", "%s Toolkit +%d") % [ico("toolkit"), start_toolkit])
 
 	morning_diary_text = _build_stage_morning_diary(1)
-	if not perk_tags.is_empty():
-		morning_diary_text += "\n\n[color=#15803d][b]🎖️ %s:[/b] %s[/color]" % [L("Bonus Tamat Chapter Sebelumnya", "Cleared Chapter Mastery Perks"), " • ".join(perk_tags)]
 	last_action_note = L("☀️ Pagi Hari ke-1.", "☀️ Morning of Day 1.")
 	last_room_event_id = ""
 	last_room_event_stage = 0
@@ -1369,7 +1550,11 @@ func start_new_game(custom_name: String = "Raka", should_save: bool = true, char
 		save_game()
 	state_updated.emit()
 
-func _get_stage_diary_body(target_st: int) -> String:
+func _clear_daily_changes() -> void:
+	daily_item_changes.clear()
+	daily_item_changes_bi.clear()
+
+func _get_stage_diary_body_lang(target_st: int, lang_code: String) -> String:
 	var st_i: int = clampi(target_st, 1, max_stages)
 	if current_chapter == 2:
 		var c2_id := [
@@ -1396,7 +1581,7 @@ func _get_stage_diary_body(target_st: int) -> String:
 			"Day 9! Siege pressure at the main lobby gate is peaking. Fortify the barricade and prepare an extraction route tonight!",
 			"Day 10 — GROUND LOBBY FINALE! Survive to the 10th dawn or clear an escape path to descend toward the basement!"
 		]
-		return c2_en[st_i - 1] if language == "en" else c2_id[st_i - 1]
+		return c2_en[st_i - 1] if lang_code == "en" else c2_id[st_i - 1]
 	elif current_chapter == 3:
 		var c3_id := [
 			"Aku turun ke Ruang Mesin Basement setelah jalur atas tertutup. Bau lembap pipa baja & uap kimia hijau menyelimuti lorong bawah tanah.",
@@ -1422,7 +1607,7 @@ func _get_stage_diary_body(target_st: int) -> String:
 			"Day 9! Infected pack the generator hall outside Basement Post's steel hatch. Tonight demands maximum barricade!",
 			"Day 10 — BASEMENT FINALE! Outlast this final underground siege to climb all the way up toward the rooftop!"
 		]
-		return c3_en[st_i - 1] if language == "en" else c3_id[st_i - 1]
+		return c3_en[st_i - 1] if lang_code == "en" else c3_id[st_i - 1]
 	elif current_chapter == 4:
 		var c4_id := [
 			"Aku berhasil menembus tangga darurat hingga Atap Apartemen! Tenda terpal darurat dan menara radio tua kini jadi markasku.",
@@ -1448,7 +1633,7 @@ func _get_stage_diary_body(target_st: int) -> String:
 			"Day 9! Peak storm and climbing hordes batter the rooftop shelter tonight. Stand your ground with everything crafted!",
 			"Day 10 — ROOFTOP FINALE! Survive tonight's storm siege or light the Chopper Flare to clear Chapter 4!"
 		]
-		return c4_en[st_i - 1] if language == "en" else c4_id[st_i - 1]
+		return c4_en[st_i - 1] if lang_code == "en" else c4_id[st_i - 1]
 	elif current_chapter == 5:
 		var c5_id := [
 			"Aku tiba di Pos Zona Karantina Militer — garis pertahanan terakhir sebelum perbatasan kota. Sirene merah terus menyala di balik tirai biohazard.",
@@ -1457,7 +1642,7 @@ func _get_stage_diary_body(target_st: int) -> String:
 			"Komunikasi militer mengabarkan adanya koper antivirus tersegel di dekat Gerbang Evakuasi Q5. Siapkan perkakas dan senjata besimu!",
 			"Dengung sirene zona merah membuat kewarasan cepat terkuras. Gunakan Radio atau Konsol di antara giliran menggeledah.",
 			"Gelombang terinfeksi paling ganas mulai merangsek masuk ke dekat Pos Komando Q2.",
-			"Hari ke-7 — PUNCAK WABAH! Garis luar karantina jebol di beberapa titik. Seluruh instansi pertahanan wajib berada di kondisi terbaik!",
+			"Hari ke-7 — PUNCAK WABAH! Garis luar karantina jebol di beberapa titik. Seluruh instalasi pertahanan wajib berada di kondisi terbaik!",
 			"Lampu merah darurat berkedip tiada henti di dalam bunker pos karantina. Pastikan barikade baja & stok P3K masih aman.",
 			"Hari ke-9! Ratusan terinfeksi menggempur sektor akhir semalaman penuh. Ini ujian terakhir sebelum evakuasi fajar!",
 			"Hari ke-10 — PELARIAN TERAKHIR! Bertahanlah melewati malam penentuan ini atau selesaikan ekstraksi untuk menamatkan ROOM 404!"
@@ -1474,22 +1659,29 @@ func _get_stage_diary_body(target_st: int) -> String:
 			"Day 9! Hundreds of infected hammer the final sector tonight—one last stand before dawn extraction!",
 			"Day 10 — FINAL ESCAPE! Survive this climactic night or trigger final extraction to conquer ROOM 404!"
 		]
-		return c5_en[st_i - 1] if language == "en" else c5_id[st_i - 1]
+		return c5_en[st_i - 1] if lang_code == "en" else c5_id[st_i - 1]
 
 	var cfg := get_stage_config(st_i)
-	return str(cfg["diary_en"]) if (language == "en" and cfg.has("diary_en")) else str(cfg["diary"])
+	return str(cfg["diary_en"]) if (lang_code == "en" and cfg.has("diary_en")) else str(cfg["diary"])
+
+func _get_stage_diary_body(target_st: int) -> String:
+	return _get_stage_diary_body_lang(target_st, language)
 
 func _build_stage_morning_diary(target_st: int) -> String:
 	var base := _get_stage_diary_body(target_st)
 	var cfg := get_stage_config(target_st)
 	var skip_txt := str(cfg.get("skip_label_en", cfg.get("skip_label", ""))) if language == "en" else str(cfg.get("skip_label", ""))
+	var co_txt := ""
+	if target_st == 1:
+		co_txt = str(active_carryover_bi.get(language, ""))
 	if not skip_txt.is_empty():
-		return "[color=#b45309][b]⏳ %s[/b] %s[/color]\n\n%s" % [
+		return "[color=#b45309][b]⏳ %s[/b] %s[/color]\n\n%s%s" % [
 			skip_txt,
 			L("Kamu menjatah logistik secara hemat selama hari-hari isolasi berlalu.", "You rationed supplies carefully as days of lockdown slipped by."),
-			base
+			base,
+			co_txt
 		]
-	return base
+	return base + co_txt
 
 func _build_scavenge_morning_diary() -> String:
 	return "%s\n\n[b]%s[/b] %s" % [
@@ -1545,9 +1737,6 @@ func finish_scavenge_phase() -> void:
 	save_game()
 	state_updated.emit()
 
-func reset_for_character(char_id: String) -> void:
-	start_new_game(player_name, true, char_id, false)
-
 # Dipanggil ketika aksi pintu selesai (menggunakan 1 AP; pindah ke malam jika AP habis)
 func consume_action_point(amount: int = 1) -> void:
 	if not is_night_time:
@@ -1558,34 +1747,56 @@ func consume_action_point(amount: int = 1) -> void:
 
 func toggle_room_lamp() -> String:
 	room_lamp_on = not room_lamp_on
-	var msg: String = ""
+	var lamp_id := "Lampu gantung"
+	var lamp_en := "Hanging lamp"
+	match current_chapter:
+		2:
+			lamp_id = "Lampu neon lobi"
+			lamp_en = "Lobby neon lamp"
+		3:
+			lamp_id = "Lampu sangkar basement"
+			lamp_en = "Basement cage light"
+		4:
+			lamp_id = "Lentera tenda"
+			lamp_en = "Tent lantern"
+		5:
+			lamp_id = "Lampu strip karantina"
+			lamp_en = "Quarantine strip light"
+	var msg_id := ""
+	var msg_en := ""
 	if room_lamp_on:
 		if is_night_time and not lamp_comfort_used_today:
 			lamp_comfort_used_today = true
 			sanity = clampi(sanity + 2, 0, 100)
-			msg = L("💡 Lampu gantung dinyalakan! Cahaya hangat menenangkan pikiran (+2% Waras), tapi jangan terlalu mencolok.", "💡 Hanging lamp turned ON! Warm light calms your nerves (+2% Sanity), though stay cautious of attention.")
+			msg_id = "💡 %s dinyalakan! Cahaya hangat menenangkan pikiran (+2%% Waras), tapi jangan terlalu mencolok." % lamp_id
+			msg_en = "💡 %s turned ON! Warm light calms your nerves (+2%% Sanity), though stay cautious of attention." % lamp_en
 		elif is_night_time:
-			msg = adapt_text_for_chapter(L("💡 Lampu Kamar 404 dinyalakan — menerangi meja rakit & sudut kamar.", "💡 Room 404 lamp turned ON — illuminating the workbench & corners."))
+			msg_id = "💡 %s di Kamar 404 dinyalakan — menerangi meja rakit & sudut area." % lamp_id
+			msg_en = "💡 %s in Room 404 turned ON — illuminating the workbench & corners." % lamp_en
 		else:
-			msg = adapt_text_for_chapter(L("💡 Lampu Kamar 404 dinyalakan (mode terang).", "💡 Room 404 lamp turned ON (bright mode)."))
+			msg_id = "💡 %s di Kamar 404 dinyalakan (mode terang)." % lamp_id
+			msg_en = "💡 %s in Room 404 turned ON (bright mode)." % lamp_en
 	else:
 		if is_night_time:
-			msg = adapt_text_for_chapter(L("🌑 Lampu dimatikan (Mode Senyap Malam) — ruangan lebih gelap & sulit terdeteksi dari luar.", "🌑 Lamp turned OFF (Night Stealth) — area is darker & harder to spot from outside."))
+			msg_id = "🌑 %s dimatikan (Mode Senyap Malam) — ruangan lebih gelap & sulit terdeteksi dari luar." % lamp_id
+			msg_en = "🌑 %s turned OFF (Night Stealth) — area is darker & harder to spot from outside." % lamp_en
 		else:
-			msg = adapt_text_for_chapter(L("🌑 Lampu Kamar 404 dimatikan untuk menghemat daya.", "🌑 Room 404 lamp turned OFF to save power."))
-	last_action_note = msg
+			msg_id = "🌑 %s di Kamar 404 dimatikan untuk menghemat daya." % lamp_id
+			msg_en = "🌑 %s in Room 404 turned OFF to save power." % lamp_en
+	_set_action_note_bi(msg_id, msg_en)
+	save_game()
 	state_updated.emit()
-	return msg
+	return last_action_note
 
 func _transition_to_night_after_door() -> void:
 	door_used_today = true
 	consume_action_point(1)
-	daily_item_changes.clear()
+	_clear_daily_changes()
 
 # Dipanggil untuk pintu yang membuka obrolan VN siang hari agar tidak mendadak gelap di tengah dialog!
 func _mark_door_used_keep_daytime_for_vn() -> void:
 	door_used_today = true
-	daily_item_changes.clear()
+	_clear_daily_changes()
 
 func finish_daytime_vn_and_turn_night() -> void:
 	consume_action_point(1)
@@ -2128,117 +2339,26 @@ func use_medkit_interactive(perfect_wrap: bool = true) -> String:
 	notification_triggered.emit(msg)
 	return msg
 
-func play_game_console_with_score(score: int = 10) -> String:
-	if is_game_over or is_victory:
-		return ""
-	if not inventory.get("game_console", true):
-		return ""
-	if game_played_today:
-		var m := L("Baterai Game Portabel habis hari ini. Mainkan lagi besok!", "Handheld Console battery is empty today. Play again tomorrow!")
-		notification_triggered.emit(m)
-		return m
-	game_played_today = true
-	consume_action_point(1)
-	var san_gain := clampi(20 + score * 2, 20, 38)
-	sanity = clampi(sanity + san_gain, 0, 100)
-	_refresh_status_flags()
-	record_item_change(L("%s +%d%% Waras", "%s +%d%% Sanity") % [ico("game"), san_gain])
-	var msg := L("🎮 Skor Konsol %d! Pikiran terasa jauh lebih tenang (+%d%% Waras)", "🎮 Console Score %d! Mind feels much steadier (+%d%% Sanity)") % [score, san_gain]
-	last_action_note = msg
-	save_game()
-	state_updated.emit()
-	notification_triggered.emit(msg)
-	return msg
-
-func play_game_console() -> String:
-	return play_game_console_with_score(5)
-
-func eat_food_from_shelf() -> String:
-	if is_game_over or is_victory:
-		return ""
-	if inventory["food"] <= 0:
-		var m := L("Stok Kaleng Sup habis!", "Out of Canned Soup!")
-		notification_triggered.emit(m)
-		return m
-	if hunger >= 92 and not is_hungry:
-		var m := L("Perutmu masih sangat kenyang, hemat makananmu!", "You're already full—save your food!")
-		notification_triggered.emit(m)
-		return m
-
-	inventory["food"] -= 1
-	hunger = clampi(hunger + 55, 0, 100)
-	_refresh_status_flags()
-	record_item_change(L("%s Sup -1", "%s Soup -1") % ico("food"))
-	last_action_note = L("Makan 1 Kaleng Sup", "Ate 1 Can of Soup")
-	save_game()
-	state_updated.emit()
-	notification_triggered.emit(L("🍲 Makan 1 Kaleng Sup (Kenyang)", "🍲 Ate 1 Can of Soup (Fed)"))
-	return last_action_note
-
-func drink_water_from_shelf() -> String:
-	if is_game_over or is_victory:
-		return ""
-	if inventory["water"] <= 0:
-		var m := L("Stok Botol Air habis!", "Out of Clean Water!")
-		notification_triggered.emit(m)
-		return m
-	if thirst >= 92 and not is_thirsty:
-		var m := L("Kamu belum haus, hemat persediaan airmu!", "You're not thirsty yet—save your water!")
-		notification_triggered.emit(m)
-		return m
-
-	inventory["water"] -= 1
-	thirst = clampi(thirst + 55, 0, 100)
-	var sanity_gain := 18 if selected_character == "siska" else 10
-	sanity = clampi(sanity + sanity_gain, 0, 100)
-	_refresh_status_flags()
-	record_item_change(L("%s Air -1", "%s Water -1") % ico("water"))
-	last_action_note = L("Minum 1 Botol Air", "Drank 1 Water Bottle")
-	save_game()
-	state_updated.emit()
-	notification_triggered.emit(L("💧 Minum 1 Botol Air (Segar, +%d Waras)", "💧 Drank 1 Water Bottle (Refreshed, +%d Sanity)") % sanity_gain)
-	return last_action_note
-
-func use_medkit_from_shelf() -> String:
-	if is_game_over or is_victory:
-		return ""
-	if inventory["medkit"] <= 0:
-		var m := L("Stok Kotak P3K habis!", "Out of Medkits!")
-		notification_triggered.emit(m)
-		return m
-	if not is_injured and health >= 92:
-		var m := L("Kondisi fisikmu sehat, simpan P3K untuk saat terluka.", "You're healthy—save the Medkit for injuries.")
-		notification_triggered.emit(m)
-		return m
-
-	inventory["medkit"] -= 1
-	var heal_amt := 80 if selected_character == "siska" else 60
-	health = clampi(health + heal_amt, 0, 100)
-	is_injured = false
-	_refresh_status_flags()
-	record_item_change(L("%s P3K -1", "%s Medkit -1") % ico("medkit"))
-	last_action_note = L("Mengobati luka dengan P3K (+%d HP)", "Treated wounds with Medkit (+%d HP)") % heal_amt
-	save_game()
-	state_updated.emit()
-	notification_triggered.emit(L("➕ Luka diobati dengan P3K (+%d HP)", "➕ Wounds treated with Medkit (+%d HP)") % heal_amt)
-	return last_action_note
-
 func has_dual_radio_routes() -> bool:
 	return bool(quest_flags.get("has_vaccine_case", false)) and bool(quest_flags.get("has_roof_flare", false)) and stage >= 5
 
 func _get_daily_radio_broadcast() -> String:
+	var n401: String = get_slot_name("401")
+	var n403: String = get_slot_name("403")
+	var n405: String = get_slot_name("405")
 	if not bool(quest_flags.get("has_keycard_405", false)):
-		return adapt_text_for_chapter(L("Siaran taktis menyebut Kartu Akses Lab 405 tertinggal di Laci Meja Kamar 401.", "Tactical broadcast reports Lab 405 Keycard was left inside Room 401's desk drawer."))
+		return L("Siaran taktis menyebut Kartu Akses %s tertinggal di area dokumen %s.", "Tactical broadcast reports %s Keycard was left inside %s's desk files.") % [get_slot_code("405"), n401]
 	if not bool(quest_flags.get("has_roof_flare", false)):
-		return adapt_text_for_chapter(L("Frekuensi militer menyarankan mencari Suar & Kode Atap di Lemari Besi 401 atau Meja Lab 405.", "Military band advises locating the Roof Flare & Codes inside Safe 401 or Lab 405 Desk."))
+		var flare_spot: String = L("Peti Terkunci %s", "%s Lockbox") % get_slot_code("401") if current_chapter == 4 else (L("Brankas %s", "%s Safe") % get_slot_code("401") if current_chapter >= 2 else L("Lemari Besi 401", "Safe 401"))
+		return L("Frekuensi militer menyarankan mencari Suar & Kode Evakuasi di %s atau meja komando %s.", "Military band advises locating the Evac Flare & Codes inside %s or %s Desk.") % [flare_spot, n405]
 	if not bool(quest_flags.get("has_bolt_cutter", false)):
-		return adapt_text_for_chapter(L("Laporan teknisi menyebut Pemotong Rantai Baja berada di Ruang Teknisi Kamar 403.", "Technician log confirms a Steel Bolt Cutter sits in Room 403's Workshop."))
+		return L("Laporan teknisi menyebut Pemotong Rantai Baja berada di meja kerja %s.", "Technician log confirms a Steel Bolt Cutter sits at %s's workbench.") % n403
 	if not bool(quest_flags.get("has_vaccine_case", false)):
-		return adapt_text_for_chapter(L("Tim Hazmat masih mencari Koper Sampel Vaksin yang tersegel di Lab Kamar 405.", "Hazmat squad is still searching for the sealed Vaccine Sample Case inside Lab 405."))
+		return L("Tim Hazmat masih mencari Koper Sampel Vaksin yang tersegel di %s.", "Hazmat squad is still searching for the sealed Vaccine Sample Case inside %s.") % n405
 	if current_chapter == 3:
-		return adapt_text_for_chapter(L("Seluruh kanal darurat memantau titik akses terowongan basement. Jaga palka hingga fajar ke-10 atau rute evakuasi!", "All emergency bands are tracking the basement tunnel exit. Hold the hatch until Day 10 or extraction!"))
+		return L("Seluruh kanal darurat memantau titik akses terowongan basement. Jaga palka hingga fajar ke-10 atau rute evakuasi!", "All emergency bands are tracking the basement tunnel exit. Hold the hatch until Day 10 or extraction!")
 	elif current_chapter >= 5:
-		return adapt_text_for_chapter(L("Seluruh kanal darurat memantau Gerbang Evakuasi Q5. Pertahankan pos karantina hingga evakuasi tiba!", "All emergency bands are tracking Evac Gate Q5. Hold the quarantine post until extraction arrives!"))
+		return L("Seluruh kanal darurat memantau Gerbang Evakuasi Q5. Pertahankan pos karantina hingga evakuasi tiba!", "All emergency bands are tracking Evac Gate Q5. Hold the quarantine post until extraction arrives!")
 	return adapt_text_for_chapter(L("Seluruh kanal darurat memantau titik evakuasi atap. Jaga barikade hingga evakuasi tiba!", "All emergency bands are tracking the rooftop zone. Hold the barricade until extraction arrives!"))
 
 func send_radio_evac_signal(route_choice: String = "auto") -> String:
@@ -2255,22 +2375,26 @@ func send_radio_evac_signal(route_choice: String = "auto") -> String:
 
 	radio_used_today = true
 	consume_action_point(1)
-	sanity = clampi(sanity + 25, 0, 100)
+	var rad_sanity := 35 if radar_calibrated_today else 25
+	sanity = clampi(sanity + rad_sanity, 0, 100)
 	_refresh_status_flags()
 	record_item_change(L("%s Sinyal Radio", "%s Radio Signal") % ico("radio"))
 	var msg := ""
 	var use_hazmat := (route_choice == "hazmat") or (route_choice == "auto" and bool(quest_flags.get("has_vaccine_case", false)))
 	var use_heli := (route_choice == "helicopter") or (route_choice == "auto" and not use_hazmat and bool(quest_flags.get("has_roof_flare", false)))
 
+	var rest_hint: String = L("Klik Tenda Atap", "Use Tent") if current_chapter == 4 else (L("Klik Velbed", "Use Cot") if current_chapter in [2, 5] else (L("Klik Matras", "Use Bunk") if current_chapter == 3 else L("Klik Tempat Tidur", "Use Bed")))
 	if use_hazmat and bool(quest_flags.get("has_vaccine_case", false)):
 		quest_flags["hazmat_signal_sent"] = true
-		msg = L("📻 KODE SAMPEL VAKSIN DITERIMA! Regu Ekstraksi Lapis Baja Hazmat menjemputmu malam ini (Klik Tempat Tidur)!", "📻 VACCINE CODE CONFIRMED! Armored Hazmat Extraction Squad will extract you tonight (Use Bed)!")
+		msg = L("📻 KODE SAMPEL VAKSIN DITERIMA! Regu Ekstraksi Lapis Baja Hazmat menjemputmu malam ini (%s)!", "📻 VACCINE CODE CONFIRMED! Armored Hazmat Extraction Squad will extract you tonight (%s)!") % rest_hint
 	elif use_heli and bool(quest_flags.get("has_roof_flare", false)):
 		if stage >= 5:
 			quest_flags["heli_signal_sent"] = true
-			msg = L("📻 FREKUENSI & SUAR ATAP TERHUBUNG! Helikopter Penyelamat mendarat di atap malam ini (Klik Tempat Tidur)!", "📻 ROOFTOP CHOPPER LOCKED ON! Rescue Chopper lands on the roof tonight (Use Bed)!")
+			var land_spot: String = L("di titik ekstraksi", "at the extraction pad") if current_chapter >= 5 else L("di atap", "on the roof")
+			msg = L("📻 FREKUENSI & SUAR TERHUBUNG! Helikopter Penyelamat mendarat %s malam ini (%s)!", "📻 CHOPPER SIGNAL LOCKED! Rescue Chopper arrives %s tonight (%s)!") % [land_spot, rest_hint]
 		else:
-			msg = L("📻 Frekuensi Helikopter tersimpan! Helikopter baru masuk jangkauan atap mulai Day 5—bertahanlah!", "📻 Chopper frequency saved! Helicopter enters rooftop range starting Day 5—hang in there!")
+			var range_spot: String = L("zona ekstraksi", "the extraction zone") if current_chapter >= 5 else L("jangkauan atap", "rooftop range")
+			msg = L("📻 Frekuensi Helikopter tersimpan! Helikopter baru masuk %s mulai Day 5—bertahanlah!", "📻 Chopper frequency saved! Helicopter enters %s starting Day 5—hang in there!") % range_spot
 	else:
 		msg = L("📻 Info Radio: ", "📻 Radio Broadcast: ") + _get_daily_radio_broadcast()
 	last_action_note = msg
@@ -2307,22 +2431,6 @@ func check_pending_victory_on_sleep() -> bool:
 				ico("radio", 18), L("Radio Darurat", "Emergency Radio"),
 				ico("flare", 18), L("Suar & Frekuensi Atap", "Roof Flare & Codes"),
 				ico("radio", 18), L("Pancaran Sinyal Atap", "Chopper Signal Sent")
-			]
-		)
-		return true
-	if stage >= max_stages:
-		var ch_cfg := get_chapter_config(current_chapter)
-		var ch_loc := str(ch_cfg["location_en"] if language == "en" else ch_cfg["location"])
-		var ch_title := str(ch_cfg["title_en"] if language == "en" else ch_cfg["title"])
-		trigger_victory_state(
-			L("✓ %s SELESAI! (DAY %d)", "✓ %s CLEARED! (DAY %d)") % [ch_title, day],
-			L("Kamu berhasil bertahan penuh 10 hari di %s (%s) hingga fajar kemenangan tiba!", "You survived all 10 days inside %s (%s) until victory dawn broke!") % [get_home_name(), ch_loc],
-			"day30",
-			L("ENDING 4/5 • PENYINTAS CHAPTER %d", "ENDING 4/5 • CHAPTER %d SURVIVOR") % current_chapter,
-			"%s [color=#4ade80]✓ %s[/color]   ➔   %s [color=#4ade80]✓ %s[/color]   ➔   %s [color=#4ade80]✓ %s[/color]" % [
-				ico("food", 18), L("Bertahan 10 Hari", "Survived 10 Days"),
-				ico("pipe", 18), L("Tahan Zona Merah", "Held Red Zone"),
-				ico("medkit", 18), L("Chapter %d Tamat", "Chapter %d Cleared") % current_chapter
 			]
 		)
 		return true
@@ -2772,6 +2880,7 @@ func search_explore_spot(spot_idx: int, use_toolkit_silently: bool = false, flas
 			if randf() < 0.35:
 				inventory["power_cell"] = int(inventory.get("power_cell", 0)) + 1
 				bag["food"] = int(bag["food"]) + 1
+				record_item_change(L("%s Baterai +1", "%s Battery +1") % ico("game"))
 				found_parts.append(L("+1 Sup & +1 Baterai Konsol", "+1 Soup & +1 Power Cell"))
 			elif randf() < 0.5:
 				bag["food"] = int(bag["food"]) + 1
@@ -2800,6 +2909,8 @@ func search_explore_spot(spot_idx: int, use_toolkit_silently: bool = false, flas
 		ambush_prob = 0.30
 	if not flashlight_on:
 		ambush_prob *= 0.78
+	if cctv_scouted_today:
+		ambush_prob *= 0.65
 
 	var triggered_encounter := false
 	if ambush_prob > 0.0 and randf() < ambush_prob:
@@ -2960,191 +3071,35 @@ func finish_room_exploration(custom_prefix: String = "") -> String:
 		record_item_change(L("%s Perkakas +%d", "%s Toolkit +%d") % [ico("toolkit"), c])
 		gained_labels.append(L("Alat +%d", "Tool +%d") % c)
 
-	var loot_txt := (L("Membawa pulang: ", "Brought back: ") + ", ".join(gained_labels)) if not gained_labels.is_empty() else L("Pulang tanpa tambahan barang.", "Returned empty-handed.")
+	var loot_id := ("Membawa pulang: " + ", ".join(gained_labels)) if not gained_labels.is_empty() else "Pulang tanpa tambahan barang."
+	var loot_en := ("Brought back: " + ", ".join(gained_labels)) if not gained_labels.is_empty() else "Returned empty-handed."
+	var room_label_id := get_slot_name_lang(r_id, "id")
+	var room_label_en := get_slot_name_lang(r_id, "en")
 	var room_label := get_slot_name(r_id)
-	diary_mode = "custom"
+	var loot_txt := loot_en if language == "en" else loot_id
 	if custom_prefix.is_empty():
-		morning_diary_text = adapt_text_for_chapter(L("Kamu menjelajahi %s dengan senter dan kembali aman ke Kamar 404. %s", "You swept %s by flashlight and made it back to Room 404. %s") % [room_label, loot_txt])
+		_set_custom_diary_bi(
+			"Kamu menjelajahi %s dengan senter dan kembali aman ke Kamar 404. %s" % [room_label_id, _translate_item_change_tag(loot_id, "id")],
+			"You swept %s by flashlight and made it back to Room 404. %s" % [room_label_en, _translate_item_change_tag(loot_en, "en")]
+		)
 	else:
-		morning_diary_text = "%s (%s)" % [adapt_text_for_chapter(custom_prefix), loot_txt]
+		_set_custom_diary_bi(
+			"%s (%s)" % [custom_prefix, _translate_item_change_tag(loot_id, "id")],
+			"%s (%s)" % [custom_prefix, _translate_item_change_tag(loot_en, "en")]
+		)
 
 	consume_action_point(1)
 	var time_prefix := "🌙 " if is_night_time else "🌤️ "
 	var toast_msg := "%s%s: %s" % [time_prefix, room_label, loot_txt]
-	last_action_note = toast_msg
+	_set_action_note_bi(
+		"%s%s: %s" % [time_prefix, room_label_id, _translate_item_change_tag(loot_id, "id")],
+		"%s%s: %s" % [time_prefix, room_label_en, _translate_item_change_tag(loot_en, "en")]
+	)
 	active_explore.clear()
 	_refresh_room_event_labels()
 	save_game()
 	state_updated.emit()
 	return toast_msg
-
-# =========================================================================
-# INTERAKSI PINTU SIANG HARI (PERCAKAPAN TETANGGA TETAP SIANG SAMPAI SELESAI!)
-# =========================================================================
-func perform_corridor_loot(with_weapon: bool) -> Dictionary:
-	if is_game_over or is_victory:
-		return {}
-	_transition_to_night_after_door()
-	var can_use_weapon: bool = with_weapon and bool(inventory["weapon"])
-	var cfg := get_stage_config()
-	var safe_chance: float = float(cfg["loot_safe_chance"])
-	var rare_chance: float = float(cfg["loot_rare_chance"])
-	var ambush_dmg: int = int(cfg["ambush_damage"])
-
-	var roll := randf()
-	var result := { "title": "LOOTING KORIDOR", "desc": "", "open_vn": false, "vn_data": {} }
-
-	if roll < safe_chance:
-		inventory["food"] += 1
-		inventory["water"] += 1
-		inventory["rat_poison"] += 1
-		record_item_change("%s %s +1" % [ico("food"), L("Sup", "Soup")])
-		record_item_change("%s %s +1" % [ico("water"), L("Air", "Water")])
-		record_item_change("%s %s +1" % [ico("poison"), L("Racun", "Poison")])
-		morning_diary_text = L("Kamu menyelinap ke koridor Lantai 4 hingga petang dan berhasil mengamankan makanan, air bersih, serta racun hama dari troli darurat.", "You crept into the 4th-floor corridor and secured soup, clean water, and rat poison from the emergency trolley.")
-		result["desc"] = L("🌙 Looting Koridor: +1 Sup, +1 Air, +1 Racun", "🌙 Corridor Loot: +1 Soup, +1 Water, +1 Poison")
-	elif roll < rare_chance:
-		if not inventory.get("has_radio", false) and stage >= 2:
-			inventory["has_radio"] = true
-			inventory["toolkit"] += 1
-			record_item_change("%s Radio +1" % ico("radio"))
-			record_item_change("%s %s +1" % [ico("toolkit"), L("Perkakas", "Toolkit")])
-			morning_diary_text = L("Di dekat pos jaga koridor yang ditinggalkan petugas, kamu menemukan 1 unit Radio Darurat utuh beserta kotak perkakas! Radio kini terpasang di meja Kamar 404.", "Near an abandoned guard desk in the corridor, you found an intact Emergency Radio and a toolkit! The radio is now set up on Room 404's table.")
-			result["desc"] = L("🌙 Ditemukan Radio Darurat Utuh & +1 Perkakas!", "🌙 Found Intact Emergency Radio & +1 Toolkit!")
-		else:
-			inventory["medkit"] += 1
-			inventory["water"] += 1
-			record_item_change("%s P3K +1" % ico("medkit"))
-			record_item_change("%s %s +1" % [ico("water"), L("Air", "Water")])
-			morning_diary_text = L("Kamu membongkar loker darurat koridor Lantai 4 sebelum malam tiba dan membawa pulang kotak P3K serta botol air.", "You pried open a hallway emergency locker and brought back a first-aid kit and clean water.")
-			result["desc"] = L("🌙 Looting Loker: +1 P3K & +1 Air", "🌙 Locker Loot: +1 Medkit & +1 Water")
-	else:
-		if can_use_weapon:
-			var wear_note := _consume_weapon_durability()
-			inventory["food"] += 1
-			record_item_change("%s %s +1" % [ico("food"), L("Sup", "Soup")])
-			morning_diary_text = L("Seekor zombie menerjang dari balik pilar koridor! Kamu menghantamnya dengan Pipa Besi hingga tumbang dan merebut tas ransum di dekatnya.", "A zombie lunged from behind a pillar! You downed it with the Iron Pipe and grabbed a supply pouch nearby.")
-			result["desc"] = L("🌙 Zombie Koridor Dilumpuhkan: +1 Sup%s", "🌙 Hallway Zombie Downed: +1 Soup%s") % wear_note
-		else:
-			health = clampi(health - ambush_dmg, 0, 100)
-			is_injured = true
-			record_item_change("%s %s" % [ico("medkit"), L("Terluka", "Injured")])
-			morning_diary_text = adapt_text_for_chapter(L("Kamu keluar menyapu area luar tanpa senjata! Seekor zombie menyergap dan mencakar lenganmu sebelum kamu lari masuk kembali ke Kamar 404.", "You stepped outside unarmed! A zombie ambushed and clawed your arm before you bolted back into Room 404."))
-			result["desc"] = adapt_text_for_chapter(L("🌙 Diserang Zombie di %s! (Terluka)", "🌙 Ambushed by Zombie at %s! (Injured)")) % get_slot_name("corridor")
-			if _check_immediate_death(adapt_text_for_chapter(L("Kamu kehabisan darah akibat serangan zombie di %s.", "You bled out after a zombie ambush at %s.")) % get_slot_name("corridor")):
-				return result
-
-	last_action_note = result["desc"]
-	_refresh_room_event_labels()
-	save_game()
-	state_updated.emit()
-	return result
-
-func visit_neighbor_room(room_number: String, with_weapon: bool) -> Dictionary:
-	if is_game_over or is_victory:
-		return {}
-	visited_rooms[room_number] = true
-	var can_use_weapon: bool = with_weapon and bool(inventory["weapon"])
-	var ambush_dmg: int = int(get_stage_config()["ambush_damage"])
-
-	if room_number == "402":
-		# Tetap siang selama mengobrol di Kamar 402!
-		_mark_door_used_keep_daytime_for_vn()
-		return {
-			"open_vn": true,
-			"vn_data": _build_vn_tree("day_room_402")
-		}
-	elif room_number == "405":
-		# Tetap siang selama mengobrol di Kamar 405!
-		_mark_door_used_keep_daytime_for_vn()
-		return {
-			"open_vn": true,
-			"vn_data": _build_vn_tree("day_room_405")
-		}
-	elif room_number == "401":
-		var r401 := randf()
-		if r401 < 0.45:
-			_transition_to_night_after_door()
-			inventory["food"] += 1
-			inventory["water"] += 1
-			inventory["toolkit"] += 1
-			record_item_change("%s %s +1" % [ico("food"), L("Sup", "Soup")])
-			record_item_change("%s %s +1" % [ico("water"), L("Air", "Water")])
-			record_item_change("%s %s +1" % [ico("toolkit"), L("Perkakas", "Toolkit")])
-			morning_diary_text = adapt_text_for_chapter(L("Kamu memeriksa Kamar 401 hingga menjelang petang. Penghuninya sudah lama mengungsi, menyisakan makanan, air, dan perkakas.", "You searched Room 401. It was long abandoned, leaving soup, water, and tools behind."))
-			var msg := adapt_text_for_chapter(L("🌙 Kamar 401: +1 Sup, +1 Air, +1 Perkakas", "🌙 Room 401: +1 Soup, +1 Water, +1 Toolkit"))
-			last_action_note = msg
-			_refresh_room_event_labels()
-			save_game()
-			state_updated.emit()
-			return { "open_vn": false, "title": get_slot_name("401").to_upper(), "desc": msg }
-		elif r401 < 0.75:
-			_transition_to_night_after_door()
-			if can_use_weapon:
-				var wear_note := _consume_weapon_durability()
-				inventory["food"] += 1
-				inventory["rat_poison"] += 1
-				record_item_change("%s %s +1" % [ico("food"), L("Sup", "Soup")])
-				record_item_change("%s %s +1" % [ico("poison"), L("Racun", "Poison")])
-				morning_diary_text = adapt_text_for_chapter(L("Saat membuka Kamar 401, seekor zombie menerjang dari sudut gelap! Kamu melumpuhkannya dengan Pipa Besi dan mengamankan suplai.", "Upon entering Room 401, an infected lunged from the shadows! You downed it with your Iron Pipe and secured the supplies."))
-				var msg := adapt_text_for_chapter(L("🌙 Zombie Kamar 401 Dilumpuhkan: +1 Sup & +1 Racun%s", "🌙 Room 401 Zombie Downed: +1 Soup & +1 Poison%s")) % wear_note
-				last_action_note = msg
-				_refresh_room_event_labels()
-				save_game()
-				state_updated.emit()
-				return { "open_vn": false, "title": get_slot_name("401").to_upper(), "desc": msg }
-			else:
-				health = clampi(health - ambush_dmg, 0, 100)
-				is_injured = true
-				record_item_change("%s %s" % [ico("medkit"), L("Terluka", "Injured")])
-				morning_diary_text = adapt_text_for_chapter(L("Saat membuka Kamar 401 tanpa senjata, seekor zombie ganas menerjang dan mencakar lenganmu hingga terluka!", "You entered Room 401 unarmed and a vicious zombie lunged and clawed your arm!"))
-				var msg := adapt_text_for_chapter(L("🌙 Diserang Zombie di Kamar 401! (Terluka)", "🌙 Attacked by Zombie in Room 401! (Injured)"))
-				last_action_note = msg
-				if _check_immediate_death(adapt_text_for_chapter(L("Kamu tewas akibat serangan zombie saat memeriksa Kamar 401 tanpa senjata.", "You died from a zombie attack while searching Room 401 unarmed."))):
-					return { "open_vn": false, "title": get_slot_name("401").to_upper(), "desc": msg }
-				save_game()
-				state_updated.emit()
-				return { "open_vn": false, "title": get_slot_name("401").to_upper(), "desc": msg }
-		else:
-			_mark_door_used_keep_daytime_for_vn()
-			return {
-				"open_vn": true,
-				"vn_data": _build_vn_tree("day_room_bandit")
-			}
-	else:
-		if randf() < 0.60:
-			_transition_to_night_after_door()
-			if can_use_weapon:
-				var wear_note := _consume_weapon_durability()
-				inventory["medkit"] += 1
-				inventory["water"] += 1
-				record_item_change("%s P3K +1" % ico("medkit"))
-				record_item_change("%s %s +1" % [ico("water"), L("Air", "Water")])
-				morning_diary_text = adapt_text_for_chapter(L("Seekor zombie bersembunyi di Kamar 403 yang gelap! Kamu menghantamnya dengan Pipa Besi dan mengambil kotak P3K serta air bersih.", "A zombie lurked inside dark Room 403! You struck it down with the Iron Pipe and retrieved a first-aid kit and water."))
-				var msg := adapt_text_for_chapter(L("🌙 Zombie Kamar 403 Dilumpuhkan: +1 P3K & +1 Air%s", "🌙 Room 403 Zombie Downed: +1 Medkit & +1 Water%s")) % wear_note
-				last_action_note = msg
-				_refresh_room_event_labels()
-				save_game()
-				state_updated.emit()
-				return { "open_vn": false, "title": get_slot_name("403").to_upper(), "desc": msg }
-			else:
-				health = clampi(health - ambush_dmg, 0, 100)
-				is_injured = true
-				record_item_change("%s %s" % [ico("medkit"), L("Terluka", "Injured")])
-				morning_diary_text = adapt_text_for_chapter(L("Kamu membuka Kamar 403 dengan tangan kosong! Seekor zombie langsung mencakar bahumu sebelum kamu kabur ke Kamar 404.", "You opened Room 403 empty-handed! A lurking zombie slashed your shoulder before you escaped back into Room 404."))
-				var msg := adapt_text_for_chapter(L("🌙 Diserang Zombie di Kamar 403! (Terluka)", "🌙 Attacked by Zombie in Room 403! (Injured)"))
-				last_action_note = msg
-				if _check_immediate_death(adapt_text_for_chapter(L("Luka gigitan zombie di Kamar 403 merenggut nyawamu.", "A zombie bite inside Room 403 ended your life."))):
-					return { "open_vn": false, "title": get_slot_name("403").to_upper(), "desc": msg }
-				save_game()
-				state_updated.emit()
-				return { "open_vn": false, "title": get_slot_name("403").to_upper(), "desc": msg }
-		else:
-			_mark_door_used_keep_daytime_for_vn()
-			return {
-				"open_vn": true,
-				"vn_data": _build_vn_tree("day_room_bandit")
-			}
 
 func reinforce_door_with_hammer(bar_gain: int, thumb_hurt: bool = false) -> String:
 	if is_game_over or is_victory:
@@ -3162,10 +3117,16 @@ func reinforce_door_with_hammer(bar_gain: int, thumb_hurt: bool = false) -> Stri
 		weapon_durability = mini(max_weapon_durability, weapon_durability + 1)
 		record_item_change(L("%s Pipa %d/%d", "%s Pipe %d/%d") % [ico("pipe"), weapon_durability, max_weapon_durability])
 		weapon_msg = L(" & Pipa %d/%d", " & Pipe %d/%d") % [weapon_durability, max_weapon_durability]
-	diary_mode = "custom"
-	morning_diary_text = adapt_text_for_chapter(L("Kamu memasang papan barikade di Pintu 404 (+%d%% Barikade)%s dan merawat Pipa Besi.", "You hammered barricade planks onto Door 404 (+%d%% Barricade)%s and serviced the Iron Pipe.") % [clean_gain, thumb_msg])
-	var msg: String = L("%s Barikade Pintu +%d%%%s%s", "%s Door Barricade +%d%%%s%s") % ["🌙" if is_night_time else "🔨", clean_gain, weapon_msg, thumb_msg]
-	last_action_note = msg
+	_set_custom_diary_bi(
+		"Kamu memasang papan barikade di Pintu 404 (+%d%% Barikade)%s dan merawat Pipa Besi." % [clean_gain, thumb_msg],
+		"You hammered barricade planks onto Door 404 (+%d%% Barricade)%s and serviced the Iron Pipe." % [clean_gain, thumb_msg]
+	)
+	var icon_p := "🌙" if is_night_time else "🔨"
+	_set_action_note_bi(
+		"%s Barikade Pintu +%d%%%s%s" % [icon_p, clean_gain, weapon_msg, thumb_msg],
+		"%s Door Barricade +%d%%%s%s" % [icon_p, clean_gain, weapon_msg, thumb_msg]
+	)
+	var msg: String = last_action_note
 	_refresh_room_event_labels()
 	save_game()
 	state_updated.emit()
@@ -3183,33 +3144,83 @@ func reinforce_door_today() -> String:
 		weapon_durability = mini(max_weapon_durability, weapon_durability + 1)
 		record_item_change(L("%s Pipa %d/%d", "%s Pipe %d/%d") % [ico("pipe"), weapon_durability, max_weapon_durability])
 		weapon_msg = L(" & Pipa %d/%d", " & Pipe %d/%d") % [weapon_durability, max_weapon_durability]
-	diary_mode = "custom"
-	morning_diary_text = adapt_text_for_chapter(L("Kamu memaku papan tambahan pada pintu Kamar 404 (+30% Barikade) dan merawat Pipa Besi.", "You nailed extra planks onto Door 404 (+30% Barricade) and reinforced the Iron Pipe."))
-	var msg := L("%s Barikade Pintu +30%%%s", "%s Door Barricade +30%%%s") % ["🌙" if is_night_time else "🔨", weapon_msg]
-	last_action_note = msg
+	_set_custom_diary_bi(
+		"Kamu menguatkan pasak tenda & palka tangga atap (+30% Barikade) dan merawat Pipa Besi." if current_chapter == 4 else "Kamu memaku papan tambahan pada pintu Kamar 404 (+30% Barikade) dan merawat Pipa Besi.",
+		"You secured the tent anchors & rooftop hatch (+30% Barricade) and reinforced the Iron Pipe." if current_chapter == 4 else "You nailed extra planks onto Door 404 (+30% Barricade) and reinforced the Iron Pipe."
+	)
+	var bar_name_id: String = "Pengaman Atap" if current_chapter == 4 else ("Barikade Palka" if current_chapter == 3 else ("Barikade Gerbang" if current_chapter >= 2 else "Barikade Pintu"))
+	var bar_name_en: String = "Roof Defense" if current_chapter == 4 else ("Hatch Barricade" if current_chapter == 3 else ("Gate Barricade" if current_chapter >= 2 else "Door Barricade"))
+	var icon_r := "🌙" if is_night_time else "🔨"
+	_set_action_note_bi(
+		"%s %s +30%%%s" % [icon_r, bar_name_id, weapon_msg],
+		"%s %s +30%%%s" % [icon_r, bar_name_en, weapon_msg]
+	)
+	var msg := last_action_note
 	_refresh_room_event_labels()
 	save_game()
 	state_updated.emit()
 	notification_triggered.emit(msg)
 	return msg
 
+func claim_window_recon_bonus() -> bool:
+	if window_recon_rewarded_today:
+		return false
+	window_recon_rewarded_today = true
+	sanity = clampi(sanity + 3, 0, 100)
+	_refresh_status_flags()
+	record_item_change(
+		"🔭 Pengintaian Jendela 4/4 (+3% Waras)",
+		"🔭 Window Recon 4/4 (+3% Sanity)"
+	)
+	save_game()
+	state_updated.emit()
+	return true
+
+func get_early_sleep_sanity_penalty() -> int:
+	if is_night_time or action_points < 2:
+		return 0
+	return action_points * 6
+
+func get_active_daily_objective_hint() -> String:
+	if is_game_over or is_victory:
+		return ""
+	if has_unresolved_room_event():
+		return L("🎯 Buka Buku Catatan (Tab 3) & tangani gangguan di %s!", "🎯 Open Notebook (Tab 3) & clear the %s disturbance!") % get_home_name()
+	if bool(quest_flags.get("hazmat_signal_sent", false)) or bool(quest_flags.get("heli_signal_sent", false)):
+		return L("🎯 Evakuasi aktif! Klik tempat istirahat malam ini untuk kabur!", "🎯 Rescue inbound! Rest tonight to complete your escape!")
+	if (hunger <= 35 or thirst <= 35 or is_injured) and (int(inventory.get("food", 0)) > 0 or int(inventory.get("water", 0)) > 0 or int(inventory.get("medkit", 0)) > 0):
+		return L("🎯 Kondisi melemah — buka Lemari/Tas Logistik (0 AP)!", "🎯 Condition low — open Supplies Storage (0 AP) to recover!")
+	if barricade < 55 and not is_night_time and not door_used_today:
+		return L("🎯 Barikade lemah (%d%%)! Perkuat Pintu sebelum malam tiba!", "🎯 Barricade weak (%d%%)! Reinforce defenses before nightfall!") % barricade
+	if not is_night_time and action_points >= 2:
+		if not door_used_today:
+			return L("🎯 Sisa %d AP: Jelajah %s, Rakit, atau Radio sebelum tidur!", "🎯 %d AP left: Scavenge %s, Craft, or Radio before bed!") % [action_points, get_slot_code("corridor")]
+		return L("🎯 Sisa %d AP: Rakit alat, Radio, atau Konsol sebelum tidur!", "🎯 %d AP left: Craft, Radio, or Console before bed!") % action_points
+	if not is_night_time and action_points == 1:
+		return L("🌆 Sore (1 AP): Selesaikan 1 aksi terakhir atau bersiap istirahat.", "🌆 Evening (1 AP): Take 1 final action or prepare to rest.")
+	return L("🌙 Waktunya beristirahat! Klik tempat tidur untuk hadapi malam.", "🌙 Time to rest! Click your bed/cot to face the night.")
+
 # =========================================================================
 # PROSES TIDUR MALAM & EVENT KETUKAN PINTU ANONYMOUS (IDENTITAS RAHASIA!)
 # =========================================================================
-func prepare_sleep_night_event() -> Dictionary:
-	return prepare_sleep_night_event_mode(false)
-
 func prepare_sleep_night_event_mode(guard_mode: bool = false) -> Dictionary:
+	var idle_san_cost: int = get_early_sleep_sanity_penalty()
 	is_night_time = true
 	peeked_this_night = false
 	night_watch_active = guard_mode
-	daily_item_changes.clear()
+	_clear_daily_changes()
+	if idle_san_cost > 0:
+		sanity = clampi(sanity - idle_san_cost, 0, 100)
+		record_item_change(
+			"🧠 Stres Mengurung Diri (-%d%% Waras)" % idle_san_cost,
+			"🧠 Cabin-Fever Stress (-%d%% Sanity)" % idle_san_cost
+		)
 	var cfg := get_stage_config()
 	var ch_mult: float = float(get_chapter_config(current_chapter).get("diff_mult", 1.0))
-	var hunger_hit: int = int(round(float(cfg["night_hunger_hit"]) * ch_mult))
-	var thirst_hit: int = int(round(float(cfg["night_thirst_hit"]) * ch_mult))
+	var hunger_hit: int = mini(31, int(round(float(cfg["night_hunger_hit"]) * ch_mult)))
+	var thirst_hit: int = mini(34, int(round(float(cfg["night_thirst_hit"]) * ch_mult)))
 	var sanity_hit: int = int(round(float(cfg["night_sanity_hit"]) * ch_mult))
-	var barricade_decay: int = int(round(float(cfg["night_barricade_decay"]) * ch_mult))
+	var barricade_decay: int = mini(26, int(round(float(cfg["night_barricade_decay"]) * ch_mult)))
 	if guard_mode:
 		barricade_decay = maxi(1, int(round(float(barricade_decay) * 0.35)))
 		sanity = clampi(sanity - 8, 0, 100)
@@ -3311,16 +3322,33 @@ func prepare_sleep_night_event_mode(guard_mode: bool = false) -> Dictionary:
 	if stage >= 10 and not used_night_event_ids.has("boss_final_siege"):
 		used_night_event_ids.append("boss_final_siege")
 		last_night_npc_id = "bandit"
-		return {
+		var boss_ev: Dictionary = {
 			"id": "boss_final_siege",
 			"npc_tag": "bandit",
 			"type": "knock_vn",
 			"heavy_knock": true,
 			"title": L("🌙 GEDORAN HEBAT DI PINTU KAMAR 404!", "🌙 VIOLENT POUNDING ON DOOR 404!"),
 			"knock_desc": L("BRUAK! BRUAK! Pintu kamarmu digedor habis-habisan diiringi suara teriakan panik dan geraman dari ujung lorong yang gelap. Tidak jelas siapa yang berdiri tepat di depan pintumu saat ini.", "BAM! BAM! Someone slams furiously on Door 404 amid panicked shouts and distant snarls in the dark hallway."),
-			"closed_outcome": L("🔒 Kamu menahan barikade pintu mati-matian dari dalam sepanjang malam (-22% Barikade).", "🔒 You braced the door barricade desperately all night (-22% Barricade)."),
+			"closed_outcome": L("🔒 Kamu menahan barikade pintu mati-matian dari dalam sepanjang malam (-18% Barikade).", "🔒 You braced the door barricade desperately all night (-18% Barricade)."),
 			"vn_data": _build_vn_tree("night_boss_siege")
 		}
+		if current_chapter == 4:
+			boss_ev["title"] = L("🌙 SERBUAN PUNCAK DI DEK ATAP!", "🌙 FINAL NIGHT ASSAULT ON ROOF DECK!")
+			boss_ev["knock_desc"] = L("KLANK!! BRUAK!! Palka tangga atap & tiang terpal tenda diguncang hebat diiringi teriakan panik dan raungan gerombolan pemanjat di tengah badai!", "CLANG!! BAM!! The rooftop hatch and tent frame shake violently amid frantic shouts and roaring climbers in the storm!")
+			boss_ev["closed_outcome"] = L("⛺ Kamu menahan rangka tenda & palka atap mati-matian sepanjang badai (-18% Barikade).", "⛺ You braced the tent frame and rooftop hatch all night long (-18% Barricade).")
+		elif current_chapter == 3:
+			boss_ev["title"] = L("🌙 GEDORAN BRUTAL DI PALKA BASEMENT!", "🌙 VIOLENT SLAMMING ON BASEMENT HATCH!")
+			boss_ev["knock_desc"] = L("KLANK! BRUAK! Palka besi Ruang Mesin Basement digempur habis-habisan disertai teriakan dan raungan ratusan zombie dari terowongan!", "CLANG! BAM! Someone batters the Basement iron hatch amid panicked cries and hundreds of snarls from the tunnel!")
+			boss_ev["closed_outcome"] = L("🔒 Kamu menahan roda pengunci palka baja mati-matian sepanjang malam (-18% Barikade).", "🔒 You held the steel hatch wheel shut desperately all night (-18% Barricade).")
+		elif current_chapter == 2:
+			boss_ev["title"] = L("🌙 SERBUAN PUNCAK DI GERBANG POS LOBI!", "🌙 FINAL SIEGE AT LOBBY POST GATE!")
+			boss_ev["knock_desc"] = L("BRAK!! Rolling door & kaca depan Pos Lobi bergetar hebat oleh teriakan putus asa dan kepungan ratusan zombie di jalanan depan!", "CRASH!! The Lobby rolling gate and front glass shudder amid desperate shouts and a surging street horde!")
+			boss_ev["closed_outcome"] = L("🔒 Kamu menahan barikade gerbang pos lobi mati-matian sepanjang malam (-18% Barikade).", "🔒 You braced the lobby gate barricade all night long (-18% Barricade).")
+		elif current_chapter >= 5:
+			boss_ev["title"] = L("🌙 SERANGAN TERAKHIR DI AIRLOCK KARANTINA!", "🌙 FINAL ASSAULT ON QUARANTINE AIRLOCK!")
+			boss_ev["knock_desc"] = L("BRAK!! Pelat baja pintu airlock karantina dihantam bertubi-tubi di bawah sorot sirene merah dan raungan wabah puncak!", "CRASH!! The quarantine airlock steel door rattles violently beneath flashing red sirens and the peak horde!")
+			boss_ev["closed_outcome"] = L("🔒 Kamu menahan segel airlock karantina mati-matian hingga fajar terakhir (-18% Barikade).", "🔒 You held the quarantine airlock seal desperately until final dawn (-18% Barricade).")
+		return _finalize_night_event(boss_ev)
 
 	var night_pool: Array[Dictionary] = [
 		{
@@ -3474,51 +3502,143 @@ func prepare_sleep_night_event_mode(guard_mode: bool = false) -> Dictionary:
 	var chosen: Dictionary = candidates[randi() % candidates.size()].duplicate(true)
 	used_night_event_ids.append(str(chosen["id"]))
 	last_night_npc_id = str(chosen["npc_tag"])
+	return _finalize_night_event(chosen)
 
+func generate_morning_knock_event() -> Dictionary:
+	var ch: int = clampi(current_chapter, 1, 5)
+	var home_n := get_home_name()
+	var nb_n := get_neighbor_402_name()
+	var c2_code := get_slot_code("402")
+	var pool: Array[Dictionary] = [
+		{
+			"id": "morn_neighbor",
+			"npc_tag": "neighbor",
+			"type": "knock_vn",
+			"heavy_knock": false,
+			"is_morning": true,
+			"title": L("☀️ KETUKAN PAGI DARI %s!", "☀️ MORNING KNOCK FROM %s!") % nb_n.to_upper(),
+			"knock_desc": adapt_text_for_chapter(L(
+				"TOK... TOK... Cahaya pagi baru saja masuk saat suara %s berbisik di balik pintu %s: \"Hei %s, kamu sudah bangun?\"",
+				"TAP... TAP... Morning light barely filters in when %s whispers outside %s: \"Hey %s, are you awake?\""
+			)) % [nb_n, home_n, player_name],
+			"closed_outcome": L("🔒 Kamu memberi isyarat sibuk dan melanjutkan sarapan di dalam.", "🔒 You signaled you were busy and stayed inside."),
+			"vn_data": _build_vn_tree("morning_neighbor_talk")
+		},
+		{
+			"id": "morn_hazmat",
+			"npc_tag": "hazmat",
+			"type": "knock_vn",
+			"heavy_knock": false,
+			"is_morning": true,
+			"title": L("☀️ PATROLI FAJAR HAZMAT DI LUAR!", "☀️ DAWN HAZMAT PATROL CHECK-IN!"),
+			"knock_desc": adapt_text_for_chapter(L(
+				"TOK, TOK! Petugas Hazmat berpatroli menyusuri sektor di pagi hari dan mengetuk %s untuk memperbarui info evakuasi.",
+				"KNOCK, KNOCK! A Hazmat officer patrolling at dawn taps on %s with fresh extraction intel."
+			)) % home_n,
+			"closed_outcome": L("🔒 Kamu memilih tetap menjaga gerbang terkunci sepanjang pagi.", "🔒 You kept the entrance sealed for the morning."),
+			"vn_data": _build_vn_tree("morning_hazmat_brief")
+		},
+		{
+			"id": "morn_scav",
+			"npc_tag": "bandit",
+			"type": "knock_vn",
+			"heavy_knock": false,
+			"is_morning": true,
+			"title": L("☀️ PEDAGANG KELILING PAGI!", "☀️ MORNING SCAVENGER TRADER!"),
+			"knock_desc": adapt_text_for_chapter(L(
+				"Tok-tok! Seorang pengumpul barang rongsok mengetuk %s sambil membawa tas baterai dan perkakas sebelum zombie siang aktif!",
+				"Tap-tap! A passing scavenger taps on %s carrying power cells and tools before noon infected stir!"
+			)) % home_n,
+			"closed_outcome": L("🔒 Kamu menolak transaksi pagi agar posisi shelter tetap rahasia.", "🔒 You declined morning trade to keep your shelter discreet."),
+			"vn_data": _build_vn_tree("morning_scav_barter")
+		},
+		{
+			"id": "morn_rina",
+			"npc_tag": "neighbor",
+			"type": "knock_vn",
+			"heavy_knock": false,
+			"is_morning": true,
+			"title": L("☀️ KUNJUNGAN PAGI TEKNISI RINA (%s)", "☀️ MORNING VISIT BY RINA (%s)") % c2_code,
+			"knock_desc": adapt_text_for_chapter(L(
+				"Tok... tok... Teknisi Rina mengetuk pelan %s sambil membawa kunci inggris dan menanyakan apakah pengaman pintu/pipamu perlu dicek pagi ini.",
+				"Knock... knock... Technician Rina taps gently on %s with a wrench, offering a morning check on your barrier or pipe."
+			)) % home_n,
+			"closed_outcome": L("🔒 Kamu melambai lewat celah pintu dan meminta Rina langsung menuju %s.", "🔒 You waved through the crack and told Rina to head safely to %s.") % c2_code,
+			"vn_data": _build_vn_tree("morning_rina_tip")
+		}
+	]
+	if ch == 4:
+		for pev in pool:
+			pev["knock_desc"] = str(pev["knock_desc"]).replace("balik pintu ", "luar terpal tenda ").replace("celah pintu", "celah ritsleting")
+	elif ch == 3:
+		for pev in pool:
+			pev["knock_desc"] = str(pev["knock_desc"]).replace("balik pintu ", "atas palka ")
+
+	var candidates: Array[Dictionary] = []
+	for ev in pool:
+		if not used_morning_event_ids.has(str(ev["id"])):
+			candidates.append(ev)
+	if candidates.is_empty():
+		used_morning_event_ids.clear()
+		candidates = pool
+	var chosen: Dictionary = candidates[randi() % candidates.size()].duplicate(true)
+	used_morning_event_ids.append(str(chosen["id"]))
+	return chosen
+
+func build_radio_comms_vn() -> Dictionary:
+	return _build_vn_tree("radio_comms")
+
+func build_char_tactic_vn() -> Dictionary:
+	return _build_vn_tree("char_tactic_chat")
+
+func _finalize_night_event(chosen_in: Dictionary) -> Dictionary:
+	var chosen: Dictionary = chosen_in
+	var is_boss_ev: bool = (str(chosen.get("id", "")) == "boss_final_siege")
 	if bool(crafted_upgrades.get("tin_alarm", false)):
 		var ev_t: String = str(chosen.get("type", ""))
 		var n_tag: String = str(chosen.get("npc_tag", ""))
 		var alarm_clue := ""
 		if ev_t == "zombie_door" or n_tag == "bandit":
-			alarm_clue = "\n\n[color=#f87171][b]🔔 %s[/b] %s[/color]" % [L("ALARM KALENG:", "TIN ALARM:"), L("Kaleng bergetar kasar & agresif — ada ancaman berbahaya di balik pintu!", "The tin cans rattle violently — dangerous threat outside!")]
+			alarm_clue = "\n\n[color=#f87171][b]🔔 %s[/b] %s[/color]" % [L("ALARM KALENG:", "TIN ALARM:"), L("Kaleng bergetar kasar & agresif — ada ancaman berbahaya di luar!", "The tin cans rattle violently — dangerous threat outside!")]
 		elif ev_t == "under_door_note":
-			alarm_clue = "\n\n[color=#fde047][b]🔔 %s[/b] %s[/color]" % [L("ALARM KALENG:", "TIN ALARM:"), L("Kaleng hanya berdenting sekali, tidak ada orang berdiri di depan pintu.", "The cans clinked once; nobody is standing outside.")]
+			alarm_clue = "\n\n[color=#fde047][b]🔔 %s[/b] %s[/color]" % [L("ALARM KALENG:", "TIN ALARM:"), L("Kaleng hanya berdenting sekali, tidak ada orang berdiri di depan.", "The cans clinked once; nobody is standing outside.")]
 		else:
 			alarm_clue = "\n\n[color=#4ade80][b]🔔 %s[/b] %s[/color]" % [L("ALARM KALENG:", "TIN ALARM:"), L("Kaleng berdenting pelan & teratur — gerak-gerik seorang penyintas/petugas manusia.", "Gentle, steady rattle — movements of a human survivor or officer.")]
 		chosen["knock_desc"] = str(chosen.get("knock_desc", "")) + alarm_clue
 
-	if current_chapter == 4:
-		var ev_kind: String = str(chosen.get("type", ""))
-		if ev_kind == "under_door_note":
-			chosen["title"] = L("🌙 BUNYI BUNGKUSAN DI LUAR TENDA", "🌙 PARCEL RUSTLING OUTSIDE THE TENT")
-			chosen["knock_desc"] = L("KRESEK... Seseorang meletakkan bungkusan kecil & catatan di depan celah ritsleting tenda Shelter Atap, lalu bergegas turun menuju tangga darurat!", "RUSTLE... Someone slips a small parcel and note just outside your Rooftop Tent flap before hurrying back toward the stairwell!")
-		elif ev_kind == "zombie_door":
-			chosen["title"] = L("🌙 ZOMBIE PEMANJAT DI PAGAR ATAP!", "🌙 CLIMBER INFECTED ON ROOFTOP LEDGE!")
-			chosen["knock_desc"] = L("KLANK... SRAAK... Sesuatu baru saja memanjat pagar pembatas atap dan menggaruk kain terpal tendamu dari luar!", "CLANG... SCRAPE... Something just scaled the rooftop ledge and claws right outside your tent tarp!")
-		else:
-			chosen["title"] = L("🌙 SUARA LANGKAH DI DEK ATAP!", "🌙 FOOTSTEPS ON THE ROOF DECK!")
-			chosen["knock_desc"] = str(chosen.get("knock_desc", "")).replace("pintu Kamar 404", L("celah terpal Shelter Atap", "your Rooftop Tent flap")).replace("Door 404", L("the Rooftop Tent", "the Rooftop Tent")).replace("pintu kamarmu", L("tenda sheltermu", "your tent shelter"))
-	elif current_chapter == 2:
-		var ev_k2: String = str(chosen.get("type", ""))
-		if ev_k2 == "zombie_door":
-			chosen["title"] = L("🌙 BENTURAN DI ROLLING DOOR LOBI!", "🌙 SLAMMING AGAINST LOBBY SHUTTER!")
-			chosen["knock_desc"] = L("BRUAK! Pelari malam menghantam tirai besi rolling door Pos Lobi, mengguncang kaca depan!", "BAM! Fast night runners slam into the Lobby Post shutter, rattling the front glass!")
-		elif ev_k2 != "under_door_note":
-			chosen["title"] = L("🌙 KETUKAN DI GERBANG POS LOBI!", "🌙 KNOCKING AT LOBBY POST GATE!")
-	elif current_chapter == 3:
-		var ev_k3: String = str(chosen.get("type", ""))
-		if ev_k3 == "zombie_door":
-			chosen["title"] = L("🌙 GARUKAN DI PALKA BESI BASEMENT!", "🌙 CLAWING ON BASEMENT IRON HATCH!")
-			chosen["knock_desc"] = L("KLANK... SRAAK... Sesuatu menggedor palka baja Ruang Pompa dari dalam terowongan yang tergenang air!", "CLANG... SCRAPE... Something slams the Basement Pump iron hatch from the flooded tunnel!")
-		elif ev_k3 != "under_door_note":
-			chosen["title"] = L("🌙 GEMA KETUKAN DI PALKA BASEMENT!", "🌙 ECHOING KNOCKS ON BASEMENT HATCH!")
-	elif current_chapter >= 5:
-		var ev_k5: String = str(chosen.get("type", ""))
-		if ev_k5 == "zombie_door":
-			chosen["title"] = L("🌙 SERBUAN DI PINTU AIRLOCK KARANTINA!", "🌙 ASSAULT ON QUARANTINE AIRLOCK!")
-			chosen["knock_desc"] = L("BRAK!! Gerombolan terinfeksi menabrak pelat baja pintu karantina di bawah kedipan sirene merah!", "CRASH!! Mutated infected slam the quarantine airlock beneath pulsing red sirens!")
-		elif ev_k5 != "under_door_note":
-			chosen["title"] = L("🌙 SINYAL KETUKAN DI POS KARANTINA!", "🌙 SIGNAL KNOCK AT QUARANTINE POST!")
+	if not is_boss_ev:
+		if current_chapter == 4:
+			var ev_kind: String = str(chosen.get("type", ""))
+			if ev_kind == "under_door_note":
+				chosen["title"] = L("🌙 BUNYI BUNGKUSAN DI LUAR TENDA", "🌙 PARCEL RUSTLING OUTSIDE THE TENT")
+				chosen["knock_desc"] = L("KRESEK... Seseorang meletakkan bungkusan kecil & catatan di depan celah ritsleting tenda Shelter Atap, lalu bergegas turun menuju tangga darurat!", "RUSTLE... Someone slips a small parcel and note just outside your Rooftop Tent flap before hurrying back toward the stairwell!")
+			elif ev_kind == "zombie_door":
+				chosen["title"] = L("🌙 ZOMBIE PEMANJAT DI PAGAR ATAP!", "🌙 CLIMBER INFECTED ON ROOFTOP LEDGE!")
+				chosen["knock_desc"] = L("KLANK... SRAAK... Sesuatu baru saja memanjat pagar pembatas atap dan menggaruk kain terpal tendamu dari luar!", "CLANG... SCRAPE... Something just scaled the rooftop ledge and claws right outside your tent tarp!")
+			else:
+				chosen["title"] = L("🌙 SUARA LANGKAH DI DEK ATAP!", "🌙 FOOTSTEPS ON THE ROOF DECK!")
+				chosen["knock_desc"] = str(chosen.get("knock_desc", "")).replace("pintu Kamar 404", L("celah terpal Shelter Atap", "your Rooftop Tent flap")).replace("Door 404", L("the Rooftop Tent", "the Rooftop Tent")).replace("pintu kamarmu", L("tenda sheltermu", "your tent shelter"))
+		elif current_chapter == 2:
+			var ev_k2: String = str(chosen.get("type", ""))
+			if ev_k2 == "zombie_door":
+				chosen["title"] = L("🌙 BENTURAN DI ROLLING DOOR LOBI!", "🌙 SLAMMING AGAINST LOBBY SHUTTER!")
+				chosen["knock_desc"] = L("BRUAK! Pelari malam menghantam tirai besi rolling door Pos Lobi, mengguncang kaca depan!", "BAM! Fast night runners slam into the Lobby Post shutter, rattling the front glass!")
+			elif ev_k2 != "under_door_note":
+				chosen["title"] = L("🌙 KETUKAN DI GERBANG POS LOBI!", "🌙 KNOCKING AT LOBBY POST GATE!")
+		elif current_chapter == 3:
+			var ev_k3: String = str(chosen.get("type", ""))
+			if ev_k3 == "zombie_door":
+				chosen["title"] = L("🌙 GARUKAN DI PALKA BESI BASEMENT!", "🌙 CLAWING ON BASEMENT IRON HATCH!")
+				chosen["knock_desc"] = L("KLANK... SRAAK... Sesuatu menggedor palka baja Ruang Pompa dari dalam terowongan yang tergenang air!", "CLANG... SCRAPE... Something slams the Basement Pump iron hatch from the flooded tunnel!")
+			elif ev_k3 != "under_door_note":
+				chosen["title"] = L("🌙 GEMA KETUKAN DI PALKA BASEMENT!", "🌙 ECHOING KNOCKS ON BASEMENT HATCH!")
+		elif current_chapter >= 5:
+			var ev_k5: String = str(chosen.get("type", ""))
+			if ev_k5 == "zombie_door":
+				chosen["title"] = L("🌙 SERBUAN DI PINTU AIRLOCK KARANTINA!", "🌙 ASSAULT ON QUARANTINE AIRLOCK!")
+				chosen["knock_desc"] = L("BRAK!! Gerombolan terinfeksi menabrak pelat baja pintu karantina di bawah kedipan sirene merah!", "CRASH!! Mutated infected slam the quarantine airlock beneath pulsing red sirens!")
+			elif ev_k5 != "under_door_note":
+				chosen["title"] = L("🌙 SINYAL KETUKAN DI POS KARANTINA!", "🌙 SIGNAL KNOCK AT QUARANTINE POST!")
 
 	chosen["title"] = adapt_text_for_chapter(str(chosen.get("title", "")))
 	chosen["knock_desc"] = adapt_text_for_chapter(str(chosen.get("knock_desc", "")))
@@ -3555,7 +3675,8 @@ func peek_night_door(night_ev: Dictionary) -> Dictionary:
 			"sanity_hit": san_hit
 		}
 	elif n_tag == "bandit":
-		var san_hit_b := (0 if (has_alarm or not first_peek) else 4)
+		var is_morn_p: bool = bool(night_ev.get("is_morning", false))
+		var san_hit_b := (0 if (has_alarm or not first_peek or is_morn_p) else 4)
 		if san_hit_b > 0:
 			sanity = clampi(sanity - san_hit_b, 0, 100)
 			_refresh_status_flags()
@@ -4066,7 +4187,7 @@ func _build_vn_tree_raw(tree_id: String) -> Dictionary:
 				}
 			}
 
-		_: # night_boss_siege
+		"night_boss_siege":
 			var hm_b: String = get_home_name()
 			var breach_txt: String = L("MINGGIR! Puluhan zombie mutasi sudah menjebol pertahanan luar! Biarkan aku masuk ke %s ini atau kita semua tamat malam ini!", "MOVE! Mutated hordes broke through the outer barrier! Let me into %s or we both die tonight!") % hm_b
 			return {
@@ -4091,6 +4212,150 @@ func _build_vn_tree_raw(tree_id: String) -> Dictionary:
 					}
 				}
 			}
+
+		"night_zombie_door":
+			return {
+				"tree_id": "night_zombie_door",
+				"npc_id": "zombie",
+				"speaker": L("Terinfeksi di Ambang Pintu", "Infected at the Door"),
+				"nodes": {
+					"start": {
+						"text": L("GRAAHH!! Begitu kamu mengendurkan kunci %s, bayangan terinfeksi langsung menerjang ke arahmu! Apa tindakanmu?", "GRAAHH!! As you crack open %s, a lunging infected bursts forward! What do you do?") % get_home_name(),
+						"choices": [
+							{ "label": L("🔧 Hantam tepat di kepala dengan Pipa Besi!", "🔧 Swing your Iron Pipe straight at its head!"), "action": "nzd_pipe" },
+							{ "label": L("🍲 Lempar 1 Kaleng Sup ke ujung lorong agar ia mengejar!", "🍲 Toss 1 Soup can down the hall as a decoy!"), "action": "nzd_bait" },
+							{ "label": L("🚪 Tendang & banting kunci pintu sekuat tenaga (-8% Barikade)!", "🚪 Kick back & slam the lock shut (-8% Barricade)!"), "action": "nzd_slam" }
+						]
+					}
+				}
+			}
+
+		"night_under_door":
+			var is_med_p: bool = (stage >= 5)
+			var act_suffix: String = "med" if is_med_p else "basic"
+			return {
+				"tree_id": "night_under_door",
+				"npc_id": "hazmat",
+				"speaker": L("Catatan & Bingkisan Misterius", "Anonymous Note & Parcel"),
+				"nodes": {
+					"start": {
+						"text": (L("Di depan celah %s tergeletak kotak medis kecil & selebaran militer berisi rute aman.", "Outside %s sits a compact med parcel and military flyer noting patrol windows.") if is_med_p else L("Sepucuk kertas berbunyi: \"Bertahanlah. Jangan buka pintu untuk sembarang suara. -Penyintas Tetangga\" terikat pada bungkusan kecil.", "A scribbled note reads: \"Stay sharp. Never open blindly. -Neighbor\" tied to a small parcel.")) % get_home_name(),
+						"choices": [
+							{ "label": L("✉️ Ambil bingkisan & selipkan balasan singkat (+Semangat!)", "✉️ Take parcel & slip a thank-you note (+Sanity!)"), "action": "nud_reply_" + act_suffix },
+							{ "label": L("🤫 Ambil dalam diam & langsung rapatkan segel pintu (+3% Barikade)", "🤫 Grab silently & tighten entry seal (+3% Barricade)"), "action": "nud_quiet_" + act_suffix },
+							{ "label": L("🚫 Curiga jebakan — tinggalkan di luar.", "🚫 Suspect a trap — leave it untouched."), "action": "nud_leave" }
+						]
+					}
+				}
+			}
+
+		"morning_neighbor_talk":
+			var mn_nb := get_neighbor_402_name()
+			var mn_c2 := get_slot_code("402")
+			return {
+				"tree_id": "morning_neighbor_talk",
+				"npc_id": "neighbor",
+				"speaker": "%s (%s)" % [mn_nb, mn_c2],
+				"nodes": {
+					"start": {
+						"text": L("Selamat pagi, %s! Tadi malam aku mendengar kegaduhan di sekitar blok ini. Bagaimana keadaanmu di %s pagi ini?", "Good morning, %s! I heard commotion around the block last night. How are you holding up at %s today?") % [player_name, get_home_name()],
+						"choices": [
+							{ "label": L("💧 \"Lumayan bertahan! Ini 1 Botol Air—ayo tukar dengan bekalmu.\"", "💧 \"Holding steady! Here's 1 Water—let's swap rations.\""), "action": "mn_share_water" },
+							{ "label": L("🍲 \"Agak haus sih... Mau tukar 1 Sup punyaku dengan air bersih?\"", "🍲 \"Bit parched... Trade my 1 Soup for clean water?\""), "action": "mn_share_food" },
+							{ "label": L("🗣️ \"Aku perlu hemat stok. Ceritakan apa yang aman dijelajahi hari ini!\"", "🗣️ \"Saving rations today. What sectors look safest to search?\""), "action": "mn_share_intel" }
+						]
+					}
+				}
+			}
+
+		"morning_hazmat_brief":
+			return {
+				"tree_id": "morning_hazmat_brief",
+				"npc_id": "hazmat",
+				"speaker": L("Tim Pagi Hazmat", "Dawn Hazmat Squad"),
+				"nodes": {
+					"start": {
+						"text": L("Pagi, penyintas! Kami sedang menandai sektor aman sebelum kabut siang menebal. Apa yang paling dibutuhkan posmu hari ini?", "Morning, survivor! We're marking sector routes before noon haze thickens. What does your post need today?"),
+						"choices": [
+							{ "label": L("📦 \"Persediaan medis/perkakas menipis—ada paket bantuan?\"", "📦 \"Medkits/tools are running low—any spare kit?\""), "action": "mh_ask_supply" },
+							{ "label": L("📡 \"Kabari rute kunci & gelombang evakuasi terdekat!\"", "📡 \"Brief me on the nearest escape route & keys!\""), "action": "mh_ask_routes" },
+							{ "label": L("🤝 \"Ambil 1 Sup dariku untuk petugas jaga, mohon perbaiki barikade!\"", "🤝 \"Give 1 Soup to your squad in exchange for barrier reinforcement!\""), "action": "mh_trade_barricade" }
+						]
+					}
+				}
+			}
+
+		"morning_scav_barter":
+			return {
+				"tree_id": "morning_scav_barter",
+				"npc_id": "bandit",
+				"speaker": L("Pengumpul Rongsok Pagi", "Dawn Scavenger"),
+				"nodes": {
+					"start": {
+						"text": L("Pagi, kawan! Aku menemukan sel baterai konsol & komponen logam sebelum matahari tinggi. Mau barter cepat?", "Morning, friend! Found spare power cells & scrap metal before sun-up. Quick swap?"),
+						"choices": [
+							{ "label": L("🔋 \"Tukar 1 Supku dengan +1 Sel Baterai & +1 Perkakas!\"", "🔋 \"Swap my 1 Soup for +1 Power Cell & +1 Toolkit!\""), "action": "ms_swap_soup" },
+							{ "label": L("💧 \"Tukar 1 Airku dengan +1 Part Radio / +1 Racun Tikus!\"", "💧 \"Swap my 1 Water for +1 Radio Part / +1 Rat Poison!\""), "action": "ms_swap_water" },
+							{ "label": L("🚪 \"Maaf, stokku ketat hari ini.\" (Tutup pintu)", "🚪 \"Sorry, tight rations today.\" (Close door)"), "action": "ms_decline" }
+						]
+					}
+				}
+			}
+
+		"morning_rina_tip":
+			return {
+				"tree_id": "morning_rina_tip",
+				"npc_id": "neighbor",
+				"speaker": L("Rina (Teknisi Gedung)", "Rina (Building Tech)"),
+				"nodes": {
+					"start": {
+						"text": L("Pagi %s! Aku mampir sebentar mengecek engsel lorong—mana yang ingin kubantu perbaiki cepat sebelum aku kembali bersembunyi?", "Morning %s! Stopped by while checking hallway hinges—what can I tune up quickly before hiding again?") % player_name,
+						"choices": [
+							{ "label": L("🛡️ \"Tolong kencangkan pengaman Barikade pagi ini (+14% Barikade)!\"", "🛡️ \"Please brace my Barricade locks this morning (+14% Barricade)!\""), "action": "mr_brace_barricade" },
+							{ "label": L("🔧 \"Tolong perbaiki Pipa Besiku (+1 Ketahanan Pipa)!\"", "🔧 \"Please weld my Iron Pipe (+1 Pipe Durability)!\""), "action": "mr_repair_pipe" },
+							{ "label": L("☕ \"Semuanya aman kok—tetap waspada ya, Rina (+6% Waras)!\"", "☕ \"All good—stay safe out there, Rina (+6% Sanity)!\""), "action": "mr_chat_only" }
+						]
+					}
+				}
+			}
+
+		"radio_comms":
+			var ch_b: String = L("Pos Evakuasi", "Evac Relay") if current_chapter >= 2 else L("Saluran Apartemen", "City Relay")
+			return {
+				"tree_id": "radio_comms",
+				"npc_id": "hazmat",
+				"speaker": "📻 %s" % ch_b,
+				"nodes": {
+					"start": {
+						"text": L("Frekuensi terkunci! Di balik desis statis terdengar siaran militer serta suara samar penyintas lain meminta respons. Apa langkahmu lewat Radio?", "Frequency locked! Through the static you hear a military band and faint survivor chatter awaiting response. How do you respond?"),
+						"choices": [
+							{ "label": L("🎙️ \"Balas panggilan penyintas & kuatkan mental (+8% Waras, -4% Barikade karena suara)\"", "🎙️ \"Answer the survivor SOS call (+8% Sanity, -4% noise risk)\""), "action": "rc_sos_broadcast" },
+							{ "label": L("🎧 \"Sadap saluran militer secara senyap (Info Item Kunci + Aman)\"", "🎧 \"Listen silently to military dispatch (Key Item Intel + Safe)\""), "action": "rc_decode_military" },
+							{ "label": L("📦 \"Lacak koordinat peti darurat terdekat (+Suplai Acak Ringan)\"", "📦 \"Track nearby emergency cache signal (+Small Random Supply)\""), "action": "rc_scan_cache" }
+						]
+					}
+				}
+			}
+
+		"char_tactic_chat":
+			var c_prof := get_character_profile(selected_character)
+			return {
+				"tree_id": "char_tactic_chat",
+				"npc_id": "neighbor",
+				"speaker": "%s (%s)" % [player_name, str(c_prof.get("role", L("Penyintas", "Survivor")))],
+				"nodes": {
+					"start": {
+						"text": get_survivor_speech_line() + L("\n\nApa fokus taktis kita selanjutnya?", "\n\nWhat should our next tactical focus be?"),
+						"choices": [
+							{ "label": L("🧭 \"Evaluasi rute keluar terdekat di Chapter ini!\"", "🧭 \"Evaluate the nearest escape route for this Chapter!\""), "action": "ct_routes" },
+							{ "label": L("🧘 \"Tarik napas & tenangkan pikiran (%s)\"", "🧘 \"Catch your breath & steady nerves (%s)\"") % (L("+5% Waras", "+5% Sanity") if not char_chat_used_today else L("Sudah hari ini", "Done today")), "action": "ct_breathe" },
+							{ "label": L("🛡️ \"Cek titik terlemah shelter & persiapan malam.\"", "🛡️ \"Check shelter weak spots & tonight's readiness.\""), "action": "ct_status" }
+						]
+					}
+				}
+			}
+		_:
+			return _build_vn_tree_raw("night_boss_siege")
 
 func resolve_vn_action(action_id: String) -> String:
 	var outcome := ""
@@ -4135,14 +4400,19 @@ func resolve_vn_action(action_id: String) -> String:
 		"r402_give_water":
 			var c2_a := get_slot_code("402")
 			var c3_a := get_slot_code("403")
-			var map_nm_a := L("Peta Jalur Atap", "Rooftop Escape Map") if current_chapter == 4 else (L("Peta Perimeter", "Perimeter Map") if current_chapter >= 5 else L("Peta Terowongan", "Tunnel Map"))
+			var map_nm_a_id := "Peta Jalur Atap" if current_chapter == 4 else ("Peta Perimeter" if current_chapter >= 5 else "Peta Terowongan")
+			var map_nm_a_en := "Rooftop Escape Map" if current_chapter == 4 else ("Perimeter Map" if current_chapter >= 5 else "Tunnel Map")
+			var map_nm_a := map_nm_a_en if language == "en" else map_nm_a_id
 			quest_flags["siska_trust"] = int(quest_flags.get("siska_trust", 0)) + 1
-			diary_mode = "custom"
 			var map_bonus := ""
+			var map_bonus_id := ""
+			var map_bonus_en := ""
 			if not bool(quest_flags.get("has_sewer_map", false)):
 				quest_flags["has_sewer_map"] = true
 				record_item_change("%s %s" % [ico("cutter"), map_nm_a])
-				map_bonus = L(" %s juga menyerahkan 🗺️ %s (Cari Pemotong Rantai di %s!).", " %s also handed over the 🗺️ %s (Find Bolt Cutter at %s!).") % [nb_n, map_nm_a.to_upper(), c3_a]
+				map_bonus_id = " %s juga menyerahkan 🗺️ %s (Cari Pemotong Rantai di %s!)." % [nb_n, map_nm_a_id.to_upper(), c3_a]
+				map_bonus_en = " %s also handed over the 🗺️ %s (Find Bolt Cutter at %s!)." % [nb_n, map_nm_a_en.to_upper(), c3_a]
+				map_bonus = map_bonus_en if language == "en" else map_bonus_id
 			if inventory["water"] > 0:
 				inventory["water"] -= 1
 				inventory["food"] += 2
@@ -4150,24 +4420,35 @@ func resolve_vn_action(action_id: String) -> String:
 				record_item_change(L("%s Air -1", "%s Water -1") % ico("water"))
 				record_item_change(L("%s Sup +2", "%s Soup +2") % ico("food"))
 				record_item_change(L("%s Racun +1", "%s Poison +1") % ico("poison"))
-				morning_diary_text = L("Kamu berbagi 1 Botol Air dengan %s di %s, menerima 2 Kaleng Sup & 1 Racun Tikus.", "You shared 1 Water Bottle with %s at %s, receiving 2 Canned Soups & 1 Rat Poison.") % [nb_n, c2_a] + map_bonus
+				_set_custom_diary_bi(
+					"Kamu berbagi 1 Botol Air dengan %s di %s, menerima 2 Kaleng Sup & 1 Racun Tikus." % [nb_n, c2_a] + map_bonus_id,
+					"You shared 1 Water Bottle with %s at %s, receiving 2 Canned Soups & 1 Rat Poison." % [nb_n, c2_a] + map_bonus_en
+				)
 				outcome = L("%s menerima airmu dan menyerahkan +2 Kaleng Sup & +1 Racun Tikus!", "%s accepted your water and handed over +2 Canned Soups & +1 Rat Poison!") % nb_n + map_bonus
 			else:
 				inventory["food"] += 1
 				record_item_change(L("%s Sup +1", "%s Soup +1") % ico("food"))
-				morning_diary_text = L("Air minummu habis, namun %s tetap memberimu 1 Kaleng Sup.", "Your water was out, yet %s still gave you 1 Canned Soup.") % nb_n + map_bonus
+				_set_custom_diary_bi(
+					"Air minummu habis, namun %s tetap memberimu 1 Kaleng Sup." % nb_n + map_bonus_id,
+					"Your water was out, yet %s still gave you 1 Canned Soup." % nb_n + map_bonus_en
+				)
 				outcome = L("Ternyata airmu habis, tetapi %s tetap memberimu +1 Kaleng Sup.", "You were out of water, yet %s still spared +1 Canned Soup.") % nb_n + map_bonus
 		"r402_give_food":
 			var c2_b := get_slot_code("402")
 			var c3_b := get_slot_code("403")
-			var map_nm_b := L("Peta Jalur Atap", "Rooftop Escape Map") if current_chapter == 4 else (L("Peta Perimeter", "Perimeter Map") if current_chapter >= 5 else L("Peta Terowongan", "Tunnel Map"))
+			var map_nm_b_id := "Peta Jalur Atap" if current_chapter == 4 else ("Peta Perimeter" if current_chapter >= 5 else "Peta Terowongan")
+			var map_nm_b_en := "Rooftop Escape Map" if current_chapter == 4 else ("Perimeter Map" if current_chapter >= 5 else "Tunnel Map")
+			var map_nm_b := map_nm_b_en if language == "en" else map_nm_b_id
 			quest_flags["siska_trust"] = int(quest_flags.get("siska_trust", 0)) + 1
-			diary_mode = "custom"
 			var map_bonus := ""
+			var map_bonus_id := ""
+			var map_bonus_en := ""
 			if not bool(quest_flags.get("has_sewer_map", false)):
 				quest_flags["has_sewer_map"] = true
 				record_item_change("%s %s" % [ico("cutter"), map_nm_b])
-				map_bonus = L(" %s juga menyerahkan 🗺️ %s (Cari Pemotong Rantai di %s!).", " %s also handed over the 🗺️ %s (Find Bolt Cutter at %s!).") % [nb_n, map_nm_b.to_upper(), c3_b]
+				map_bonus_id = " %s juga menyerahkan 🗺️ %s (Cari Pemotong Rantai di %s!)." % [nb_n, map_nm_b_id.to_upper(), c3_b]
+				map_bonus_en = " %s also handed over the 🗺️ %s (Find Bolt Cutter at %s!)." % [nb_n, map_nm_b_en.to_upper(), c3_b]
+				map_bonus = map_bonus_en if language == "en" else map_bonus_id
 			if inventory["food"] > 0:
 				inventory["food"] -= 1
 				inventory["water"] += 2
@@ -4175,87 +4456,117 @@ func resolve_vn_action(action_id: String) -> String:
 				record_item_change(L("%s Sup -1", "%s Soup -1") % ico("food"))
 				record_item_change(L("%s Air +2", "%s Water +2") % ico("water"))
 				record_item_change(L("%s Racun +1", "%s Poison +1") % ico("poison"))
-				morning_diary_text = L("Kamu memberikan 1 Kaleng Sup kepada %s di %s dan mendapatkan 2 Botol Air & 1 Racun Tikus.", "You gave 1 Canned Soup to %s at %s and got 2 Water Bottles & 1 Rat Poison.") % [nb_n, c2_b] + map_bonus
+				_set_custom_diary_bi(
+					"Kamu memberikan 1 Kaleng Sup kepada %s di %s dan mendapatkan 2 Botol Air & 1 Racun Tikus." % [nb_n, c2_b] + map_bonus_id,
+					"You gave 1 Canned Soup to %s at %s and got 2 Water Bottles & 1 Rat Poison." % [nb_n, c2_b] + map_bonus_en
+				)
 				outcome = L("%s menerima sup hangatmu dan menyerahkan +2 Botol Air & +1 Racun Tikus!", "%s took your warm soup and gave you +2 Water Bottles & +1 Rat Poison!") % nb_n + map_bonus
 			else:
 				inventory["water"] += 1
 				record_item_change(L("%s Air +1", "%s Water +1") % ico("water"))
-				morning_diary_text = L("Stok supmu kosong, tetapi %s tetap membagi 1 Botol Air untukmu.", "Your soup was gone, yet %s still shared 1 Water Bottle.") % nb_n + map_bonus
+				_set_custom_diary_bi(
+					"Stok supmu kosong, tetapi %s tetap membagi 1 Botol Air untukmu." % nb_n + map_bonus_id,
+					"Your soup was gone, yet %s still shared 1 Water Bottle." % nb_n + map_bonus_en
+				)
 				outcome = L("Stok supmu kosong, namun %s tetap memberimu +1 Botol Air bersih.", "You had no soup left, yet %s still spared +1 Clean Water Bottle.") % nb_n + map_bonus
 		"r402_heal_tool":
 			var c2_c := get_slot_code("402")
-			var map_nm_c := L("Peta Jalur Atap", "Rooftop Escape Map") if current_chapter == 4 else (L("Peta Perimeter", "Perimeter Map") if current_chapter >= 5 else L("Peta Terowongan", "Tunnel Map"))
-			diary_mode = "custom"
+			var map_nm_c_id := "Peta Jalur Atap" if current_chapter == 4 else ("Peta Perimeter" if current_chapter >= 5 else "Peta Terowongan")
+			var map_nm_c_en := "Rooftop Escape Map" if current_chapter == 4 else ("Perimeter Map" if current_chapter >= 5 else "Tunnel Map")
+			var map_nm_c := map_nm_c_en if language == "en" else map_nm_c_id
 			health = clampi(health + 40, 0, 100)
 			inventory["toolkit"] += 1
 			is_injured = false
 			var map_bonus := ""
+			var map_bonus_id := ""
+			var map_bonus_en := ""
 			if not bool(quest_flags.get("has_sewer_map", false)):
 				quest_flags["has_sewer_map"] = true
 				record_item_change("%s %s" % [ico("cutter"), map_nm_c])
-				map_bonus = L(" %s juga mempercayakan 🗺️ %s kepadamu!", " %s also entrusted the 🗺️ %s to you!") % [nb_n, map_nm_c.to_upper()]
+				map_bonus_id = " %s juga mempercayakan 🗺️ %s kepadamu!" % [nb_n, map_nm_c_id.to_upper()]
+				map_bonus_en = " %s also entrusted the 🗺️ %s to you!" % [nb_n, map_nm_c_en.to_upper()]
+				map_bonus = map_bonus_en if language == "en" else map_bonus_id
 			record_item_change(L("%s Luka Sembuh", "%s Wounds Healed") % ico("medkit"))
 			record_item_change(L("%s Perkakas +1", "%s Toolkit +1") % ico("toolkit"))
-			morning_diary_text = L("Di %s, %s mengobati lukamu dan meminjamkan 1 Kotak Perkakas.", "At %s, %s treated your wounds and lent you 1 Toolkit.") % [c2_c, nb_n] + map_bonus
+			_set_custom_diary_bi(
+				"Di %s, %s mengobati lukamu dan meminjamkan 1 Kotak Perkakas." % [c2_c, nb_n] + map_bonus_id,
+				"At %s, %s treated your wounds and lent you 1 Toolkit." % [c2_c, nb_n] + map_bonus_en
+			)
 			outcome = L("%s membalut lukamu hingga pulih dan menyerahkan +1 Kotak Perkakas!", "%s bandaged your wounds and handed over +1 Toolkit!") % nb_n + map_bonus
 		"r402_poison":
 			var c2_d := get_slot_code("402")
-			diary_mode = "custom"
 			inventory["rat_poison"] += 2
 			record_item_change(L("%s Racun +2", "%s Poison +2") % ico("poison"))
-			morning_diary_text = L("%s membekalimu dengan 2 botol Racun Tikus dari %s untuk membasmi hama.", "%s gave you 2 Rat Poison bottles from %s to handle pests.") % [nb_n, c2_d]
+			_set_custom_diary_bi(
+				"%s membekalimu dengan 2 botol Racun Tikus dari %s untuk membasmi hama." % [nb_n, c2_d],
+				"%s gave you 2 Rat Poison bottles from %s to handle pests." % [nb_n, c2_d]
+			)
 			outcome = L("%s memberikan 2 botol Racun Tikus agar penyimpananmu aman dari hama!", "%s handed you 2 Rat Poison bottles to protect your supplies!") % nb_n
 		"r402_calm":
 			var c2_e := get_slot_code("402")
-			diary_mode = "custom"
 			sanity = clampi(sanity + 25, 0, 100)
 			_refresh_status_flags()
-			morning_diary_text = L("Kamu berbincang hangat dengan %s di %s hingga perasaan cemasmu menghilang.", "You shared a reassuring talk with %s at %s until your anxiety faded.") % [nb_n, c2_e]
+			_set_custom_diary_bi(
+				"Kamu berbincang hangat dengan %s di %s hingga perasaan cemasmu menghilang." % [nb_n, c2_e],
+				"You shared a reassuring talk with %s at %s until your anxiety faded." % [nb_n, c2_e]
+			)
 			outcome = L("Percakapan hangat dengan %s membuat pikiranmu kembali tenang dan fokus.", "Talking with %s left your mind clear and steady.") % nb_n
 
 		# --- DAYTIME ROOM 405 (HAZMAT POS) ---
 		"r405_radio_or_med":
 			var c5_r := get_slot_code("405")
+			var hm_r_id := get_slot_name_lang("home", "id")
+			var hm_r_en := get_slot_name_lang("home", "en")
 			var hm_r := get_home_name()
-			diary_mode = "custom"
 			if not inventory.get("has_radio", false):
 				inventory["has_radio"] = true
 				record_item_change("%s Radio +1" % ico("radio"))
-				morning_diary_text = L("Petugas Hazmat di %s menyerahkan 1 unit Radio Darurat utuh! Radio tersebut kini siap dipakai di %s.", "The Hazmat Officer at %s handed over an intact Emergency Radio! It is now ready at %s.") % [c5_r, hm_r]
+				_set_custom_diary_bi(
+					"Petugas Hazmat di %s menyerahkan 1 unit Radio Darurat utuh! Radio tersebut kini siap dipakai di %s." % [c5_r, hm_r_id],
+					"The Hazmat Officer at %s handed over an intact Emergency Radio! It is now ready at %s." % [c5_r, hm_r_en]
+				)
 				outcome = L("Kamu menerima 1 unit Radio Darurat utuh! (Radio kini terpasang di meja %s)", "Received 1 working Emergency Radio! (Now placed on %s's desk)") % hm_r
 			else:
 				inventory["medkit"] += 1
 				inventory["toolkit"] += 1
 				record_item_change(L("%s P3K +1", "%s Medkit +1") % ico("medkit"))
 				record_item_change(L("%s Perkakas +1", "%s Toolkit +1") % ico("toolkit"))
-				morning_diary_text = L("Petugas Hazmat di %s membekalimu dengan 1 Kotak P3K dan 1 Perkakas tambahan.", "The Hazmat Officer at %s supplied you with +1 Medkit and +1 extra Toolkit.") % c5_r
+				_set_custom_diary_bi(
+					"Petugas Hazmat di %s membekalimu dengan 1 Kotak P3K dan 1 Perkakas tambahan." % c5_r,
+					"The Hazmat Officer at %s supplied you with +1 Medkit and +1 extra Toolkit." % c5_r
+				)
 				outcome = L("Petugas Hazmat menyerahkan 1 Kotak P3K dan 1 Kotak Perkakas!", "Hazmat Officer handed over 1 Medkit and 1 Toolkit!")
 		"r405_repair_pipe":
 			var c5_p := get_slot_code("405")
-			diary_mode = "custom"
 			inventory["weapon"] = true
 			weapon_durability = max_weapon_durability
 			barricade = clampi(barricade + 15, 0, 100)
 			record_item_change(L("%s Pipa %d/%d", "%s Pipe %d/%d") % [ico("pipe"), weapon_durability, max_weapon_durability])
-			morning_diary_text = L("Petugas Hazmat di %s mengelas Pipa Besimu hingga kembali utuh (%d/%d) dan memberi baut penguat tambahan.", "The Hazmat Officer at %s welded your Iron Pipe back to %d/%d and added reinforcement bolts.") % [c5_p, weapon_durability, max_weapon_durability]
+			_set_custom_diary_bi(
+				"Petugas Hazmat di %s mengelas Pipa Besimu hingga kembali utuh (%d/%d) dan memberi baut penguat tambahan." % [c5_p, weapon_durability, max_weapon_durability],
+				"The Hazmat Officer at %s welded your Iron Pipe back to %d/%d and added reinforcement bolts." % [c5_p, weapon_durability, max_weapon_durability]
+			)
 			outcome = L("Pipa Besimu selesai dilas kembali utuh (Ketahanan %d/%d) plus baut penguat barikade!", "Iron Pipe welded back to %d/%d durability plus extra barricade bolts!") % [weapon_durability, max_weapon_durability]
 		"r405_supply":
 			var c5_s := get_slot_code("405")
-			diary_mode = "custom"
 			inventory["food"] += 1
 			inventory["water"] += 1
 			inventory["rat_poison"] += 1
 			record_item_change(L("%s Sup +1", "%s Soup +1") % ico("food"))
 			record_item_change(L("%s Air +1", "%s Water +1") % ico("water"))
 			record_item_change(L("%s Racun +1", "%s Poison +1") % ico("poison"))
-			morning_diary_text = L("Dari pos Hazmat di %s, kamu membawa pulang paket berisi makanan, air bersih, dan racun hama.", "From Hazmat Post %s, you brought back food, clean water, and rat poison.") % c5_s
+			_set_custom_diary_bi(
+				"Dari pos Hazmat di %s, kamu membawa pulang paket berisi makanan, air bersih, dan racun hama." % c5_s,
+				"From Hazmat Post %s, you brought back food, clean water, and rat poison." % c5_s
+			)
 			outcome = L("Kamu menerima paket darurat: +1 Kaleng Sup, +1 Botol Air, dan +1 Racun Tikus!", "Received emergency crate: +1 Canned Soup, +1 Water Bottle, and +1 Rat Poison!")
 
 		# --- DAYTIME ROOM BANDIT ---
 		"day_bandit_give_food":
-			diary_mode = "custom"
-			var db_next: String = L("kamar sebelah", "next door") if current_chapter == 1 else L("sektor sebelah", "the adjacent sector")
-			var db_ent: String = L("pintu", "door") if current_chapter == 1 else L("akses masuk", "entrance")
+			var db_next_id := "kamar sebelah" if current_chapter == 1 else "sektor sebelah"
+			var db_next_en := "next door" if current_chapter == 1 else "the adjacent sector"
+			var db_ent_id := "pintu" if current_chapter == 1 else "akses masuk"
+			var db_ent_en := "door" if current_chapter == 1 else "entrance"
 			if inventory["food"] > 0:
 				inventory["food"] -= 1
 				inventory["medkit"] += 1
@@ -4263,17 +4574,24 @@ func resolve_vn_action(action_id: String) -> String:
 				record_item_change(L("%s Sup -1", "%s Soup -1") % ico("food"))
 				record_item_change(L("%s P3K +1", "%s Medkit +1") % ico("medkit"))
 				record_item_change(L("%s Perkakas +1", "%s Toolkit +1") % ico("toolkit"))
-				morning_diary_text = L("Kamu bernegosiasi dengan penjarah di %s, menukar 1 Kaleng Sup dengan Kotak P3K dan Perkakas tanpa pertumpahan darah.", "You negotiated peacefully at %s, trading 1 Canned Soup for a Medkit and Toolkit.") % db_next
+				_set_custom_diary_bi(
+					"Kamu bernegosiasi dengan penjarah di %s, menukar 1 Kaleng Sup dengan Kotak P3K dan Perkakas tanpa pertumpahan darah." % db_next_id,
+					"You negotiated peacefully at %s, trading 1 Canned Soup for a Medkit and Toolkit." % db_next_en
+				)
 				outcome = L("Penjarah itu menerima 1 Kaleng Sup lalu menyerahkan +1 Kotak P3K dan +1 Perkakas sesuai janji!", "The looter took 1 Soup and handed over +1 Medkit and +1 Toolkit as promised!")
 			else:
 				inventory["toolkit"] += 1
 				record_item_change(L("%s Perkakas +1", "%s Toolkit +1") % ico("toolkit"))
-				morning_diary_text = L("Karena supmu kosong, kamu segera menyambar 1 Perkakas di dekat %s lalu lari kembali ke %s.", "Out of soup, you snatched 1 Toolkit by the %s and dashed back into %s.") % [db_ent, get_home_name()]
+				_set_custom_diary_bi(
+					"Karena supmu kosong, kamu segera menyambar 1 Perkakas di dekat %s lalu lari kembali ke %s." % [db_ent_id, get_slot_name_lang("home", "id")],
+					"Out of soup, you snatched 1 Toolkit by the %s and dashed back into %s." % [db_ent_en, get_slot_name_lang("home", "en")]
+				)
 				outcome = L("Supmu habis! Kamu menyambar +1 Perkakas di lantai lalu segera mengamankan diri di %s!", "Out of soup! You grabbed +1 Toolkit off the floor and bolted back to %s!") % get_home_name()
 		"day_bandit_give_water":
-			diary_mode = "custom"
-			var db_next_w: String = L("kamar sebelah", "next door") if current_chapter == 1 else L("sektor sebelah", "the adjacent sector")
-			var db_ent_w: String = L("pintu", "door") if current_chapter == 1 else L("akses masuk", "entrance")
+			var db_next_w_id := "kamar sebelah" if current_chapter == 1 else "sektor sebelah"
+			var db_next_w_en := "next door" if current_chapter == 1 else "the adjacent sector"
+			var db_ent_w_id := "pintu" if current_chapter == 1 else "akses masuk"
+			var db_ent_w_en := "door" if current_chapter == 1 else "entrance"
 			if inventory["water"] > 0:
 				inventory["water"] -= 1
 				inventory["medkit"] += 1
@@ -4281,16 +4599,22 @@ func resolve_vn_action(action_id: String) -> String:
 				record_item_change(L("%s Air -1", "%s Water -1") % ico("water"))
 				record_item_change(L("%s P3K +1", "%s Medkit +1") % ico("medkit"))
 				record_item_change(L("%s Perkakas +1", "%s Toolkit +1") % ico("toolkit"))
-				morning_diary_text = L("Kamu menukar 1 Botol Air dengan penjarah di %s dan memperoleh Kotak P3K serta Perkakas.", "You traded 1 Water Bottle at %s for a Medkit and Toolkit.") % db_next_w
+				_set_custom_diary_bi(
+					"Kamu menukar 1 Botol Air dengan penjarah di %s dan memperoleh Kotak P3K serta Perkakas." % db_next_w_id,
+					"You traded 1 Water Bottle at %s for a Medkit and Toolkit." % db_next_w_en
+				)
 				outcome = L("Penjarah itu menenggak 1 Botol Airmu lalu melempar +1 Kotak P3K dan +1 Perkakas kepadamu!", "The looter gulped your Water and tossed over +1 Medkit and +1 Toolkit!")
 			else:
 				inventory["toolkit"] += 1
 				record_item_change(L("%s Perkakas +1", "%s Toolkit +1") % ico("toolkit"))
-				morning_diary_text = L("Karena airmu habis, kamu menyambar 1 Perkakas di dekat %s lalu lari kembali ke %s.", "Out of water, you snatched 1 Toolkit by the %s and fled back to %s.") % [db_ent_w, get_home_name()]
+				_set_custom_diary_bi(
+					"Karena airmu habis, kamu menyambar 1 Perkakas di dekat %s lalu lari kembali ke %s." % [db_ent_w_id, get_slot_name_lang("home", "id")],
+					"Out of water, you snatched 1 Toolkit by the %s and fled back to %s." % [db_ent_w_en, get_slot_name_lang("home", "en")]
+				)
 				outcome = L("Airmu habis! Kamu menyambar +1 Perkakas lalu bergegas kembali ke %s!", "Out of water! You snatched +1 Toolkit and rushed back to %s!") % get_home_name()
 		"day_bandit_fight":
-			diary_mode = "custom"
-			var db_next_f: String = L("kamar tetangga", "next door") if current_chapter == 1 else L("sektor sebelah", "the adjacent sector")
+			var db_next_f_id := "kamar tetangga" if current_chapter == 1 else "sektor sebelah"
+			var db_next_f_en := "next door" if current_chapter == 1 else "the adjacent sector"
 			if use_weapon_on_loot and inventory["weapon"]:
 				var wear := _consume_weapon_durability()
 				inventory["food"] += 1
@@ -4298,27 +4622,39 @@ func resolve_vn_action(action_id: String) -> String:
 				run_stats["enemies_defeated"] = int(run_stats.get("enemies_defeated", 0)) + 1
 				record_item_change(L("%s Sup +1", "%s Soup +1") % ico("food"))
 				record_item_change(L("%s Air +1", "%s Water +1") % ico("water"))
-				morning_diary_text = L("Kamu menghantam penjarah di %s dengan Pipa Besi hingga ia kabur meninggalkan ransel makanan dan minumannya!", "You struck the looter at %s with your Iron Pipe, driving him off and claiming his food & water pack!") % db_next_f
+				_set_custom_diary_bi(
+					"Kamu menghantam penjarah di %s dengan Pipa Besi hingga ia kabur meninggalkan ransel makanan dan minumannya!" % db_next_f_id,
+					"You struck the looter at %s with your Iron Pipe, driving him off and claiming his food & water pack!" % db_next_f_en
+				)
 				outcome = L("Pukulan Pipa Besimu membuatnya lari terbirit-birit! Kamu mendapatkan +1 Sup dan +1 Air!%s", "Your Iron Pipe sent him running! Gained +1 Soup and +1 Water!%s") % wear
 			else:
 				var dmg_b := apply_combat_damage(22)
 				health = clampi(health - dmg_b, 0, 100)
 				is_injured = true
 				record_item_change(L("%s Terluka", "%s Injured") % ico("medkit"))
-				morning_diary_text = L("Kamu nekat menantang penjarah tanpa membawa Pipa Besi! Bahumu terluka terkena pukulan sebelum kamu berhasil kabur.", "You confronted the looter empty-handed! You took a brutal hit before retreating.")
+				_set_custom_diary_bi(
+					"Kamu nekat menantang penjarah tanpa membawa Pipa Besi! Bahumu terluka terkena pukulan sebelum kamu berhasil kabur.",
+					"You confronted the looter empty-handed! You took a brutal hit before retreating."
+				)
 				outcome = L("Kamu tidak membawa senjata! Penjarah itu melukaimu (-%d%% HP) sebelum kamu berhasil lari kembali ke %s!", "Unarmed! The looter wounded you (-%d%% HP) before you scrambled back to %s!") % [dmg_b, get_home_name()]
 				_check_immediate_death(L("Kamu tewas akibat luka parah setelah bertarung tangan kosong melawan penjarah.", "You perished from heavy injuries after fighting an armed looter barehanded."))
 		"day_bandit_grab_run":
-			diary_mode = "custom"
-			var db_next_g: String = L("kamar sebelah", "neighboring room") if current_chapter == 1 else L("sektor sebelah", "adjacent sector")
+			var db_next_g_id := "kamar sebelah" if current_chapter == 1 else "sektor sebelah"
+			var db_next_g_en := "neighboring room" if current_chapter == 1 else "adjacent sector"
 			inventory["toolkit"] += 1
 			record_item_change(L("%s Perkakas +1", "%s Toolkit +1") % ico("toolkit"))
-			morning_diary_text = L("Dengan gerak cepat kamu menyambar kotak perkakas di %s lalu mengamankan diri kembali di %s.", "Moving fast, you snatched a toolkit from the %s and bolted back inside %s.") % [db_next_g, get_home_name()]
+			_set_custom_diary_bi(
+				"Dengan gerak cepat kamu menyambar kotak perkakas di %s lalu mengamankan diri kembali di %s." % [db_next_g_id, get_slot_name_lang("home", "id")],
+				"Moving fast, you snatched a toolkit from the %s and bolted back inside %s." % [db_next_g_en, get_slot_name_lang("home", "en")]
+			)
 			outcome = L("Kamu berhasil menyambar +1 Kotak Perkakas dan kembali ke %s dengan selamat!", "Snatched +1 Toolkit and escaped safely back to %s!") % get_home_name()
 		"day_bandit_retreat":
-			diary_mode = "custom"
-			var db_next_r: String = L("kamar sebelah", "next door") if current_chapter == 1 else L("sektor sebelah", "the adjacent spot")
-			morning_diary_text = L("Kamu memilih mundur dari %s untuk menghindari pertikaian yang bisa memancing zombie.", "You backed away quietly from %s to avoid noise that would attract infected.") % db_next_r
+			var db_next_r_id := "kamar sebelah" if current_chapter == 1 else "sektor sebelah"
+			var db_next_r_en := "next door" if current_chapter == 1 else "the adjacent spot"
+			_set_custom_diary_bi(
+				"Kamu memilih mundur dari %s untuk menghindari pertikaian yang bisa memancing zombie." % db_next_r_id,
+				"You backed away quietly from %s to avoid noise that would attract infected." % db_next_r_en
+			)
 			outcome = L("Kamu mundur perlahan dan menutup akses lokasi tersebut dari luar.", "You backed off calmly and closed the access from outside.")
 
 		# --- NIGHT: HAZMAT SUPPLY ---
@@ -4579,7 +4915,7 @@ func resolve_vn_action(action_id: String) -> String:
 			_refresh_status_flags()
 			var nh_next: String = L("ke pos pemantau berikutnya", "toward the next outpost") if current_chapter >= 4 else L("ke titik evakuasi", "toward the evac zone")
 			var nh_fix: String = L("menguatkan rangka sheltermu", "anchored your shelter frame") if current_chapter == 4 else L("memasang pengait baja di aksesmu", "bolted a steel latch onto your entry")
-			outcome = L("Kurir itu %s (+15% Barikade) lalu melanjutkan perjalanan %s.", "The courier %s (+15% Barricade) and headed %s.") % [nh_fix, nh_next]
+			outcome = L("Kurir itu %s (+15%% Barikade) lalu melanjutkan perjalanan %s.", "The courier %s (+15%% Barricade) and headed %s.") % [nh_fix, nh_next]
 
 		# --- NIGHT: REFUGEE TECH RINA (FAIR FOOD OR WATER) ---
 		"nrt_give_water":
@@ -4662,16 +4998,190 @@ func resolve_vn_action(action_id: String) -> String:
 				is_injured = true
 				outcome = L("Airmu habis! Kamu terpaksa menahan terobosan dengan tubuhmu hingga terluka (-%d%% HP)!", "Out of water! You braced the breach with your body and took injuries (-%d%% HP)!") % dmg_bw
 
+		# --- NIGHT: INTERACTIVE ZOMBIE & UNDER-DOOR CHOICES ---
+		"nzd_pipe":
+			if inventory.get("weapon", false):
+				var wear_z := _consume_weapon_durability()
+				run_stats["enemies_defeated"] = int(run_stats.get("enemies_defeated", 0)) + 1
+				inventory["food"] += 1
+				inventory["water"] += 1
+				inventory["toolkit"] += 1
+				record_item_change(L("%s Sup +1", "%s Soup +1") % ico("food"))
+				record_item_change(L("%s Air +1", "%s Water +1") % ico("water"))
+				record_item_change(L("%s Perkakas +1", "%s Toolkit +1") % ico("toolkit"))
+				outcome = L("CRACK! Kamu melumpuhkan Zombie Kurir itu dengan Pipa Besi (+1 Sup, +1 Air, +1 Perkakas)%s!", "CRACK! You downed the Courier Zombie with your Iron Pipe (+1 Soup, +1 Water, +1 Toolkit)%s!") % wear_z
+			else:
+				var dmg_z := apply_combat_damage(26)
+				health = clampi(health - dmg_z, 0, 100)
+				is_injured = true
+				record_item_change(L("%s Terluka", "%s Injured") % ico("medkit"))
+				outcome = L("Pipa Besimu hilang/patah! Terinfeksi melukaimu (-%d%% HP) sebelum pintu terbanting!", "Without a pipe, the infected clawed you (-%d%% HP) before you slammed it shut!") % dmg_z
+		"nzd_bait":
+			if inventory["food"] > 0:
+				inventory["food"] -= 1
+				sanity = clampi(sanity + 5, 0, 100)
+				record_item_change(L("%s Sup -1", "%s Soup -1") % ico("food"))
+				outcome = L("Kamu melempar 1 Kaleng Sup ke ujung lorong! Terinfeksi langsung mengejarnya (+5% Waras, tanpa kerusakan!).", "You hurled 1 Canned Soup down the corridor! The infected chased it away (+5% Sanity, 0 damage!).")
+			else:
+				barricade = clampi(barricade - 12, 0, 100)
+				outcome = L("Kaleng sup kosong! Kamu terpaksa mendorong paksa pintunya rapat (-12% Barikade).", "Out of soup! You shoved the barrier shut by force (-12% Barricade).")
+		"nzd_slam":
+			barricade = clampi(barricade - 8, 0, 100)
+			outcome = L("BRAK! Kamu menendang zombie mundur & mengunci kembali akses (-8% Barikade, aman dari luka).", "SLAM! You shoved the infected back and bolted shut (-8% Barricade, zero injury).")
+
+		"nud_reply_basic", "nud_quiet_basic", "nud_reply_med", "nud_quiet_med":
+			var is_med_reward: bool = action_id.ends_with("_med")
+			var is_reply_mode: bool = action_id.begins_with("nud_reply")
+			if is_reply_mode:
+				sanity = clampi(sanity + 15, 0, 100)
+				quest_flags["siska_trust"] = int(quest_flags.get("siska_trust", 0)) + 1
+			else:
+				sanity = clampi(sanity + 8, 0, 100)
+				barricade = clampi(barricade + 3, 0, 100)
+			_refresh_status_flags()
+			if is_med_reward:
+				inventory["medkit"] += 1
+				inventory["water"] += 1
+				record_item_change(L("%s P3K +1", "%s Medkit +1") % ico("medkit"))
+				record_item_change(L("%s Air +1", "%s Water +1") % ico("water"))
+				outcome = L("Paket medis militer diamankan (+1 P3K & +1 Air)! %s", "Military med parcel secured (+1 Medkit & +1 Water)! %s") % (L("Balasan catatanmu memberi +15% Waras.", "Your reply note granted +15% Sanity.") if is_reply_mode else L("Segel akses dirapikan (+3% Barikade).", "Seal tightened (+3% Barricade)."))
+			else:
+				inventory["food"] += 1
+				inventory["rat_poison"] += 1
+				record_item_change(L("%s Sup +1", "%s Soup +1") % ico("food"))
+				record_item_change(L("%s Racun +1", "%s Poison +1") % ico("poison"))
+				outcome = L("Bingkisan darurat diamankan (+1 Sup & +1 Racun Tikus)! %s", "Emergency parcel secured (+1 Soup & +1 Rat Poison)! %s") % (L("Balasan catatanmu memberi +15% Waras.", "Your reply note granted +15% Sanity.") if is_reply_mode else L("Segel akses dirapikan (+3% Barikade).", "Seal tightened (+3% Barricade)."))
+		"nud_leave":
+			outcome = L("Kamu memilih berhati-hati dan membiarkan bungkusan itu di luar.", "You played it safe and left the mysterious parcel outside.")
+
+		# --- MORNING KNOCK RESOLVERS ---
+		"mn_share_water":
+			if inventory["water"] > 0:
+				inventory["water"] -= 1
+				inventory["food"] += 1
+				sanity = clampi(sanity + 8, 0, 100)
+				quest_flags["siska_trust"] = int(quest_flags.get("siska_trust", 0)) + 1
+				record_item_change(L("%s Air -1", "%s Water -1") % ico("water"))
+				record_item_change(L("%s Sup +1", "%s Soup +1") % ico("food"))
+				outcome = L("%s tersenyum lega & menukar 1 Botol Airmu dengan +1 Kaleng Sup hangat (+8%% Waras)!", "%s smiled gratefully & swapped your 1 Water for +1 warm Canned Soup (+8%% Sanity)!") % nb_n
+			else:
+				sanity = clampi(sanity + 5, 0, 100)
+				outcome = L("Airmu sedang habis, tetapi mengobrol pagi dengan %s tetap menenangkan (+5%% Waras).", "You had no spare water, yet chatting with %s steadied your nerves (+5%% Sanity).") % nb_n
+		"mn_share_food":
+			if inventory["food"] > 0:
+				inventory["food"] -= 1
+				inventory["water"] += 1
+				sanity = clampi(sanity + 8, 0, 100)
+				quest_flags["siska_trust"] = int(quest_flags.get("siska_trust", 0)) + 1
+				record_item_change(L("%s Sup -1", "%s Soup -1") % ico("food"))
+				record_item_change(L("%s Air +1", "%s Water +1") % ico("water"))
+				outcome = L("%s menukar 1 Kaleng Supmu dengan +1 Botol Air Bersih (+8%% Waras)!", "%s traded your 1 Canned Soup for +1 Clean Water Bottle (+8%% Sanity)!") % nb_n
+			else:
+				sanity = clampi(sanity + 5, 0, 100)
+				outcome = L("Supmu habis, tapi %s mendoakan keselamatanmu sebelum kembali (+5%% Waras).", "Out of soup, yet %s wished you luck before slipping back (+5%% Sanity).") % nb_n
+		"mn_share_intel":
+			sanity = clampi(sanity + 6, 0, 100)
+			outcome = L("%s membisikkan info pagi: %s (+6%% Waras)", "%s shared a morning tip: %s (+6%% Sanity)") % [nb_n, _get_daily_radio_broadcast()]
+
+		"mh_ask_supply":
+			inventory["medkit"] += 1
+			record_item_change(L("%s P3K +1", "%s Medkit +1") % ico("medkit"))
+			outcome = L("Petugas Hazmat menyerahkan +1 Kotak P3K pagi untuk persediaan darurat!", "Dawn Hazmat officer handed over +1 Medkit for emergency triage!")
+		"mh_ask_routes":
+			sanity = clampi(sanity + 10, 0, 100)
+			outcome = L("Laporan pagi Hazmat: %s (+10%% Waras)", "Hazmat morning brief: %s (+10%% Sanity)") % _get_daily_radio_broadcast()
+		"mh_trade_barricade":
+			if inventory["food"] > 0:
+				inventory["food"] -= 1
+				barricade = clampi(barricade + 20, 0, 100)
+				record_item_change(L("%s Sup -1", "%s Soup -1") % ico("food"))
+				outcome = L("Regu Hazmat menerima 1 Sup dan mengelas penguat ekstra di pintumu (+20% Barikade)!", "Hazmat squad took 1 Soup and bolted extra braces onto your barrier (+20% Barricade)!")
+			else:
+				barricade = clampi(barricade + 8, 0, 100)
+				outcome = L("Supmu kosong, tetapi mereka tetap membantu mengencangkan baut pengaman (+8% Barikade).", "Out of soup, yet they still tightened loose barrier bolts (+8% Barricade).")
+
+		"ms_swap_soup":
+			if inventory["food"] > 0:
+				inventory["food"] -= 1
+				inventory["power_cell"] = int(inventory.get("power_cell", 0)) + 1
+				inventory["toolkit"] += 1
+				record_item_change(L("%s Sup -1", "%s Soup -1") % ico("food"))
+				record_item_change(L("%s Baterai +1", "%s Cell +1") % ico("cell"))
+				record_item_change(L("%s Perkakas +1", "%s Toolkit +1") % ico("toolkit"))
+				outcome = L("Deal! Kamu menukar 1 Sup dengan +1 Sel Baterai & +1 Perkakas!", "Deal! Swapped 1 Soup for +1 Power Cell & +1 Toolkit!")
+			else:
+				outcome = L("Supmu habis! Pedagang itu langsung pergi meninggalkan pintu.", "Out of soup! The scavenger packed up and left.")
+		"ms_swap_water":
+			if inventory["water"] > 0:
+				inventory["water"] -= 1
+				record_item_change(L("%s Air -1", "%s Water -1") % ico("water"))
+				if not bool(inventory.get("has_radio", false)) and int(inventory.get("radio_parts", 0)) < 3:
+					inventory["radio_parts"] = int(inventory.get("radio_parts", 0)) + 1
+					record_item_change(L("%s Part Radio +1", "%s Radio Part +1") % ico("radio"))
+					outcome = L("Deal! Kamu menukar 1 Air dengan +1 Komponen Radio!", "Deal! Swapped 1 Water for +1 Radio Module!")
+				else:
+					inventory["rat_poison"] += 1
+					record_item_change(L("%s Racun +1", "%s Poison +1") % ico("poison"))
+					outcome = L("Deal! Kamu menukar 1 Air dengan +1 Racun Hama!", "Deal! Swapped 1 Water for +1 Rat Poison!")
+			else:
+				outcome = L("Airmu habis! Pedagang itu langsung berlalu.", "Out of water! The scavenger walked away.")
+		"ms_decline":
+			outcome = L("Kamu menghemat logistik dan membiarkan pedagang itu berlalu.", "You conserved supplies and sent the scavenger on their way.")
+
+		"mr_brace_barricade":
+			barricade = clampi(barricade + 14, 0, 100)
+			outcome = L("Rina mengencangkan sekrup dan engsel pintu dalam 2 menit (+14% Barikade)!", "Rina tightened hinges and barrier locks in two minutes (+14% Barricade)!")
+		"mr_repair_pipe":
+			inventory["weapon"] = true
+			weapon_durability = mini(max_weapon_durability, weapon_durability + 1)
+			record_item_change(L("%s Pipa %d/%d", "%s Pipe %d/%d") % [ico("pipe"), weapon_durability, max_weapon_durability])
+			outcome = L("Rina memukul lurus bagian penyok Pipa Besimu (Ketahanan kini %d/%d)!", "Rina hammered out dents in your Iron Pipe (Durability now %d/%d)!") % [weapon_durability, max_weapon_durability]
+		"mr_chat_only":
+			sanity = clampi(sanity + 6, 0, 100)
+			outcome = L("Sapaan singkat dengan Rina bikin pagi terasa lebih manusiawi (+6% Waras).", "A quick morning check-in with Rina made survival feel a little more human (+6% Sanity).")
+
+		# --- 2-WAY RADIO COMMS CHOICES ---
+		"rc_sos_broadcast":
+			sanity = clampi(sanity + 8, 0, 100)
+			barricade = clampi(barricade - 4, 0, 100)
+			quest_flags["siska_trust"] = int(quest_flags.get("siska_trust", 0)) + 1
+			outcome = L("Suaramu dijawab penyintas lain dari blok seberang! Mental terasa jauh lebih kuat (+8% Waras, meski suara memancing sedikit gedoran -4% Barikade).", "Another survivor answered your SOS across the block! Huge morale boost (+8% Sanity, though noise drew -4% Barricade wear).")
+		"rc_decode_military":
+			sanity = clampi(sanity + 3, 0, 100)
+			outcome = L("Sandi Komando Militer terbaca (+3% Waras): ", "Military dispatch decoded (+3% Sanity): ") + _get_daily_radio_broadcast()
+		"rc_scan_cache":
+			if int(inventory.get("power_cell", 0)) < 1 and console_battery < 50:
+				inventory["power_cell"] = int(inventory.get("power_cell", 0)) + 1
+				record_item_change(L("%s Sel Baterai +1", "%s Power Cell +1") % ico("cell"))
+				outcome = L("Kamu melacak loker kurir terdekat & mengamankan +1 Sel Baterai cadangan!", "You tracked a nearby courier drop and salvaged +1 Power Cell!")
+			else:
+				inventory["water"] += 1
+				record_item_change(L("%s Air +1", "%s Water +1") % ico("water"))
+				outcome = L("Koordinat airdrop kecil dekat celah luar berhasil ditemukan (+1 Air Bersih)!", "Coordinates led to a small exterior stash (+1 Clean Water)!")
+
+		# --- CHARACTER TACTICAL CONSULTATION ---
+		"ct_routes":
+			var near_p := get_slot_code("405") if bool(quest_flags.get("has_keycard_405", false)) else get_slot_code("401")
+			outcome = L("Saran Rute Tercepat: Periksa %s terlebih dulu, kumpulkan Kartu Akses / Peta / Part Radio, atau bertahan penuh sampai Day 10!", "Fastest Route Advice: Sweep %s next for Keycard / Map / Radio Parts, or hold out cleanly until Day 10!") % near_p
+		"ct_breathe":
+			if not char_chat_used_today:
+				char_chat_used_today = true
+				sanity = clampi(sanity + 5, 0, 100)
+				_refresh_status_flags()
+				outcome = L("Kamu menarik napas panjang & menata pikiran di %s (+5%% Waras).", "You took steady breaths and grounded yourself at %s (+5%% Sanity).") % get_home_name()
+			else:
+				outcome = L("Pikiranmu sudah cukup tenang untuk hari ini. Ayo lanjutkan aksi bertahan hidup!", "Your mind is already steadied for today. Keep pushing forward!")
+		"ct_status":
+			var bar_msg := L("Barikade Kritis (%d%%) — segera perkuat!", "Barricade Critical (%d%%) — reinforce soon!") % barricade if barricade < 55 else L("Barikade Cukup Aman (%d%%).", "Barricade Steady (%d%%).") % barricade
+			var ev_msg := L("Ada Gangguan belum beres di Tab 3 Buku Catatan!", "Unresolved Disturbance waiting in Notebook Tab 3!") if has_unresolved_room_event() else L("Tidak ada gangguan aktif di dalam ruangan.", "No active interior disturbance right now.")
+			outcome = "%s %s" % [bar_msg, ev_msg]
+
 	outcome = adapt_text_for_chapter(outcome)
 	morning_diary_text = adapt_text_for_chapter(morning_diary_text)
 	last_action_note = outcome
 	_refresh_room_event_labels()
 	state_updated.emit()
 	return outcome
-
-func get_next_stage_calendar_day() -> int:
-	var next_st := mini(stage + 1, max_stages)
-	return int(get_stage_config(next_st)["calendar_day"])
 
 func get_next_stage_skip_label() -> String:
 	var next_st := mini(stage + 1, max_stages)
@@ -4686,6 +5196,8 @@ func advance_to_next_morning(night_summary: String) -> void:
 		var ch_title: String = str(ch_cfg["title_en"] if language == "en" else ch_cfg["title"])
 		var unlock_txt: String = L("\n\n🔓 CHAPTER %d KINI TERBUKA DI MENU UTAMA!", "\n\n🔓 CHAPTER %d IS NOW UNLOCKED IN THE MAIN MENU!") % (current_chapter + 1) if current_chapter < 5 else L("\n\n🏆 SELURUH 5 CHAPTER TELAH DITAKLUKKAN! TRUE SURVIVOR!", "\n\n🏆 ALL 5 CHAPTERS CONQUERED! TRUE SURVIVOR!")
 		var end_k: String = "hazmat" if current_chapter == 5 else ("helicopter" if current_chapter == 4 else ("tunnel" if current_chapter == 3 else "day30"))
+		# Bertahan 10 hari penuh juga selalu membuka koleksi Day 10 Survivor di Galeri Ending
+		unlock_ending_in_gallery("day30")
 		var win_badge: String = L("🏆 TRUE SURVIVOR • 5/5 CHAPTERS", "🏆 TRUE SURVIVOR • 5/5 CHAPTERS") if current_chapter >= 5 else (L("CHAPTER %d TAMAT", "CHAPTER %d CLEARED") % current_chapter)
 		var win_steps: String = "%s [color=#4ade80]✓ %s[/color]   ➔   %s [color=#4ade80]✓ %s[/color]   ➔   %s [color=#4ade80]✓ %s[/color]" % [
 			ico("food", 18), L("Bertahan 10 Hari", "Survived 10 Days"),
@@ -4705,9 +5217,11 @@ func advance_to_next_morning(night_summary: String) -> void:
 		)
 		return
 
-	var unresolved_penalty_note := ""
+	var unresolved_penalty_id := ""
+	var unresolved_penalty_en := ""
 	if not room_event_resolved and not current_room_event.is_empty():
-		unresolved_penalty_note = L("\n• Gangguan %s: ", "\n• %s Hazard: ") % get_home_name() + str(current_room_event.get("penalty_desc", ""))
+		unresolved_penalty_id = "\n• Gangguan %s: " % get_slot_name_lang("home", "id") + str(current_room_event.get("penalty_desc", ""))
+		unresolved_penalty_en = "\n• %s Hazard: " % get_slot_name_lang("home", "en") + str(current_room_event.get("penalty_desc_en", current_room_event.get("penalty_desc", "")))
 
 	stage = mini(stage + 1, max_stages)
 	var cfg := get_stage_config(stage)
@@ -4724,42 +5238,44 @@ func advance_to_next_morning(night_summary: String) -> void:
 	console_battery = clampi(console_battery + solar_bonus_cap, 0, 100)
 	if bool(crafted_upgrades.get("solar_booster", false)):
 		sanity = clampi(sanity + (8 if current_chapter == 4 else 5), 0, 100)
-	diary_mode = "custom"
 	_refresh_status_flags()
 	door_used_today = false
 	radio_used_today = false
 	game_played_today = false
+	cctv_scouted_today = false
+	radar_calibrated_today = false
+	chapter_prop_used_today = false
+	window_recon_rewarded_today = false
+	char_chat_used_today = false
 
-	var rain_bonus_note := ""
+	var rain_bonus_id := ""
+	var rain_bonus_en := ""
 	if bool(crafted_upgrades.get("rain_catcher", false)) and (current_chapter == 4 or (stage % 2 == 1)):
 		inventory["water"] += 1
 		if current_chapter == 3:
 			record_item_change(L("%s Air Filter +1", "%s Filtered Water +1") % ico("water"))
-			rain_bonus_note = L("\n• 🧪 Penyaring Kondensasi Pipa basement menghasilkan +1 Botol Air Bersih pagi ini!", "\n• 🧪 Your Basement Pipe Condensation Filter produced +1 Clean Water Bottle this morning!")
+			rain_bonus_id = "\n• 🧪 Penyaring Kondensasi Pipa basement menghasilkan +1 Botol Air Bersih pagi ini!"
+			rain_bonus_en = "\n• 🧪 Your Basement Pipe Condensation Filter produced +1 Clean Water Bottle this morning!"
 		elif current_chapter == 4:
 			record_item_change(L("%s Air Hujan +1", "%s Rainwater +1") % ico("water"))
-			rain_bonus_note = L("\n• 🌧️ Penampung Hujan Atap mengumpulkan +1 Botol Air Bersih pagi ini!", "\n• 🌧️ Your Rooftop Rain Catcher collected +1 Clean Water Bottle this morning!")
+			rain_bonus_id = "\n• 🌧️ Penampung Hujan Atap mengumpulkan +1 Botol Air Bersih pagi ini!"
+			rain_bonus_en = "\n• 🌧️ Your Rooftop Rain Catcher collected +1 Clean Water Bottle this morning!"
 		else:
 			record_item_change(L("%s Air Hujan +1", "%s Rainwater +1") % ico("water"))
-			rain_bonus_note = L("\n• 🌧️ Penampung Air Hujan jendela menghasilkan +1 Botol Air Bersih pagi ini!", "\n• 🌧️ Your window Rainwater Catcher produced +1 Clean Water Bottle this morning!")
+			rain_bonus_id = "\n• 🌧️ Penampung Air Hujan jendela menghasilkan +1 Botol Air Bersih pagi ini!"
+			rain_bonus_en = "\n• 🌧️ Your window Rainwater Catcher produced +1 Clean Water Bottle this morning!"
 
-	var diary_body := _get_stage_diary_body(stage)
-	var skip_prefix := ""
-	if not last_time_skip_note.is_empty():
-		skip_prefix = "[color=#b45309][b]⏳ %s[/b] %s[/color]\n\n" % [
-			last_time_skip_note,
-			L("Kamu menjatah logistik secara hemat selama hari-hari isolasi berlalu.", "You rationed supplies carefully as days of lockdown slipped by.")
-		]
+	var diary_body_id := _get_stage_diary_body_lang(stage, "id")
+	var diary_body_en := _get_stage_diary_body_lang(stage, "en")
+	var skip_id := str(cfg.get("skip_label", ""))
+	var skip_en := str(cfg.get("skip_label_en", skip_id))
+	var skip_prefix_id := ("[color=#b45309][b]⏳ %s[/b] Kamu menjatah logistik secara hemat selama hari-hari isolasi berlalu.[/color]\n\n" % skip_id) if not skip_id.is_empty() else ""
+	var skip_prefix_en := ("[color=#b45309][b]⏳ %s[/b] You rationed supplies carefully as days of lockdown slipped by.[/color]\n\n" % skip_en) if not skip_en.is_empty() else ""
 
-	morning_diary_text = "%s%s\n\n[b]%s[/b] %s%s%s" % [
-		skip_prefix,
-		diary_body,
-		L("Ringkasan Malam:", "Night Summary:"),
-		night_summary,
-		unresolved_penalty_note,
-		rain_bonus_note
-	]
-	last_action_note = L("☀️ Pagi Hari ke-%d.", "☀️ Morning of Day %d.") % day
+	var full_id := "%s%s\n\n[b]Ringkasan Malam:[/b] %s%s%s" % [skip_prefix_id, diary_body_id, night_summary, unresolved_penalty_id, rain_bonus_id]
+	var full_en := "%s%s\n\n[b]Night Summary:[/b] %s%s%s" % [skip_prefix_en, diary_body_en, night_summary, unresolved_penalty_en, rain_bonus_en]
+	_set_custom_diary_bi(full_id, full_en)
+	_set_action_note_bi("☀️ Pagi Hari ke-%d." % day, "☀️ Morning of Day %d." % day)
 	_generate_daily_room_event()
 	save_game()
 	state_updated.emit()

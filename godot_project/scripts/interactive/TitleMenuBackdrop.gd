@@ -14,8 +14,10 @@ var embers: Array[Dictionary] = []
 var zombies: Array[Dictionary] = []
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2.ZERO
 	size = Vector2(1280.0, 720.0)
+	custom_minimum_size = Vector2(1280.0, 720.0)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	char_tex = _load_tex_safe("res://assets/characters/char_raka.svg")
@@ -171,7 +173,7 @@ func _draw() -> void:
 	_draw_menu_baliho(fnt)
 
 func _draw_menu_baliho(fnt: Font) -> void:
-	var board_r := Rect2(22.0, 102.0, 282.0, 444.0)
+	var board_r := Rect2(20.0, 102.0, 300.0, 444.0)
 	var pillar_cx: float = board_r.position.x + board_r.size.x * 0.5
 
 	# Tiang Baja Utama & Pondasi Beton Menancap di Trotoar

@@ -7,8 +7,10 @@ extends Control
 var anim_t: float = 0.0
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2.ZERO
 	size = Vector2(1280.0, 720.0)
+	custom_minimum_size = Vector2(1280.0, 720.0)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _process(delta: float) -> void:
@@ -72,9 +74,15 @@ func _draw() -> void:
 
 		draw_rect(Rect2(954.0, 148.0, 76.0, 102.0), Color(0.16, 0.19, 0.24, 1.0), true)
 		draw_rect(Rect2(954.0, 148.0, 76.0, 102.0), Color(0.06, 0.07, 0.09, 1.0), false, 3.0)
-		var blink: bool = fmod(anim_t, 1.1) < 0.55
+		var ch2_short: bool = GameState.has_unresolved_room_event() and str(GameState.current_room_event.get("id", "")) == "short_circuit"
+		var blink: bool = fmod(anim_t, 0.35 if ch2_short else 1.1) < (0.17 if ch2_short else 0.55)
 		draw_circle(Vector2(976.0, 174.0), 5.0, Color(1.0, 0.25, 0.20, 1.0) if blink else Color(0.35, 0.10, 0.10, 1.0))
-		draw_circle(Vector2(1002.0, 174.0), 5.0, Color(0.98, 0.78, 0.22, 1.0))
+		draw_circle(Vector2(1002.0, 174.0), 5.0, Color(1.0, 0.85, 0.24, 1.0) if (not ch2_short or not blink) else Color(0.35, 0.20, 0.05, 1.0))
+		if ch2_short and fmod(anim_t, 0.9) < 0.24:
+			var spk_c := Vector2(992.0, 212.0)
+			draw_circle(spk_c, 16.0, Color(1.0, 0.84, 0.28, 0.45))
+			draw_line(spk_c, spk_c + Vector2(-14.0, 16.0), Color(1.0, 0.92, 0.45, 0.95), 2.5)
+			draw_line(spk_c, spk_c + Vector2(12.0, 19.0), Color(1.0, 0.78, 0.28, 0.95), 2.5)
 
 		_draw_chapter_furniture(2)
 		# Garis Rolling Door pada pintu lobi kiri
@@ -122,6 +130,14 @@ func _draw() -> void:
 			var dx: float = 510.0 + float(di) * 185.0
 			var dy: float = lerpf(94.0, 558.0, dp * dp)
 			draw_circle(Vector2(dx, dy), 3.0, Color(0.55, 0.90, 0.72, 0.62))
+		var ch3_leak: bool = GameState.has_unresolved_room_event() and str(GameState.current_room_event.get("id", "")) in ["green_pipe", "gas_vent"]
+		if ch3_leak:
+			for gi in range(4):
+				var gp: float = fmod(anim_t * 0.65 + float(gi) * 0.25, 1.0)
+				var gx: float = 734.0 + sin(anim_t * 3.0 + float(gi)) * 18.0
+				var gy: float = 220.0 - gp * 95.0
+				draw_circle(Vector2(gx, gy), 12.0 + gp * 16.0, Color(0.28, 0.92, 0.40, (1.0 - gp) * 0.34))
+			draw_rect(Rect2(435.0, 125.0, 235.0, 187.0), Color(0.24, 0.88, 0.36, 0.16 + 0.10 * sin(anim_t * 4.0)), true)
 		_draw_chapter_furniture(3)
 
 	elif ch == 4:

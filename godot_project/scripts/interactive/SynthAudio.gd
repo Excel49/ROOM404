@@ -29,9 +29,22 @@ static func play(player: AudioStreamPlayer, key: String, sfx_vol: float = 0.85, 
 	var stream := get_sfx(key)
 	if stream == null:
 		return
+	var sfx_bus_idx := AudioServer.get_bus_index(&"SFX")
+	var rel_vol := sfx_vol
+	if sfx_bus_idx >= 0:
+		player.bus = &"SFX"
+		var master_sfx := 1.0
+		var tree := player.get_tree()
+		if tree != null and tree.root != null:
+			var gs := tree.root.get_node_or_null("GameState")
+			if gs != null and "sfx_volume" in gs:
+				master_sfx = float(gs.get("sfx_volume"))
+		if master_sfx <= 0.001:
+			return
+		rel_vol = clampf(sfx_vol / master_sfx, 0.0, 1.0)
 	player.stream = stream
-	player.pitch_scale = randf_range(pitch_min, pitch_max)
-	player.volume_db = _vol_to_db(sfx_vol)
+	player.pitch_scale = pitch_min if is_equal_approx(pitch_min, pitch_max) else randf_range(pitch_min, pitch_max)
+	player.volume_db = _vol_to_db(rel_vol)
 	player.play()
 
 static func _pack_pcm(samples: PackedFloat32Array) -> AudioStreamWAV:

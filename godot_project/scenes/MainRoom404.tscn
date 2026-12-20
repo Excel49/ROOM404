@@ -298,11 +298,11 @@ vertical_alignment = 1
 
 [node name="SpeechBubble" type="Panel" parent="CanvasLayerUI" unique_id=1990000104]
 visible = false
-offset_left = 635.0
-offset_top = 186.0
-offset_right = 925.0
-offset_bottom = 286.0
-pivot_offset = Vector2(145, 50)
+offset_left = 610.0
+offset_top = 176.0
+offset_right = 940.0
+offset_bottom = 290.0
+pivot_offset = Vector2(165, 57)
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_tooltip")
 
@@ -311,10 +311,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 8.0
-offset_right = -10.0
-offset_bottom = -8.0
+offset_left = 14.0
+offset_top = 10.0
+offset_right = -14.0
+offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.98, 0.94, 0.82, 1)
@@ -322,7 +322,7 @@ theme_override_font_sizes/font_size = 14
 text = "Kamar 404 masih aman..."
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
 
 [node name="RoomInteractiveHotspots" type="Control" parent="CanvasLayerUI" unique_id=1414586068]
 visible = false
@@ -817,40 +817,40 @@ text = " 🧠 "
 
 [node name="DayBadge" type="Panel" parent="CanvasLayerUI/TopHUD" unique_id=1601802041]
 layout_mode = 0
-offset_left = 1070.0
+offset_left = 1018.0
 offset_top = 10.0
 offset_right = 1266.0
 offset_bottom = 104.0
 
 [node name="DayBigLabel" type="Label" parent="CanvasLayerUI/TopHUD/DayBadge" unique_id=1869053591]
 layout_mode = 0
-offset_left = 6.0
+offset_left = 8.0
 offset_top = 4.0
-offset_right = 190.0
+offset_right = 240.0
 offset_bottom = 38.0
 theme_override_colors/font_color = Color(0.98, 0.85, 0.25, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 text = "☀️ DAY 1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="LevelSubLabel" type="Label" parent="CanvasLayerUI/TopHUD/DayBadge" unique_id=1869053592]
 layout_mode = 0
-offset_left = 6.0
+offset_left = 8.0
 offset_top = 38.0
-offset_right = 190.0
+offset_right = 240.0
 offset_bottom = 60.0
 theme_override_colors/font_color = Color(0.29, 0.87, 0.5, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 13
 text = "☣ LVL 1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="TimePhaseLabel" type="Label" parent="CanvasLayerUI/TopHUD/DayBadge" unique_id=1990000202]
 layout_mode = 0
-offset_left = 6.0
+offset_left = 8.0
 offset_top = 62.0
-offset_right = 190.0
+offset_right = 240.0
 offset_bottom = 88.0
 theme_override_colors/font_color = Color(0.98, 0.94, 0.78, 1)
 theme_override_font_sizes/font_size = 12
@@ -860,9 +860,9 @@ vertical_alignment = 1
 
 [node name="BtnBackToTitle" type="Button" parent="CanvasLayerUI/TopHUD" unique_id=644494414]
 layout_mode = 0
-offset_left = 1000.0
+offset_left = 948.0
 offset_top = 16.0
-offset_right = 1058.0
+offset_right = 1006.0
 offset_bottom = 62.0
 tooltip_text = "Menu Utama"
 theme_override_font_sizes/font_size = 22
@@ -971,22 +971,23 @@ stretch_mode = 5
 
 [node name="DoorTitle" type="Label" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=1732099560]
 layout_mode = 0
-offset_left = 290.0
-offset_top = 18.0
-offset_right = 730.0
+offset_left = 140.0
+offset_top = 16.0
+offset_right = 880.0
 offset_bottom = 54.0
 theme_override_colors/font_color = Color(0.98, 0.84, 0.28, 1)
 theme_override_font_sizes/font_size = 21
 text = "LORONG APARTEMEN — LANTAI 4"
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="DoorSub" type="Label" parent="CanvasLayerUI/DoorActionModal/DoorCard" unique_id=736586711]
 layout_mode = 0
-offset_left = 170.0
-offset_top = 61.0
-offset_right = 850.0
-offset_bottom = 87.0
+offset_left = 120.0
+offset_top = 58.0
+offset_right = 900.0
+offset_bottom = 90.0
 theme_override_colors/font_color = Color(0.88, 0.84, 0.76, 1)
 theme_override_font_sizes/font_size = 15
 text = "Klik langsung pintu kamar tetangga atau troli logistik di tengah lorong."
@@ -1554,20 +1555,22 @@ stretch_mode = 5
 
 [node name="DayHeaderLabel" type="Label" parent="CanvasLayerUI/NotebookModal/BookGraphic" unique_id=1477463230]
 layout_mode = 0
-offset_left = 235.0
-offset_top = 72.0
-offset_right = 640.0
+offset_left = 224.0
+offset_top = 68.0
+offset_right = 666.0
 offset_bottom = 122.0
 theme_override_colors/font_color = Color(0.12, 0.09, 0.06, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 24
 text = "DAY 1"
 horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="PageBodyText" type="RichTextLabel" parent="CanvasLayerUI/NotebookModal/BookGraphic" unique_id=1333764477]
 layout_mode = 0
-offset_left = 235.0
+offset_left = 228.0
 offset_top = 126.0
-offset_right = 655.0
+offset_right = 662.0
 offset_bottom = 352.0
 theme_override_colors/default_color = Color(0.14, 0.1, 0.06, 1)
 theme_override_font_sizes/normal_font_size = 16
@@ -1599,10 +1602,10 @@ text = "🔧 Gebuk Pakai Pipa Besi"
 
 [node name="BottomIconsLabel" type="Label" parent="CanvasLayerUI/NotebookModal/BookGraphic" unique_id=2108927732]
 layout_mode = 0
-offset_left = 230.0
+offset_left = 224.0
 offset_top = 446.0
-offset_right = 660.0
-offset_bottom = 480.0
+offset_right = 666.0
+offset_bottom = 482.0
 theme_override_colors/font_color = Color(0.25, 0.18, 0.1, 1)
 theme_override_font_sizes/font_size = 14
 text = "🍲 3  |  💧 3  |  ➕ 1  |  🧪 1  |  🧰 1  |  📻 1/3"
@@ -2347,52 +2350,52 @@ horizontal_alignment = 1
 
 [node name="BtnGalTab1" type="Button" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039613]
 layout_mode = 0
-offset_left = 48.0
+offset_left = 32.0
 offset_top = 56.0
-offset_right = 224.0
+offset_right = 216.0
 offset_bottom = 98.0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "1. Helikopter"
 
 [node name="BtnGalTab2" type="Button" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039614]
 layout_mode = 0
-offset_left = 236.0
+offset_left = 225.0
 offset_top = 56.0
-offset_right = 412.0
+offset_right = 409.0
 offset_bottom = 98.0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "2. Vaksin Hazmat"
 
 [node name="BtnGalTab3" type="Button" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039615]
 layout_mode = 0
-offset_left = 424.0
+offset_left = 418.0
 offset_top = 56.0
-offset_right = 600.0
+offset_right = 602.0
 offset_bottom = 98.0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "3. Terowongan"
 
 [node name="BtnGalTab4" type="Button" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039616]
 layout_mode = 0
-offset_left = 612.0
+offset_left = 611.0
 offset_top = 56.0
-offset_right = 788.0
+offset_right = 795.0
 offset_bottom = 98.0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "4. Day 30"
 
 [node name="BtnGalTab5" type="Button" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039617]
 layout_mode = 0
-offset_left = 800.0
+offset_left = 804.0
 offset_top = 56.0
-offset_right = 972.0
+offset_right = 988.0
 offset_bottom = 98.0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "5. Bad Ending"
 
 [node name="GalleryArtFrame" type="Panel" parent="CanvasLayerUI/EndingsGalleryModal/GalleryCard" unique_id=1973039618]
@@ -2459,100 +2462,6 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_card_wood")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
 text = "✖ TUTUP GALERI"
 
-[node name="CraftingModal" type="ColorRect" parent="CanvasLayerUI" unique_id=1973039630]
-visible = false
-offset_right = 1280.0
-offset_bottom = 720.0
-color = Color(0.01, 0.01, 0.02, 0.9)
-
-[node name="CraftCard" type="Panel" parent="CanvasLayerUI/CraftingModal" unique_id=1973039631]
-layout_mode = 0
-offset_left = 210.0
-offset_top = 85.0
-offset_right = 1070.0
-offset_bottom = 635.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_vn_box")
-
-[node name="CraftTitle" type="Label" parent="CanvasLayerUI/CraftingModal/CraftCard" unique_id=1973039632]
-layout_mode = 0
-offset_left = 30.0
-offset_top = 18.0
-offset_right = 830.0
-offset_bottom = 56.0
-theme_override_colors/font_color = Color(0.98, 0.82, 0.25, 1)
-theme_override_font_sizes/font_size = 24
-text = "🧰 MEJA RAKIT & INSTALASI KAMAR 404"
-horizontal_alignment = 1
-
-[node name="CraftToolkitCount" type="Label" parent="CanvasLayerUI/CraftingModal/CraftCard" unique_id=1973039633]
-layout_mode = 0
-offset_left = 30.0
-offset_top = 58.0
-offset_right = 830.0
-offset_bottom = 88.0
-theme_override_colors/font_color = Color(0.75, 0.95, 0.78, 1)
-theme_override_font_sizes/font_size = 17
-text = "Kotak Perkakas Tersedia: x1 (Setiap instalasi membutuhkan 1 Perkakas)"
-horizontal_alignment = 1
-
-[node name="BtnCraftRain" type="Button" parent="CanvasLayerUI/CraftingModal/CraftCard" unique_id=1973039634]
-layout_mode = 0
-offset_left = 44.0
-offset_top = 104.0
-offset_right = 816.0
-offset_bottom = 198.0
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_card_wood")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_card_wood")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_card_weapon_on")
-text = "🌧️ RAKIT PENAMPUNG AIR HUJAN JENDELA (1 Perkakas)
-Efek: +1 Botol Air langsung & otomatis menghasilkan +1 Air Bersih gratis tiap 2 hari!"
-
-[node name="BtnCraftAlarm" type="Button" parent="CanvasLayerUI/CraftingModal/CraftCard" unique_id=1973039635]
-layout_mode = 0
-offset_left = 44.0
-offset_top = 214.0
-offset_right = 816.0
-offset_bottom = 308.0
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_card_wood")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_card_wood")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_card_weapon_on")
-text = "🔔 RAKIT ALARM KALENG PINTU 404 (1 Perkakas)
-Efek: +15% Barikade, keropos malam turun 50%, & deteksi dini apakah pengetuk malam manusia/zombie!"
-
-[node name="BtnCraftPipe" type="Button" parent="CanvasLayerUI/CraftingModal/CraftCard" unique_id=1973039636]
-layout_mode = 0
-offset_left = 44.0
-offset_top = 324.0
-offset_right = 816.0
-offset_bottom = 418.0
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_card_wood")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_card_wood")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_card_weapon_on")
-text = "🔩 RAKIT PENGUAT PIPA BESI BAJA (1 Perkakas)
-Efek: Meningkatkan kapasitas ketahanan Pipa Besi menjadi 5/5 & langsung terisi penuh!"
-
-[node name="BtnCloseCrafting" type="Button" parent="CanvasLayerUI/CraftingModal/CraftCard" unique_id=1973039637]
-layout_mode = 0
-offset_left = 290.0
-offset_top = 446.0
-offset_right = 570.0
-offset_bottom = 502.0
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 17
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_close_red")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_close_red")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
-text = "✖ TUTUP MEJA RAKIT"
-
 [node name="OpeningVideoLayer" type="ColorRect" parent="CanvasLayerUI" unique_id=525902851]
 visible = false
 offset_right = 1280.0
@@ -2565,13 +2474,6 @@ offset_right = 1280.0
 offset_bottom = 720.0
 expand_mode = 1
 stretch_mode = 5
-
-[node name="NativeOgvPlayer" type="VideoStreamPlayer" parent="CanvasLayerUI/OpeningVideoLayer" unique_id=1160857589]
-visible = false
-layout_mode = 0
-offset_right = 1280.0
-offset_bottom = 720.0
-expand = true
 
 [node name="OpeningAudioPlayer" type="AudioStreamPlayer" parent="CanvasLayerUI/OpeningVideoLayer" unique_id=1716851373]
 
@@ -2649,16 +2551,16 @@ layout_mode = 0
 offset_left = 50.0
 offset_top = 84.0
 offset_right = 950.0
-offset_bottom = 414.0
+offset_bottom = 362.0
 expand_mode = 1
 stretch_mode = 6
 
 [node name="EndStepsPanel" type="RichTextLabel" parent="CanvasLayerUI/EndGameModal/EndCard" unique_id=1367594499]
 layout_mode = 0
 offset_left = 50.0
-offset_top = 420.0
+offset_top = 368.0
 offset_right = 950.0
-offset_bottom = 456.0
+offset_bottom = 404.0
 theme_override_colors/default_color = Color(0.9, 0.95, 0.9, 1)
 theme_override_font_sizes/normal_font_size = 16
 bbcode_enabled = true
@@ -2668,11 +2570,11 @@ scroll_active = false
 [node name="EndSummaryText" type="RichTextLabel" parent="CanvasLayerUI/EndGameModal/EndCard" unique_id=1367594494]
 layout_mode = 0
 offset_left = 55.0
-offset_top = 458.0
+offset_top = 408.0
 offset_right = 945.0
-offset_bottom = 566.0
+offset_bottom = 568.0
 theme_override_colors/default_color = Color(0.94, 0.9, 0.84, 1)
-theme_override_font_sizes/normal_font_size = 16
+theme_override_font_sizes/normal_font_size = 15
 bbcode_enabled = true
 text = "Ringkasan akhir..."
 
@@ -2836,59 +2738,6 @@ offset_left = 30.0
 offset_top = 54.0
 offset_right = 930.0
 offset_bottom = 474.0
-
-[node name="WinOutsideBg" type="TextureRect" parent="CanvasLayerUI/WindowModal/WindowCard/WindowViewport" unique_id=1990000224]
-layout_mode = 0
-offset_right = 900.0
-offset_bottom = 420.0
-expand_mode = 1
-stretch_mode = 6
-
-[node name="WinChopperBeam" type="ColorRect" parent="CanvasLayerUI/WindowModal/WindowCard/WindowViewport" unique_id=1990000225]
-visible = false
-layout_mode = 0
-offset_left = 360.0
-offset_right = 540.0
-offset_bottom = 420.0
-rotation = 0.22
-mouse_filter = 2
-color = Color(0.98, 0.96, 0.7, 0.14)
-
-[node name="WinZombie1" type="Label" parent="CanvasLayerUI/WindowModal/WindowCard/WindowViewport" unique_id=1990000226]
-layout_mode = 0
-offset_left = 110.0
-offset_top = 310.0
-offset_right = 160.0
-offset_bottom = 356.0
-theme_override_font_sizes/font_size = 30
-text = "🧟"
-
-[node name="WinZombie2" type="Label" parent="CanvasLayerUI/WindowModal/WindowCard/WindowViewport" unique_id=1990000227]
-layout_mode = 0
-offset_left = 390.0
-offset_top = 322.0
-offset_right = 440.0
-offset_bottom = 368.0
-theme_override_font_sizes/font_size = 28
-text = "🧟"
-
-[node name="WinZombie3" type="Label" parent="CanvasLayerUI/WindowModal/WindowCard/WindowViewport" unique_id=1990000228]
-layout_mode = 0
-offset_left = 640.0
-offset_top = 308.0
-offset_right = 690.0
-offset_bottom = 354.0
-theme_override_font_sizes/font_size = 32
-text = "🧟"
-
-[node name="WinZombie4" type="Label" parent="CanvasLayerUI/WindowModal/WindowCard/WindowViewport" unique_id=1990000229]
-layout_mode = 0
-offset_left = 810.0
-offset_top = 325.0
-offset_right = 860.0
-offset_bottom = 370.0
-theme_override_font_sizes/font_size = 26
-text = "🧟"
 
 [node name="WinRainBadge" type="Label" parent="CanvasLayerUI/WindowModal/WindowCard/WindowViewport" unique_id=1990000230]
 visible = false
@@ -3089,192 +2938,6 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_close_red")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
 text = "✖ MATIKAN RADIO"
 
-[node name="GameConsoleModal" type="ColorRect" parent="CanvasLayerUI" unique_id=1990000248]
-visible = false
-offset_right = 1280.0
-offset_bottom = 720.0
-color = Color(0, 0, 0, 0.84)
-
-[node name="ConsoleBody" type="Panel" parent="CanvasLayerUI/GameConsoleModal" unique_id=1990000249]
-layout_mode = 0
-offset_left = 270.0
-offset_top = 82.0
-offset_right = 1010.0
-offset_bottom = 638.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_vn_box")
-
-[node name="ConsoleTitle" type="Label" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody" unique_id=1990000250]
-layout_mode = 0
-offset_left = 30.0
-offset_top = 14.0
-offset_right = 710.0
-offset_bottom = 48.0
-theme_override_colors/font_color = Color(0.42, 0.96, 0.72, 1)
-theme_override_font_sizes/font_size = 22
-text = "🎮 404 DODGE — KONSOL GENGGAM"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ConsoleSub" type="Label" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody" unique_id=1990000251]
-layout_mode = 0
-offset_left = 30.0
-offset_top = 48.0
-offset_right = 710.0
-offset_bottom = 78.0
-theme_override_colors/font_color = Color(0.92, 0.92, 0.88, 1)
-theme_override_font_sizes/font_size = 14
-text = "Gunakan [W/S], Panah [▲/▼], atau tombol konsol untuk menghindari blok merah selama 8 detik!"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ConsoleScreen" type="Panel" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody" unique_id=1990000252]
-clip_contents = true
-layout_mode = 0
-offset_left = 60.0
-offset_top = 86.0
-offset_right = 680.0
-offset_bottom = 386.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_bar_bg")
-
-[node name="ConLane0" type="ColorRect" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody/ConsoleScreen" unique_id=1990000253]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 92.0
-offset_right = 610.0
-offset_bottom = 94.0
-color = Color(0.2, 0.45, 0.3, 0.35)
-
-[node name="ConLane1" type="ColorRect" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody/ConsoleScreen" unique_id=1990000254]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 167.0
-offset_right = 610.0
-offset_bottom = 169.0
-color = Color(0.2, 0.45, 0.3, 0.35)
-
-[node name="ConLane2" type="ColorRect" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody/ConsoleScreen" unique_id=1990000255]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 242.0
-offset_right = 610.0
-offset_bottom = 244.0
-color = Color(0.2, 0.45, 0.3, 0.35)
-
-[node name="ConScoreLbl" type="Label" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody/ConsoleScreen" unique_id=1990000256]
-layout_mode = 0
-offset_left = 14.0
-offset_top = 8.0
-offset_right = 310.0
-offset_bottom = 36.0
-theme_override_colors/font_color = Color(0.45, 0.96, 0.58, 1)
-theme_override_font_sizes/font_size = 18
-text = "SCORE: 0"
-
-[node name="ConTimerLbl" type="Label" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody/ConsoleScreen" unique_id=1990000257]
-layout_mode = 0
-offset_left = 320.0
-offset_top = 8.0
-offset_right = 606.0
-offset_bottom = 36.0
-theme_override_colors/font_color = Color(0.98, 0.85, 0.28, 1)
-theme_override_font_sizes/font_size = 18
-text = "TIME: 8.0s"
-horizontal_alignment = 2
-
-[node name="ConPlayer" type="Label" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody/ConsoleScreen" unique_id=1990000258]
-layout_mode = 0
-offset_left = 48.0
-offset_top = 146.0
-offset_right = 92.0
-offset_bottom = 188.0
-theme_override_font_sizes/font_size = 30
-text = "🧑"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ConObs1" type="Label" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody/ConsoleScreen" unique_id=1990000259]
-layout_mode = 0
-offset_left = 540.0
-offset_top = 72.0
-offset_right = 584.0
-offset_bottom = 114.0
-theme_override_font_sizes/font_size = 28
-text = "🧟"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ConObs2" type="Label" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody/ConsoleScreen" unique_id=1990000260]
-layout_mode = 0
-offset_left = 720.0
-offset_top = 222.0
-offset_right = 764.0
-offset_bottom = 264.0
-theme_override_font_sizes/font_size = 28
-text = "☣️"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ConStar" type="Label" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody/ConsoleScreen" unique_id=1990000261]
-layout_mode = 0
-offset_left = 650.0
-offset_top = 146.0
-offset_right = 694.0
-offset_bottom = 188.0
-theme_override_font_sizes/font_size = 26
-text = "⭐"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ConResultLbl" type="Label" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody" unique_id=1990000262]
-layout_mode = 0
-offset_left = 60.0
-offset_top = 478.0
-offset_right = 680.0
-offset_bottom = 536.0
-theme_override_colors/font_color = Color(0.98, 0.9, 0.55, 1)
-theme_override_font_sizes/font_size = 16
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="BtnConUp" type="Button" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody" unique_id=1990000263]
-layout_mode = 0
-offset_left = 60.0
-offset_top = 404.0
-offset_right = 240.0
-offset_bottom = 462.0
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_card_weapon_on")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
-text = "▲ NAIK"
-
-[node name="BtnConDown" type="Button" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody" unique_id=1990000264]
-layout_mode = 0
-offset_left = 256.0
-offset_top = 404.0
-offset_right = 436.0
-offset_bottom = 462.0
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_card_weapon_on")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_hover_glow")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
-text = "▼ TURUN"
-
-[node name="BtnCloseConsole" type="Button" parent="CanvasLayerUI/GameConsoleModal/ConsoleBody" unique_id=1990000265]
-layout_mode = 0
-offset_left = 460.0
-offset_top = 404.0
-offset_right = 680.0
-offset_bottom = 462.0
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_close_red")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_close_red")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hover_glow")
-text = "✖ SIMPAN KONSOL"
-
 [node name="RoomTooltip" type="PanelContainer" parent="CanvasLayerUI" unique_id=1990000140]
 visible = false
 offset_right = 240.0
@@ -3297,23 +2960,30 @@ color = Color(1, 0.15, 0.15, 0.32)
 
 [node name="ToastBanner" type="Panel" parent="CanvasLayerUI" unique_id=488900228]
 visible = false
-offset_left = 290.0
-offset_top = 645.0
-offset_right = 990.0
-offset_bottom = 695.0
+offset_left = 200.0
+offset_top = 636.0
+offset_right = 1080.0
+offset_bottom = 696.0
 mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tooltip")
 
 [node name="ToastLabel" type="Label" parent="CanvasLayerUI/ToastBanner" unique_id=853961697]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 8.0
+offset_right = -16.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.98, 0.9, 0.5, 1)
+theme_override_font_sizes/font_size = 15
 text = "Notifikasi aksi..."
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="DayTransitionLayer" type="ColorRect" parent="CanvasLayerUI" unique_id=1367594480]
 visible = false
@@ -3346,14 +3016,15 @@ autowrap_mode = 2
 [node name="DayIntroSub" type="Label" parent="CanvasLayerUI/DayTransitionLayer/DayIntroBox" unique_id=1367594483]
 visible = false
 layout_mode = 0
-offset_left = 240.0
+offset_left = 160.0
 offset_top = 395.0
-offset_right = 1040.0
-offset_bottom = 440.0
+offset_right = 1120.0
+offset_bottom = 468.0
 theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 3
 
 [connection signal="pressed" from="CanvasLayerUI/RoomInteractiveHotspots/BtnClickDoor" to="." method="_on_btn_click_door_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/RoomInteractiveHotspots/BtnClickPipe" to="." method="_on_btn_click_pipe_pressed"]
@@ -3439,11 +3110,6 @@ vertical_alignment = 1
 [connection signal="pressed" from="CanvasLayerUI/EndingsGalleryModal/GalleryCard/BtnGalTab4" to="." method="_on_btn_gal_tab_4_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/EndingsGalleryModal/GalleryCard/BtnGalTab5" to="." method="_on_btn_gal_tab_5_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/EndingsGalleryModal/GalleryCard/BtnCloseGallery" to="." method="_on_btn_close_gallery_pressed"]
-[connection signal="pressed" from="CanvasLayerUI/CraftingModal/CraftCard/BtnCraftRain" to="." method="_on_btn_craft_rain_pressed"]
-[connection signal="pressed" from="CanvasLayerUI/CraftingModal/CraftCard/BtnCraftAlarm" to="." method="_on_btn_craft_alarm_pressed"]
-[connection signal="pressed" from="CanvasLayerUI/CraftingModal/CraftCard/BtnCraftPipe" to="." method="_on_btn_craft_pipe_pressed"]
-[connection signal="pressed" from="CanvasLayerUI/CraftingModal/CraftCard/BtnCloseCrafting" to="." method="_on_btn_close_crafting_pressed"]
-[connection signal="finished" from="CanvasLayerUI/OpeningVideoLayer/NativeOgvPlayer" to="." method="_on_opening_video_finished"]
 [connection signal="pressed" from="CanvasLayerUI/OpeningVideoLayer/BtnSkipVideo" to="." method="_on_btn_skip_video_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/EndGameModal/EndCard/BtnEndRestart" to="." method="_on_btn_end_restart_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/EndGameModal/EndCard/BtnEndMenu" to="." method="_on_btn_end_menu_pressed"]
@@ -3457,6 +3123,3 @@ vertical_alignment = 1
 [connection signal="pressed" from="CanvasLayerUI/RadioTunerModal/RadioCard/BtnRadioRouteA" to="." method="_on_btn_radio_route_a_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/RadioTunerModal/RadioCard/BtnRadioRouteB" to="." method="_on_btn_radio_route_b_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/RadioTunerModal/RadioCard/BtnCloseRadio" to="." method="_on_btn_close_radio_pressed"]
-[connection signal="pressed" from="CanvasLayerUI/GameConsoleModal/ConsoleBody/BtnConUp" to="." method="_on_btn_con_up_pressed"]
-[connection signal="pressed" from="CanvasLayerUI/GameConsoleModal/ConsoleBody/BtnConDown" to="." method="_on_btn_con_down_pressed"]
-[connection signal="pressed" from="CanvasLayerUI/GameConsoleModal/ConsoleBody/BtnCloseConsole" to="." method="_on_btn_close_console_pressed"]

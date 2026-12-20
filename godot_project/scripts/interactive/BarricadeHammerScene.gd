@@ -40,8 +40,10 @@ var splinters: Array[Dictionary] = []
 var done_wait_t: float = 0.0
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2.ZERO
 	size = Vector2(1280.0, 720.0)
+	custom_minimum_size = Vector2(1280.0, 720.0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 
@@ -100,6 +102,7 @@ func _build_ui() -> void:
 	btn_strike.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	btn_strike.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	btn_strike.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn_strike.focus_mode = Control.FOCUS_NONE
 	btn_strike.add_theme_font_size_override("font_size", 18)
 	btn_strike.add_theme_stylebox_override("normal", _make_style(Color(0.32, 0.20, 0.08, 0.96), Color(0.98, 0.78, 0.26, 0.96)))
 	btn_strike.add_theme_stylebox_override("hover", _make_style(Color(0.44, 0.28, 0.11, 1.0), Color(1.0, 0.90, 0.45, 1.0)))
@@ -112,6 +115,7 @@ func _build_ui() -> void:
 	btn_cancel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	btn_cancel.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	btn_cancel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn_cancel.focus_mode = Control.FOCUS_NONE
 	btn_cancel.add_theme_font_size_override("font_size", 16)
 	btn_cancel.add_theme_stylebox_override("normal", _make_style(Color(0.44, 0.11, 0.12, 0.96), Color(0.98, 0.42, 0.42, 0.95)))
 	btn_cancel.add_theme_stylebox_override("hover", _make_style(Color(0.58, 0.15, 0.16, 1.0), Color(1.0, 0.62, 0.62, 1.0)))
@@ -333,18 +337,38 @@ func _draw() -> void:
 	draw_rect(Rect2(CARD_RECT.position + shk, CARD_RECT.size), Color(0.10, 0.09, 0.08, 0.98), true)
 	draw_rect(Rect2(CARD_RECT.position + shk, CARD_RECT.size), Color(0.68, 0.45, 0.20, 0.95), false, 3.0)
 
-	# Panel Pintu / Gerbang Sesuai Chapter!
+	# Panel Pintu / Gerbang / Palka Atap Sesuai Chapter!
 	var ch: int = GameState.current_chapter
-	var door_cols: Array[Color] = [Color(0.26, 0.17, 0.11), Color(0.26, 0.17, 0.11), Color(0.18, 0.22, 0.28), Color(0.18, 0.24, 0.20), Color(0.22, 0.26, 0.30), Color(0.24, 0.20, 0.22)]
+	var door_cols: Array[Color] = [Color(0.26, 0.17, 0.11), Color(0.26, 0.17, 0.11), Color(0.18, 0.22, 0.28), Color(0.18, 0.24, 0.20), Color(0.20, 0.24, 0.28), Color(0.24, 0.20, 0.22)]
 	var dr := Rect2(DOOR_RECT.position + shk, DOOR_RECT.size)
 	draw_rect(dr, door_cols[clampi(ch, 1, 5)], true)
 	draw_rect(dr, Color(0.08, 0.08, 0.10, 1.0), false, 5.0)
 	if ch == 2:
 		for sy in range(int(dr.position.y) + 18, int(dr.end.y) - 10, 24):
 			draw_line(Vector2(dr.position.x + 8.0, float(sy)), Vector2(dr.end.x - 8.0, float(sy)), Color(0.32, 0.38, 0.46, 0.8), 2.5)
+		draw_circle(dr.position + Vector2(dr.size.x * 0.5, 58.0), 10.0, Color(0.82, 0.68, 0.26, 1.0))
+	elif ch == 3:
+		# Palka Besi Terowongan Basement: rusuk baja horizontal & roda katup tengah
+		for hy in range(int(dr.position.y) + 32, int(dr.end.y) - 24, 58):
+			draw_line(Vector2(dr.position.x + 14.0, float(hy)), Vector2(dr.end.x - 14.0, float(hy)), Color(0.28, 0.36, 0.30, 0.9), 5.0)
+		var wheel_c := dr.position + Vector2(dr.size.x * 0.5, 86.0)
+		draw_circle(wheel_c, 22.0, Color(0.70, 0.24, 0.18, 1.0))
+		draw_circle(wheel_c, 22.0, Color(0.10, 0.10, 0.12, 1.0), false, 3.0)
+		draw_line(wheel_c - Vector2(18.0, 0.0), wheel_c + Vector2(18.0, 0.0), Color(0.12, 0.12, 0.12, 1.0), 3.0)
+	elif ch == 4:
+		# Palka Tangga Darurat Atap & Kerangka Tenda Shelter (Bukan Pintu Kamar!)
+		draw_rect(Rect2(dr.position.x, dr.position.y, dr.size.x, 34.0), Color(0.82, 0.62, 0.14, 0.85), true)
+		for hx in range(int(dr.position.x), int(dr.end.x) - 18, 38):
+			draw_rect(Rect2(float(hx), dr.position.y, 18.0, 34.0), Color(0.10, 0.10, 0.12, 0.92), true)
+		for rx in [dr.position.x + 28.0, dr.end.x - 42.0]:
+			draw_rect(Rect2(rx, dr.position.y + 42.0, 14.0, 36.0), Color(0.45, 0.50, 0.58, 1.0), true)
+		draw_rect(Rect2(dr.position.x + 34.0, dr.position.y + 92.0, dr.size.x - 68.0, 88.0), Color(0.15, 0.22, 0.17, 0.92), true)
+		draw_rect(Rect2(dr.position.x + 34.0, dr.position.y + 92.0, dr.size.x - 68.0, 88.0), Color(0.42, 0.54, 0.44, 0.9), false, 3.0)
 	elif ch == 5:
 		draw_rect(Rect2(dr.position.x, dr.end.y - 36.0, dr.size.x, 36.0), Color(0.78, 0.62, 0.14, 0.85), true)
-	draw_circle(dr.position + Vector2(dr.size.x * 0.5, 58.0), 10.0, Color(0.82, 0.68, 0.26, 1.0))
+		draw_rect(Rect2(dr.end.x - 48.0, dr.position.y + 52.0, 22.0, 42.0), Color(0.14, 0.26, 0.34, 1.0), true)
+	else:
+		draw_circle(dr.position + Vector2(dr.size.x * 0.5, 58.0), 10.0, Color(0.82, 0.68, 0.26, 1.0))
 
 	var is_steel_bar: bool = (ch >= 3)
 	var bar_col := Color(0.32, 0.38, 0.44, 1.0) if is_steel_bar else Color(0.54, 0.35, 0.17, 1.0)
@@ -367,7 +391,7 @@ func _draw() -> void:
 			draw_rect(p_rect, bar_col, true)
 			draw_rect(p_rect, bar_border, false, 3.0)
 
-		# 6 Paku Baja
+		# 6 Paku Baja (Ch.1-2) atau Baut Heksagonal Baja (Ch.3-5)
 		for i in range(nails.size()):
 			var nl: Dictionary = nails[i]
 			var np: Vector2 = (nl["pos"] as Vector2) + shk
@@ -375,8 +399,14 @@ func _draw() -> void:
 			var stick_h: float = lerpf(26.0, 3.0, sunk)
 			if i == active_nail_idx and phase == "hammering":
 				draw_circle(np, 22.0, Color(0.38, 1.0, 0.58, 0.25))
-			draw_line(np, np + Vector2(0.0, -stick_h), Color(0.76, 0.82, 0.90, 1.0), 5.0)
-			draw_rect(Rect2(np.x - 8.0, np.y - stick_h - 4.0, 16.0, 5.0), Color(0.88, 0.92, 0.98, 1.0), true)
+			if is_steel_bar:
+				draw_circle(np, 12.0, Color(0.45, 0.50, 0.58, 1.0))
+				draw_line(np, np + Vector2(0.0, -stick_h * 0.72), Color(0.68, 0.74, 0.82, 1.0), 8.0)
+				draw_rect(Rect2(np.x - 10.0, np.y - stick_h * 0.72 - 7.0, 20.0, 9.0), Color(0.86, 0.92, 0.98, 1.0), true)
+				draw_rect(Rect2(np.x - 10.0, np.y - stick_h * 0.72 - 7.0, 20.0, 9.0), Color(0.24, 0.28, 0.34, 1.0), false, 1.5)
+			else:
+				draw_line(np, np + Vector2(0.0, -stick_h), Color(0.76, 0.82, 0.90, 1.0), 5.0)
+				draw_rect(Rect2(np.x - 8.0, np.y - stick_h - 4.0, 16.0, 5.0), Color(0.88, 0.92, 0.98, 1.0), true)
 
 		# Animasi Kepala Palu Mengayun pada Paku Aktif
 		var hammer_idx: int = clampi(active_nail_idx, 0, nails.size() - 1)

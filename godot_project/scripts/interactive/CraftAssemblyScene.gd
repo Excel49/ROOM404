@@ -52,8 +52,10 @@ var lock_flash_t: float = 0.0
 var sparks: Array[Dictionary] = []
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2.ZERO
 	size = Vector2(1280.0, 720.0)
+	custom_minimum_size = Vector2(1280.0, 720.0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 
@@ -77,16 +79,16 @@ func _make_style(bg: Color, border: Color, rad: int = 8) -> StyleBoxFlat:
 func _build_ui() -> void:
 	title_lbl = Label.new()
 	title_lbl.position = Vector2(124.0, 55.0)
-	title_lbl.size = Vector2(560.0, 42.0)
+	title_lbl.size = Vector2(640.0, 42.0)
 	title_lbl.clip_text = true
-	title_lbl.add_theme_font_size_override("font_size", 23)
+	title_lbl.add_theme_font_size_override("font_size", 22)
 	title_lbl.add_theme_color_override("font_color", Color(0.98, 0.84, 0.28, 1.0))
 	title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(title_lbl)
 
 	stock_lbl = Label.new()
-	stock_lbl.position = Vector2(690.0, 60.0)
-	stock_lbl.size = Vector2(466.0, 34.0)
+	stock_lbl.position = Vector2(768.0, 60.0)
+	stock_lbl.size = Vector2(388.0, 34.0)
 	stock_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	stock_lbl.clip_text = true
 	stock_lbl.add_theme_font_size_override("font_size", 15)
@@ -121,6 +123,7 @@ func _build_ui() -> void:
 	btn_close.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	btn_close.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	btn_close.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn_close.focus_mode = Control.FOCUS_NONE
 	btn_close.add_theme_font_size_override("font_size", 15)
 	btn_close.add_theme_stylebox_override("normal", _make_style(Color(0.46, 0.11, 0.12, 0.96), Color(0.98, 0.42, 0.42, 0.95)))
 	btn_close.add_theme_stylebox_override("hover", _make_style(Color(0.60, 0.15, 0.16, 1.0), Color(1.0, 0.62, 0.62, 1.0)))
@@ -134,6 +137,7 @@ func _make_tab_btn(r: Rect2) -> Button:
 	b.clip_text = true
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_size_override("font_size", 14)
 	add_child(b)
