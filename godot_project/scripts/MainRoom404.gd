@@ -30,6 +30,8 @@ const ChapterSelectScene = preload("res://scripts/interactive/ChapterSelectScene
 const ChapterBackdropOverlay = preload("res://scripts/interactive/ChapterBackdropOverlay.gd")
 const ChapterSectorOverlay = preload("res://scripts/interactive/ChapterSectorOverlay.gd")
 const BgmComposer = preload("res://scripts/interactive/BgmComposer.gd")
+const CCTVMonitorScene = preload("res://scripts/interactive/CCTVMonitorScene.gd")
+const ChapterPropScene = preload("res://scripts/interactive/ChapterPropScene.gd")
 
 @onready var room_bg: Sprite2D = $RoomBackground
 @onready var survivor_character: Node2D = $SurvivorCharacter
@@ -321,6 +323,8 @@ var door_sector_overlay: Control = null
 var explore_sector_overlay: Control = null
 var peep_sector_overlay: Control = null
 var end_sector_overlay: Control = null
+var cctv_monitor_scene: Control = null
+var chapter_prop_scene: Control = null
 var btn_click_chapter_prop: Button = null
 var pending_chapter_num: int = 1
 var btn_title_chapters: Button = null
@@ -985,6 +989,16 @@ func _init_interactive_scenes() -> void:
 	chapter_select_scene.chapter_selected.connect(_on_chapter_selected)
 	chapter_select_scene.cancelled.connect(func(): pass)
 
+	cctv_monitor_scene = CCTVMonitorScene.new()
+	canvas_ui.add_child(cctv_monitor_scene)
+	canvas_ui.move_child(cctv_monitor_scene, insert_idx)
+	cctv_monitor_scene.cctv_closed.connect(_on_cctv_monitor_closed)
+
+	chapter_prop_scene = ChapterPropScene.new()
+	canvas_ui.add_child(chapter_prop_scene)
+	canvas_ui.move_child(chapter_prop_scene, insert_idx)
+	chapter_prop_scene.prop_closed.connect(_on_chapter_prop_scene_closed)
+
 	# Pastikan ConfirmActionModal selalu tampil di atas seluruh modal & scene interaktif!
 	if confirm_action_modal != null and floating_text_layer != null:
 		canvas_ui.move_child(confirm_action_modal, floating_text_layer.get_index())
@@ -1285,6 +1299,10 @@ func _pick_active_bgm_theme() -> String:
 		return "workshop"
 	if notebook_modal != null and notebook_modal.visible:
 		return "workshop"
+	if cctv_monitor_scene != null and cctv_monitor_scene.visible:
+		return "tension"
+	if chapter_prop_scene != null and chapter_prop_scene.visible:
+		return "workshop"
 	if sleep_pov_scene != null and sleep_pov_scene.visible:
 		return "calm_sleep"
 	if sleep_event_modal != null and sleep_event_modal.visible:
@@ -1406,6 +1424,14 @@ func _update_adaptive_backsound(delta: float) -> void:
 		target_bgm_mul = 0.66
 		target_bed_mul = 0.22
 		target_bed_pitch = 0.96
+	elif cctv_monitor_scene != null and cctv_monitor_scene.visible:
+		target_bgm_mul = 0.62
+		target_bed_mul = 0.36
+		target_bed_pitch = 1.04
+	elif chapter_prop_scene != null and chapter_prop_scene.visible:
+		target_bgm_mul = 0.68
+		target_bed_mul = 0.28
+		target_bed_pitch = 1.02
 	elif GameState.is_night_time:
 		target_bgm_mul = 0.78
 		target_bed_mul = 0.34
@@ -1441,7 +1467,7 @@ func _reset_survivor_pose() -> void:
 
 func _hide_all_interactive_scenes() -> void:
 	explore_timer_active = false
-	for sc in [sleep_pov_scene, corridor_walk_scene, handheld_console_scene, craft_assembly_scene, barricade_hammer_scene, shelf_closeup_scene, room_event_action_scene, living_hazard_overlay, chapter_select_scene]:
+	for sc in [sleep_pov_scene, corridor_walk_scene, handheld_console_scene, craft_assembly_scene, barricade_hammer_scene, shelf_closeup_scene, room_event_action_scene, living_hazard_overlay, chapter_select_scene, cctv_monitor_scene, chapter_prop_scene]:
 		if sc != null:
 			sc.visible = false
 	_reset_survivor_pose()
@@ -1690,7 +1716,7 @@ func _apply_language_ui() -> void:
 		_render_notebook_page()
 	if room_explore_modal != null and room_explore_modal.visible:
 		_refresh_explore_ui()
-	for sc in [sleep_pov_scene, corridor_walk_scene, handheld_console_scene, craft_assembly_scene, barricade_hammer_scene, shelf_closeup_scene, room_event_action_scene, chapter_select_scene, window_view_scene]:
+	for sc in [sleep_pov_scene, corridor_walk_scene, handheld_console_scene, craft_assembly_scene, barricade_hammer_scene, shelf_closeup_scene, room_event_action_scene, chapter_select_scene, window_view_scene, cctv_monitor_scene, chapter_prop_scene]:
 		if sc != null and sc.has_method("refresh_labels"):
 			sc.call("refresh_labels")
 	_restore_locked_ui_sizes()
@@ -1853,15 +1879,17 @@ func _setup_room_tooltips() -> void:
 		_bind_room_tooltip(btn_click_chapter_prop, func() -> String:
 			match GameState.current_chapter:
 				2:
-					var cctv_st: String = GameState.L("✓ AKTIF: Risiko Sergapan -35% hari ini", "✓ LINKED: -35% Scavenge Ambush today") if GameState.cctv_scouted_today else GameState.L("Aktifkan pantauan untuk tekan risiko sergapan -35%", "Activate surveillance to cut ambush risk -35%")
+					var cctv_st: String = GameState.L("✓ AKTIF (%d/4 Cam • Risiko Sergapan -35%%)", "✓ LINKED (%d/4 Cams • -35%% Ambush)") % GameState.cctv_scanned_cams.size() if GameState.cctv_scouted_today else GameState.L("Klik untuk buka Terminal CCTV, IR Malam & Interkom", "Click to open CCTV Terminal, Night IR & Intercom")
 					return GameState.L("📹 Monitor CCTV Keamanan Lobi\n%s (0 AP)", "📹 Lobby Security CCTV\n%s (0 AP)") % cctv_st
 				3:
-					return GameState.L("⚙️ Boiler & Katup Pipa Basement\nKlik untuk melepas uap (+4%% Barikade) & cek lorong (0 AP)", "⚙️ Basement Boiler & Pipe Valve\nClick to vent steam (+4%% Barricade) & check tunnels (0 AP)")
+					var b_st: String = GameState.L("✓ Uap terventilasi hari ini", "✓ Steam vented today") if GameState.chapter_prop_used_today else GameState.L("Klik untuk putar katup uap (+4% Barikade) & cek terowongan", "Click to turn steam valve (+4% Barricade) & inspect tunnels")
+					return GameState.L("⚙️ Boiler & Katup Pipa Basement\n%s (0 AP)", "⚙️ Basement Boiler & Pipe Valve\n%s (0 AP)") % b_st
 				4:
-					var rad_st: String = GameState.L("✓ DIKALIBRASI: Kunci Radio 2x & +10%% Waras", "✓ CALIBRATED: 2x Radio Lock & +10%% Sanity") if GameState.radar_calibrated_today else GameState.L("Kalibrasi antena (+Kunci Radio 2x & +10%% Waras)", "Calibrate dish (2x Radio lock & +10%% Sanity)")
+					var rad_st: String = GameState.L("✓ TERKALIBRASI: Kunci Radio 2x & +10% Waras", "✓ CALIBRATED: 2x Radio Lock & +10% Sanity") if GameState.radar_calibrated_today else GameState.L("Klik untuk sejajarkan piringan radar atap", "Click to align rooftop radar dish")
 					return GameState.L("🗼 Menara Sinyal & Radar Atap\n%s (0 AP)", "🗼 Rooftop Signal Tower\n%s (0 AP)") % rad_st
 				5:
-					return GameState.L("🧬 Layar Penganalisis Serum Karantina\nKlik untuk kalibrasi segel (+5%%) & cek progres vaksin (0 AP)", "🧬 Quarantine Serum Analyzer\nClick to boost seal (+5%%) & check vaccine status (0 AP)")
+					var q_st: String = GameState.L("✓ Bio-Sensor terkalibrasi hari ini", "✓ Bio-Sensor calibrated today") if GameState.chapter_prop_used_today else GameState.L("Klik untuk pindai 3 sektor & tambah segel (+5%)", "Click to scan 3 sectors & boost seal (+5%)")
+					return GameState.L("🧬 Layar Penganalisis Serum Karantina\n%s (0 AP)", "🧬 Quarantine Serum Analyzer\n%s (0 AP)") % q_st
 				_:
 					return ""
 		)
@@ -1872,50 +1900,48 @@ func _on_btn_click_chapter_prop_pressed() -> void:
 	if GameState.is_game_over or GameState.is_victory or GameState.current_chapter <= 1:
 		return
 	var ch: int = GameState.current_chapter
-	var report := ""
-	var pop_txt := ""
-	var pop_col := Color(0.45, 0.92, 1.0, 1.0)
-	var first_today: bool = (not GameState.chapter_prop_used_today)
-	match ch:
-		2:
-			SynthAudio.play(sfx_audio_player, "keycard_beep", GameState.sfx_volume * 0.7)
-			GameState.cctv_scouted_today = true
-			pop_txt = GameState.L("📹 CCTV: Sergapan -35%", "📹 CCTV: -35% Ambush")
-			var threat_lv: String = GameState.L("TINGGI (Waspadai Pelari Malam!)", "HIGH (Watch for Fast Runners!)") if GameState.barricade < 70 else GameState.L("Terkendali", "Steady")
-			report = GameState.L("📹 [CCTV Lobi Aktif] %d+ pelari malam terpantau di sekitar %s & %s (%s). Risiko penyergapan jelajah hari ini turun -35%%!", "📹 [Lobby CCTV Linked] %d+ fast infected spotted near %s & %s (%s). Today's scavenge ambush risk cut by -35%%!") % [5 + GameState.get_current_level() * 2, GameState.get_slot_name("405"), GameState.get_slot_name("401"), threat_lv]
-		3:
-			SynthAudio.play(sfx_audio_player, "steam_hiss", GameState.sfx_volume * 0.70)
-			pop_txt = GameState.L("⚙️ Lepas Uap Boiler", "⚙️ Steam Venting")
-			pop_col = Color(0.45, 0.96, 0.58, 1.0)
-			if first_today:
-				GameState.barricade = clampi(GameState.barricade + 4, 0, 100)
-			var filt_txt: String = GameState.L("Filter Ventilasi AKTIF!", "Vent Filter ACTIVE!") if bool(GameState.crafted_upgrades.get("vent_filter", false)) else GameState.L("Rakit Filter Ventilasi agar aman dari gas.", "Craft a Vent Filter against fumes.")
-			report = GameState.L("⚙️ [Boiler] Tekanan uap dilepas! Palka Basement kini %d%%. %s", "⚙️ [Boiler] Steam vented! Hatch integrity now %d%%. %s") % [GameState.barricade, filt_txt]
-		4:
-			SynthAudio.play(sfx_audio_player, "radio_static", GameState.sfx_volume * 0.65)
-			GameState.radar_calibrated_today = true
-			pop_txt = GameState.L("🗼 Radar: Radio +10%", "🗼 Radar: Radio +10%")
-			pop_col = Color(0.98, 0.85, 0.34, 1.0)
-			var roof_st: String = GameState.L("Sinyal helikopter SIAP dipancarkan lewat Radio!", "Chopper signal READY on Radio!") if GameState.stage >= 5 else GameState.L("Helikopter masuk radar mulai Day 5!", "Chopper enters radar Day 5+!")
-			report = GameState.L("🗼 [Menara Atap Terkalibrasi] %s (Day %d) — Toleransi kunci tuner Radio 2x lebih lebar & bonus +10%% Waras hari ini!", "🗼 [Roof Tower Calibrated] %s (Day %d) — Radio tuner lock window doubled & +10%% extra Sanity today!") % [roof_st, GameState.day]
-		5:
-			SynthAudio.play(sfx_audio_player, "keycard_beep", GameState.sfx_volume * 0.75)
-			pop_txt = GameState.L("🧬 Kalibrasi Sensor", "🧬 Bio-Sensor Scan")
-			pop_col = Color(0.98, 0.45, 0.45, 1.0)
-			if first_today:
-				GameState.barricade = clampi(GameState.barricade + 5, 0, 100)
-			var vac_ok: bool = bool(GameState.quest_flags.get("has_vaccine_case", false))
-			report = GameState.L("🧬 [Sensor Karantina] Segel +%d%%! Koper Vaksin %s!", "🧬 [Bio-Sensor] Seal at %d%%! Vaccine Case %s!") % [GameState.barricade, GameState.L("SUDAH DIAMANKAN", "SECURED") if vac_ok else GameState.L("belum ditemukan di %s", "still inside %s") % GameState.get_slot_name("405")]
-	if first_today:
-		GameState.chapter_prop_used_today = true
-		GameState.sanity = clampi(GameState.sanity + (3 if ch == 4 else 2), 0, 100)
-		GameState.state_updated.emit()
-		pop_txt += (" (+3%)" if ch == 4 else " (+2%)")
+	active_tooltip_getter = Callable()
+	if room_tooltip != null:
+		room_tooltip.visible = false
+	if ch == 2 and cctv_monitor_scene != null:
+		SynthAudio.play(sfx_audio_player, "keycard_beep", GameState.sfx_volume * 0.70)
+		cctv_monitor_scene.open_cctv()
+		return
+	if ch >= 3 and chapter_prop_scene != null:
+		SynthAudio.play(sfx_audio_player, "keycard_beep", GameState.sfx_volume * 0.65)
+		chapter_prop_scene.open_prop(ch)
+		return
+
+func _on_cctv_monitor_closed(report_msg: String) -> void:
 	GameState.save_game()
 	_refresh_tooltip_content_and_pos()
-	_spawn_floating_text(pop_txt, btn_click_chapter_prop.position + btn_click_chapter_prop.size * 0.5, pop_col)
-	_show_toast(report)
-	_show_speech_bubble(report)
+	if not report_msg.is_empty():
+		if btn_click_chapter_prop != null:
+			_spawn_floating_text(GameState.L("📹 CCTV: Pantau Aktif", "📹 CCTV: Feed Linked"), btn_click_chapter_prop.position + btn_click_chapter_prop.size * 0.5, Color(0.45, 0.92, 1.0, 1.0))
+		_show_toast(report_msg)
+		_show_speech_bubble(report_msg)
+
+func _on_chapter_prop_scene_closed(report_msg: String) -> void:
+	GameState.save_game()
+	_refresh_tooltip_content_and_pos()
+	if not report_msg.is_empty():
+		var ch: int = GameState.current_chapter
+		var pop_txt := ""
+		var pop_col := Color(0.45, 0.96, 0.58, 1.0)
+		match ch:
+			3:
+				pop_txt = GameState.L("⚙️ Boiler Terventilasi", "⚙️ Boiler Vented")
+				pop_col = Color(0.45, 0.96, 0.58, 1.0)
+			4:
+				pop_txt = GameState.L("🗼 Radar Terkalibrasi", "🗼 Radar Calibrated")
+				pop_col = Color(0.98, 0.85, 0.34, 1.0)
+			5:
+				pop_txt = GameState.L("🧬 Sensor Selesai", "🧬 Bio-Sensor Tuned")
+				pop_col = Color(0.98, 0.45, 0.45, 1.0)
+		if btn_click_chapter_prop != null and not pop_txt.is_empty():
+			_spawn_floating_text(pop_txt, btn_click_chapter_prop.position + btn_click_chapter_prop.size * 0.5, pop_col)
+		_show_toast(report_msg)
+		_show_speech_bubble(report_msg)
 
 func _on_btn_click_lamp_pressed() -> void:
 	if _is_any_modal_open() or scavenge_active:
@@ -1970,6 +1996,8 @@ func _is_any_modal_open() -> bool:
 		or (shelf_closeup_scene != null and shelf_closeup_scene.visible)
 		or (room_event_action_scene != null and room_event_action_scene.visible)
 		or (chapter_select_scene != null and chapter_select_scene.visible)
+		or (cctv_monitor_scene != null and cctv_monitor_scene.visible)
+		or (chapter_prop_scene != null and chapter_prop_scene.visible)
 		or (splash_screen_scene != null and splash_screen_scene.visible)
 		or (vn_dialogue_layer != null and vn_dialogue_layer.visible)
 		or (end_game_modal != null and end_game_modal.visible)

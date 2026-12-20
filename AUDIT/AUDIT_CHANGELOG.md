@@ -195,3 +195,18 @@ Catatan riwayat audit profesional dan perubahan baseline proyek **ROOM 404** unt
   - `verify_cycle3_fixes.gd`: **`21/21` PASS (`FAIL=0`)**.
   - `forensic_qa_exhaustive.gd`: **`9/9` PASS (`FAIL=0`)**, `750/750` VN trees + `50/50` knock events + `5/5` Scavenge runs dengan **`0` error Godot runtime**.
   - `forensic_static_audit.py`: Exit `0` (`0` broken node/signal/static resource).
+
+---
+
+## `[2026-12-20]` — Opsi B Enhancement: Interactive CCTV Terminal (Ch.2) & Chapter Prop Scenes (Ch.3–5)
+
+- **Scope:** Mengganti respons teks pasif pada properti khas Chapter 2–5 menjadi scene visual interaktif penuh beserta efek taktis gameplay & visual dinding aktif.
+- **File Baru & Diubah:**
+  - `godot_project/scripts/interactive/CCTVMonitorScene.gd` *(Baru)*: Terminal CRT CCTV Pos Lobi Chapter 2 (`Quad 4-View` + `CAM-01..04`, geser kamera/Pan, mode malam `Infra-Merah (IR)`, `📡 Pindai & Tandai` dengan anti-farm bonus `+2%` Waras 1×/hari + `-35%` risiko sergapan, serta `🔊 Interkom 1x/hari` untuk memancing zombie menjauh dari sektor target).
+  - `godot_project/scripts/interactive/ChapterPropScene.gd` *(Baru)*: Terminal interaktif untuk **Ch.3 Boiler** (putar/tahan katup merah untuk menurunkan tekanan uap ke 45–65 PSI → `+4%` Barikade), **Ch.4 Radar Atap** (kalibrasi azimuth piringan → `radar_calibrated_today = true`, 2× kunci Radio + `+10%` Waras radio), dan **Ch.5 Bio-Sensor** (pindai 3 sektor Q1/Q3/Q5 → `+5%` Segel Karantina).
+  - `godot_project/scripts/GameState.gd`: Tambah state persisten `cctv_scanned_cams` & `cctv_diverted_room` (`save_game()`, `load_game()`, `start_new_game()`, `advance_to_next_morning()`), integrasikan keuntungan taktis interkom (`0%` kebisingan awal + `0.40×` sergapan), tag/intel `📹`/`🔊` di `DoorActionModal`, dan `complete_chapter_prop_interaction(ch)`.
+  - `godot_project/scripts/MainRoom404.gd`: Hubungkan `CCTVMonitorScene` & `ChapterPropScene` (`_init_interactive_scenes()`, `_hide_all_interactive_scenes()`, `_is_any_modal_open()`, `_apply_language_ui()`, `_pick_active_bgm_theme()`, `_update_adaptive_backsound()`, tooltip Ch.2–5, dan `_on_btn_click_chapter_prop_pressed()`).
+  - `godot_project/scripts/interactive/ChapterBackdropOverlay.gd`: Refleksi visual status aktif langsung pada properti dinding (layar CCTV menyala + LED cam, jarum boiler ke zona hijau, sapuan radar cyan, & lampu bio-sensor hijau).
+- **Verifikasi QA:**
+  - `verify_opsi_b_props.gd`: **`37/37` PASS (`failed=0`)** — mencakup Ch.2 CCTV Quad/Single/Pan/IR/Scan/Interkom/anti-farm/save-load, Ch.3 Boiler, Ch.4 Radar, Ch.5 Bio-Sensor, `ESC` close, dan dwibahasa ID/EN.
+  - Regresi penuh: `verify_cycle3_fixes.gd` (**`21/21` PASS**), `forensic_qa_exhaustive.gd` (**`9/9` PASS**), dan `forensic_static_audit.py` (**Exit `0`**).

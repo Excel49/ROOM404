@@ -508,6 +508,8 @@ var radio_used_today: bool = false
 var game_played_today: bool = false
 var use_weapon_on_loot: bool = true
 var cctv_scouted_today: bool = false
+var cctv_scanned_cams: Array[String] = []
+var cctv_diverted_room: String = ""
 var radar_calibrated_today: bool = false
 var chapter_prop_used_today: bool = false
 var window_recon_rewarded_today: bool = false
@@ -1141,6 +1143,8 @@ func save_game() -> void:
 		"game_played_today": game_played_today,
 		"use_weapon_on_loot": use_weapon_on_loot,
 		"cctv_scouted_today": cctv_scouted_today,
+		"cctv_scanned_cams": cctv_scanned_cams,
+		"cctv_diverted_room": cctv_diverted_room,
 		"radar_calibrated_today": radar_calibrated_today,
 		"chapter_prop_used_today": chapter_prop_used_today,
 		"window_recon_rewarded_today": window_recon_rewarded_today,
@@ -1228,6 +1232,11 @@ func load_game() -> bool:
 	game_played_today = bool(d.get("game_played_today", false))
 	use_weapon_on_loot = bool(d.get("use_weapon_on_loot", true))
 	cctv_scouted_today = bool(d.get("cctv_scouted_today", false))
+	cctv_scanned_cams.clear()
+	if typeof(d.get("cctv_scanned_cams")) == TYPE_ARRAY:
+		for cs in d["cctv_scanned_cams"]:
+			cctv_scanned_cams.append(str(cs))
+	cctv_diverted_room = str(d.get("cctv_diverted_room", ""))
 	radar_calibrated_today = bool(d.get("radar_calibrated_today", false))
 	chapter_prop_used_today = bool(d.get("chapter_prop_used_today", false))
 	window_recon_rewarded_today = bool(d.get("window_recon_rewarded_today", false))
@@ -1434,6 +1443,8 @@ func start_new_game(custom_name: String = "Raka", should_save: bool = true, char
 	radio_used_today = false
 	game_played_today = false
 	cctv_scouted_today = false
+	cctv_scanned_cams.clear()
+	cctv_diverted_room = ""
 	radar_calibrated_today = false
 	chapter_prop_used_today = false
 	window_recon_rewarded_today = false
@@ -1914,6 +1925,109 @@ func craft_radio_from_parts() -> Dictionary:
 	state_updated.emit()
 	notification_triggered.emit(msg)
 	return { "ok": true, "msg": msg }
+
+func get_cctv_sector_intel(slot_id: String) -> String:
+	var has_kc: bool = bool(quest_flags.get("has_keycard_405", false))
+	var has_fl: bool = bool(quest_flags.get("has_roof_flare", false))
+	var has_cut: bool = bool(quest_flags.get("has_bolt_cutter", false))
+	var has_vac: bool = bool(quest_flags.get("has_vaccine_case", false))
+	var has_rad: bool = bool(inventory.get("has_radio", false))
+	var r_parts: int = int(inventory.get("radio_parts", 0))
+	var lvl: int = get_current_level()
+	match slot_id:
+		"401":
+			if not has_kc:
+				return L("Terdeteksi kilau Kartu Akses %s & Brankas • Ancaman: Rendah", "Detected %s Keycard glint & Safe • Threat: Low") % get_slot_code("405")
+			if not has_fl:
+				return L("Brankas menyimpan Suar Evakuasi • Ancaman: Sedang", "Safe holds Evac Flare • Threat: Moderate")
+			return L("Laci ransum & sisa persediaan • Ancaman: Rendah", "Ration lockers & leftover supplies • Threat: Low")
+		"402", "corridor":
+			if not has_rad and r_parts < 3:
+				return L("Troli & Meja Resepsionis (Part Radio %d/3) • %d Pelari di Ujung", "Trolley & Guard Desk (Radio %d/3) • %d Runners Nearby") % [r_parts, 2 + lvl]
+			return L("Troli logistik & akses Ruang Staf %s • %d Terinfeksi", "Supply Trolley & Staff %s route • %d Infected") % [get_slot_code("402"), 2 + lvl]
+		"403":
+			if not has_cut:
+				return L("Pemotong Rantai Baja di Meja Kantin! • ⚠️ %d Pelari Malam", "Bolt Cutter spotted on Cafe Bench! • ⚠️ %d Night Runners") % (3 + lvl)
+			if not has_rad and r_parts < 3:
+				return L("Loker berantai simpan Part Radio (%d/3) • ⚠️ Waspada", "Chained locker holds Radio Parts (%d/3) • ⚠️ Alert") % r_parts
+			return L("Rak stok kaleng & P3K Kantin • ⚠️ %d Pelari Malam", "Canteen racks & Medkit • ⚠️ %d Night Runners") % (3 + lvl)
+		"405":
+			if not bool(quest_flags.get("unlocked_405", false)):
+				return L("Segel magnetik terkunci — %d+ Pelari berkumpul di Gerbang!", "Magnetically sealed — %d+ Runners pacing at Gate!") % (4 + lvl * 2)
+			if not has_vac:
+				return L("Koper Vaksin & Terminal Evakuasi terlihat jelas • ⚠️ Padat!", "Vaccine Case & Evac Terminal visible • ⚠️ Heavy Activity!")
+			return L("Area Gerbang Depan • Regu Ekstraksi siaga saat Koper dibawa", "Front Gate Clear — Extraction ready when Vaccine is delivered")
+	return ""
+
+func mark_cctv_cam_scanned(slot_id: String) -> Dictionary:
+	var first_global: bool = not chapter_prop_used_today
+	if not cctv_scanned_cams.has(slot_id):
+		cctv_scanned_cams.append(slot_id)
+	cctv_scouted_today = true
+	var san_gain: int = 0
+	if first_global:
+		chapter_prop_used_today = true
+		san_gain = 2
+		sanity = clampi(sanity + san_gain, 0, 100)
+		_refresh_status_flags()
+	save_game()
+	state_updated.emit()
+	return {
+		"first_global": first_global,
+		"scanned_count": cctv_scanned_cams.size(),
+		"san_gain": san_gain,
+		"intel": get_cctv_sector_intel(slot_id)
+	}
+
+func trigger_cctv_intercom_divert(slot_id: String) -> bool:
+	if current_chapter != 2 or not cctv_diverted_room.is_empty():
+		return false
+	var target: String = slot_id if slot_id in ["401", "403", "405", "corridor"] else "corridor"
+	cctv_diverted_room = target
+	cctv_scouted_today = true
+	if not cctv_scanned_cams.has(target):
+		cctv_scanned_cams.append(target)
+	if not chapter_prop_used_today:
+		chapter_prop_used_today = true
+		sanity = clampi(sanity + 2, 0, 100)
+		_refresh_status_flags()
+	record_item_change(
+		"🔊 Interkom CCTV: %s Steril" % get_slot_code(target),
+		"🔊 CCTV Intercom: %s Cleared" % get_slot_code(target)
+	)
+	save_game()
+	state_updated.emit()
+	return true
+
+func complete_chapter_prop_interaction(ch: int) -> Dictionary:
+	var first_today: bool = not chapter_prop_used_today
+	var bar_gain: int = 0
+	var san_gain: int = 0
+	match ch:
+		2:
+			cctv_scouted_today = true
+		3:
+			if first_today:
+				bar_gain = 4
+				barricade = clampi(barricade + bar_gain, 0, 100)
+		4:
+			radar_calibrated_today = true
+			if first_today:
+				san_gain = 3
+				sanity = clampi(sanity + san_gain, 0, 100)
+		5:
+			if first_today:
+				bar_gain = 5
+				barricade = clampi(barricade + bar_gain, 0, 100)
+	if first_today:
+		chapter_prop_used_today = true
+		if ch != 4:
+			san_gain = 2
+			sanity = clampi(sanity + san_gain, 0, 100)
+		_refresh_status_flags()
+	save_game()
+	state_updated.emit()
+	return { "first_today": first_today, "bar_gain": bar_gain, "san_gain": san_gain }
 
 # =========================================================================
 # INTERAKSI INFORMASI OBJEK KAMAR (JENDELA & EVENT)
@@ -2468,53 +2582,66 @@ func get_ending_routes_progress_bb() -> String:
 # SISTEM EKSPLORASI INTERAKTIF DALAM RUANGAN, NOISE METER, & KAMAR BERKEMBANG
 # =========================================================================
 func get_corridor_door_badge(room_id: String) -> String:
+	var cam_tag: String = ""
+	if current_chapter == 2 and cctv_scouted_today:
+		if room_id == cctv_diverted_room or (room_id == "402" and cctv_diverted_room == "corridor"):
+			cam_tag = " 🔊"
+		elif cctv_scanned_cams.has(room_id) or (room_id == "402" and cctv_scanned_cams.has("corridor")):
+			cam_tag = " 📹"
 	match room_id:
 		"401":
-			return "✓" if int(room_visit_counts.get("401", 0)) > 0 else ""
+			return ("✓" if int(room_visit_counts.get("401", 0)) > 0 else "") + cam_tag
 		"402":
 			if quest_flags.get("has_sewer_map", false) and quest_flags.get("has_bolt_cutter", false):
-				return "❗"
-			return "✓" if int(room_visit_counts.get("402", 0)) > 0 else ""
+				return "❗" + cam_tag
+			return ("✓" if int(room_visit_counts.get("402", 0)) > 0 else "") + cam_tag
 		"403":
-			return "✓" if int(room_visit_counts.get("403", 0)) > 0 else ""
+			return ("✓" if int(room_visit_counts.get("403", 0)) > 0 else "") + cam_tag
 		"405":
 			if not quest_flags.get("unlocked_405", false):
-				return "💳" if quest_flags.get("has_keycard_405", false) else "🔒"
+				return ("💳" if quest_flags.get("has_keycard_405", false) else "🔒") + cam_tag
 			if quest_flags.get("has_vaccine_case", false):
-				return "❗"
-			return "🔓"
+				return "❗" + cam_tag
+			return "🔓" + cam_tag
 	return ""
 
 func get_corridor_door_hint(room_id: String) -> String:
 	var nb_n := get_neighbor_402_name()
 	var nm := get_slot_name(room_id)
+	var cctv_note := ""
+	if current_chapter == 2 and cctv_scouted_today:
+		var q_k := "corridor" if room_id == "402" else room_id
+		if cctv_diverted_room == q_k:
+			cctv_note = L("\n🔊 [CCTV Interkom]: Gerombolan dialihkan jauh — Kebisingan awal 0% & risiko sergapan sangat rendah!", "\n🔊 [CCTV Intercom]: Infected lured away — Starts at 0% Noise with drastically lower ambush risk!")
+		elif cctv_scanned_cams.has(q_k) or cctv_scanned_cams.has(room_id):
+			cctv_note = "\n📹 [CCTV]: " + get_cctv_sector_intel(q_k)
 	match room_id:
 		"401":
 			var v401 := int(room_visit_counts.get("401", 0))
 			if v401 == 0:
-				return L("🚪 %s — Pintu sedikit terbuka & gelap. Geledah persediaan, meja dokumen, & brankas terkunci.", "🚪 %s — Door slightly ajar & dark. Search supplies, document desk, & locked safe.") % nm
-			return L("🚪 %s (Kunjungan #%d) — Area gelap penuh sisa perlengkapan & logistik darurat.", "🚪 %s (Visit #%d) — Dark sector holding leftover gear & emergency supplies.") % [nm, v401 + 1]
+				return (L("🚪 %s — Pintu sedikit terbuka & gelap. Geledah persediaan, meja dokumen, & brankas terkunci.", "🚪 %s — Door slightly ajar & dark. Search supplies, document desk, & locked safe.") % nm) + cctv_note
+			return (L("🚪 %s (Kunjungan #%d) — Area gelap penuh sisa perlengkapan & logistik darurat.", "🚪 %s (Visit #%d) — Dark sector holding leftover gear & emergency supplies.") % [nm, v401 + 1]) + cctv_note
 		"402":
 			if quest_flags.get("has_sewer_map", false) and quest_flags.get("has_bolt_cutter", false):
-				return L("🚪 %s — 🔓 RUTE LOLOS LENGKAP! Ketuk untuk mengajak %s kabur menembus sektor!", "🚪 %s — 🔓 ESCAPE ROUTE READY! Knock to break out with %s!") % [nm, nb_n]
+				return (L("🚪 %s — 🔓 RUTE LOLOS LENGKAP! Ketuk untuk mengajak %s kabur menembus sektor!", "🚪 %s — 🔓 ESCAPE ROUTE READY! Knock to break out with %s!") % [nm, nb_n]) + cctv_note
 			elif quest_flags.get("has_sewer_map", false):
-				return L("🚪 %s — %s menunggu Pemotong Rantai dari %s (bisa barter / berobat).", "🚪 %s — %s waits for the Bolt Cutter from %s (can trade or heal).") % [nm, nb_n, get_slot_name("403")]
-			return L("🚪 %s — Tampak cahaya lampu darurat penyintas dari balik pintu.", "🚪 %s — Warm emergency light shines faintly from inside.") % nm
+				return (L("🚪 %s — %s menunggu Pemotong Rantai dari %s (bisa barter / berobat).", "🚪 %s — %s waits for the Bolt Cutter from %s (can trade or heal).") % [nm, nb_n, get_slot_name("403")]) + cctv_note
+			return (L("🚪 %s — Tampak cahaya lampu darurat penyintas dari balik pintu.", "🚪 %s — Warm emergency light shines faintly from inside.") % nm) + cctv_note
 		"403":
 			var v403 := int(room_visit_counts.get("403", 0))
 			if not quest_flags.get("has_bolt_cutter", false):
-				return L("🚪 %s — Area teknisi gelap penuh bekas cakaran. Ada meja perkakas & loker dirantai.", "🚪 %s — Dark technical area covered in claw marks. Holds a workbench & chained locker.") % nm
-			return L("🚪 %s (Kunjungan #%d) — Gelap & rawan sergapan zombie, menyimpan peti P3K & logistik.", "🚪 %s (Visit #%d) — Dark and ambush-prone, hiding medical crates & rations.") % [nm, v403 + 1]
+				return (L("🚪 %s — Area teknisi gelap penuh bekas cakaran. Ada meja perkakas & loker dirantai.", "🚪 %s — Dark technical area covered in claw marks. Holds a workbench & chained locker.") % nm) + cctv_note
+			return (L("🚪 %s (Kunjungan #%d) — Gelap & rawan sergapan zombie, menyimpan peti P3K & logistik.", "🚪 %s (Visit #%d) — Dark and ambush-prone, hiding medical crates & rations.") % [nm, v403 + 1]) + cctv_note
 		"405":
 			if not quest_flags.get("unlocked_405", false):
 				if quest_flags.get("has_keycard_405", false):
-					return L("💳 %s — Kartu Akses siap! Klik untuk membuka segel magnetik.", "💳 %s — Keycard ready! Click to unseal magnetic lock.") % nm
-				return L("🔒 %s — Disegel magnetik! Cari Kartu Akses di %s (atau bobol 2 Perkakas).", "🔒 %s — Magnetically sealed! Find Keycard in %s (or force with 2 Toolkits).") % [nm, get_slot_name("401")]
+					return (L("💳 %s — Kartu Akses siap! Klik untuk membuka segel magnetik.", "💳 %s — Keycard ready! Click to unseal magnetic lock.") % nm) + cctv_note
+				return (L("🔒 %s — Disegel magnetik! Cari Kartu Akses di %s (atau bobol 2 Perkakas).", "🔒 %s — Magnetically sealed! Find Keycard in %s (or force with 2 Toolkits).") % [nm, get_slot_name("401")]) + cctv_note
 			if quest_flags.get("has_vaccine_case", false):
-				return L("🚪 %s — 🧬 REGU EKSTRAKSI SIAGA! Serahkan Koper Vaksin untuk Evakuasi!", "🚪 %s — 🧬 EXTRACTION SQUAD READY! Deliver the Vaccine Case!") % nm
-			return L("🔓 %s — Segel terbuka! Masuk untuk mencari Koper Vaksin & suar evakuasi.", "🔓 %s — Unsealed! Enter to locate the Vaccine Case & evac flares.") % nm
+				return (L("🚪 %s — 🧬 REGU EKSTRAKSI SIAGA! Serahkan Koper Vaksin untuk Evakuasi!", "🚪 %s — 🧬 EXTRACTION SQUAD READY! Deliver the Vaccine Case!") % nm) + cctv_note
+			return (L("🔓 %s — Segel terbuka! Masuk untuk mencari Koper Vaksin & suar evakuasi.", "🔓 %s — Unsealed! Enter to locate the Vaccine Case & evac flares.") % nm) + cctv_note
 		"corridor":
-			return L("📦 %s — Masuk untuk menggeledah troli/kontainer logistik, meja jaga, & loker.", "📦 %s — Search emergency cart/container, security desk, & wall locker.") % nm
+			return (L("📦 %s — Masuk untuk menggeledah troli/kontainer logistik, meja jaga, & loker.", "📦 %s — Search emergency cart/container, security desk, & wall locker.") % nm) + cctv_note
 	return ""
 
 func try_open_corridor_target(target_id: String, with_weapon: bool) -> Dictionary:
@@ -2691,7 +2818,7 @@ func start_room_exploration(room_id: String, with_weapon: bool) -> Dictionary:
 	_mark_door_used_keep_daytime_for_vn()
 	visited_rooms[room_id] = true
 	var v_count := int(room_visit_counts.get(room_id, 0))
-	var base_noise := clampi(12 + v_count * 8 + (get_current_level() - 1) * 5, 10, 40)
+	var base_noise := 0 if (current_chapter == 2 and room_id == cctv_diverted_room) else clampi(12 + v_count * 8 + (get_current_level() - 1) * 5, 10, 40)
 
 	var title_str := ""
 	var bg_svg := ""
@@ -2911,6 +3038,8 @@ func search_explore_spot(spot_idx: int, use_toolkit_silently: bool = false, flas
 		ambush_prob *= 0.78
 	if cctv_scouted_today:
 		ambush_prob *= 0.65
+	if current_chapter == 2 and str(active_explore.get("room_id", "")) == cctv_diverted_room:
+		ambush_prob *= 0.40
 
 	var triggered_encounter := false
 	if ambush_prob > 0.0 and randf() < ambush_prob:
@@ -5269,6 +5398,8 @@ func advance_to_next_morning(night_summary: String, night_summary_en: String = "
 	radio_used_today = false
 	game_played_today = false
 	cctv_scouted_today = false
+	cctv_scanned_cams.clear()
+	cctv_diverted_room = ""
 	radar_calibrated_today = false
 	chapter_prop_used_today = false
 	window_recon_rewarded_today = false
